@@ -38,7 +38,7 @@ function isActive(href: string): boolean {
           <a
             href={link.href}
             class:list={[
-              'rounded-lg px-2 py-2 text-sm font-semibold no-underline transition-colors sm:px-3',
+              'rounded-lg px-1.5 py-2 text-[0.85rem] font-semibold no-underline transition-colors sm:px-3 sm:text-sm',
               // 영문 메뉴는 좁은 화면에서 로고·언어 버튼과 함께 넘치므로 About 은 sm 이상에서만 보인다(푸터에 있음).
               isEn && link.href === '/about' ? 'hidden sm:inline-flex' : 'inline-flex',
               isActive(link.href) ? 'bg-ink text-white' : 'text-ink-soft hover:bg-surface',
@@ -53,10 +53,21 @@ function isActive(href: string): boolean {
         href={isEn ? '/' : '/en'}
         lang={isEn ? 'ko' : 'en'}
         hreflang={isEn ? 'ko' : 'en'}
-        class="ml-0.5 shrink-0 rounded-lg border border-line px-2 py-1 text-[0.7rem] font-bold tracking-wide text-ink-soft no-underline transition-colors hover:border-navy hover:text-ink sm:ml-1 sm:px-2.5 sm:text-xs"
+        class="ml-0.5 shrink-0 rounded-lg border border-line px-1.5 py-1 text-[0.65rem] font-bold tracking-wide text-ink-soft no-underline transition-colors hover:border-navy hover:text-ink sm:ml-1 sm:px-2.5 sm:text-xs"
         aria-label={isEn ? '한국어로 보기' : 'View this page in English'}
       >
-        {isEn ? '한국어' : 'EN'}
+        {
+          isEn ? (
+            <>
+              <span aria-hidden="true">
+                <span class="sm:hidden">KO</span>
+                <span class="hidden sm:inline">한국어</span>
+              </span>
+            </>
+          ) : (
+            'EN'
+          )
+        }
       </a>
     </nav>
   </div>
