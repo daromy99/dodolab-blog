@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { breadcrumbLd } from '../lib/jsonld';
+import { CONTACT_EMAIL, OPERATOR_NAME } from '../lib/site';
+
+const effective = '2026-12-12';
+const jsonLd = [breadcrumbLd([{ name: '개인정보처리방침', path: '/privacy' }])];
+---
+<BaseLayout
+  title="개인정보처리방침"
+  description="도도랩 블로그가 수집하는 정보와 이용 목적, 보관 기간, 이용자의 권리를 안내합니다."
+  path="/privacy"
+  jsonLd={jsonLd}
+>
+  <section class="wrap-narrow py-12 sm:py-16">
+    <p class="text-xs font-bold tracking-[0.16em] text-muted uppercase">Privacy</p>
+    <h1 class="mt-3 text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">개인정보처리방침</h1>
+    <p class="mt-3 text-sm text-muted">시행일 {effective}</p>
+
+    <div class="prose mt-8">
+      <p>
+        {OPERATOR_NAME}(이하 "회사")은 도도랩 블로그(dodolab)를 운영하면서 이용자의 개인정보를 소중히 다룹니다.
+        이 방침은 블로그에서 어떤 정보를, 왜, 얼마 동안 보관하는지 설명합니다.
+      </p>
+
+      <h2>1. 수집하는 정보</h2>
+      <p>
+        블로그는 회원가입 기능이 없으며, 글을 읽는 것만으로는 이름·전화번호 같은 개인정보를 받지 않습니다.
+        다만 서버 운영 과정에서 아래 정보가 자동으로 기록될 수 있습니다.
+      </p>
+      <ul>
+        <li>접속 기록: 접속 시각, 요청한 주소, 브라우저 종류, 대략적인 접속 지역(국가 단위)</li>
+        <li>문의 시: 이용자가 메일로 보낸 주소와 내용</li>
+      </ul>
+
+      <h2>2. 이용 목적</h2>
+      <ul>
+        <li>페이지가 정상적으로 보이는지 확인하고 오류를 고치는 것</li>
+        <li>어떤 글이 도움이 되는지 파악해 다음 글의 주제를 정하는 것</li>
+        <li>문의에 답장하고, 제보된 오류를 수정하는 것</li>
+      </ul>
+
+      <h2>3. 보관 기간</h2>
+      <p>
+        접속 기록은 서비스 운영에 필요한 최소 기간만 보관하고 이후 삭제합니다.
+        문의 메일은 답변이 끝난 뒤 1년이 지나면 삭제합니다. 법령에서 보관을 요구하는 경우에는 그 기간을 따릅니다.
+      </p>
+
+      <h2>4. 제3자 제공과 처리 위탁</h2>
+      <p>
+        블로그는 개인정보를 판매하거나 광고주에게 넘기지 않습니다.
+        다만 페이지 제공과 보안을 위해 아래 서비스를 이용합니다.
+      </p>
+      <ul>
+        <li>Cloudflare — 정적 페이지 제공과 접속 보안</li>
+        <li>GitHub — 글과 코드 보관 및 배포</li>
+        <li>Google Fonts 대신 사용하는 Pretendard 웹폰트 CDN(jsDelivr) — 글꼴 파일 제공</li>
+      </ul>
+
+      <h2>5. 쿠키와 광고</h2>
+      <p>
+        블로그 자체는 로그인·맞춤 광고를 위한 쿠키를 심지 않습니다.
+        향후 광고를 붙이게 되면 광고 사업자의 쿠키 사용 사실과 거부 방법을 이 방침에 먼저 추가합니다.
+      </p>
+
+      <h2>6. 이용자의 권리</h2>
+      <p>
+        자신에 관한 정보의 열람·정정·삭제를 요청할 수 있습니다.
+        아래 메일로 요청하시면 본인 확인 후 지체 없이 처리합니다.
+      </p>
+
+      <h2>7. 문의처</h2>
+      <p>
+        개인정보 관련 문의: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><br />
+        운영 주체: {OPERATOR_NAME}
+      </p>
+
+      <h2>8. 방침의 변경</h2>
+      <p>
+        내용이 바뀌면 이 페이지에 변경 사항과 시행일을 적습니다. 중요한 변경은 블로그 첫 화면에서도 알립니다.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

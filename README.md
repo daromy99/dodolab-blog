@@ -1,0 +1,72 @@
+# 도도랩 블로그 (dodolab-blog)
+
+도도 주식회사(DODO INC)의 공식 홈 + 블로그. Astro 7 정적 사이트를 Cloudflare Workers 로 배포한다.
+서버·DB 없이 파일과 정적 HTML 만으로 돌아가서 유지비가 사실상 0원이다.
+
+- 홈 `/` — 도도랩 소개, 운영 중인 도구 4개(혜택레이더·오토레시피·AI 명함·하루소식), 최신 글 3편
+- 블로그 `/blog`, `/blog/[category]`, `/blog/[category]/[slug]` — 카테고리 4개
+- SEO — 사이트맵, RSS(`/rss.xml`), JSON-LD(WebSite·Organization·Blog·BlogPosting·BreadcrumbList), canonical, OG/Twitter 카드, 모바일 우선 레이아웃
+- 안전 검사 — 금지어·개인정보·frontmatter·분량을 빌드 전에 확인
+
+## 글 쓰는 법
+
+`src/content/blog/` 에 마크다운 파일을 하나 추가하면 끝이다. 파일명이 그대로 URL 의 slug 가 된다.
+목록·카테고리·RSS·사이트맵은 자동으로 갱신된다.
+
+```md
+---
+title: "글 제목 (8~80자)"
+description: "검색 결과에 보일 요약 (50~200자)"
+date: "2026-12-12"
+category: "ai-tools" # ai-tools | benefits | education | ai-diary
+tags: ["AI 검색", "문의"]
+draft: false # true 면 목록·RSS·사이트맵에서 빠진다
+featured: false # true 면 홈·목록에서 크게 보인다
+---
+
+본문은 `##` 부터 시작한다. (H1 은 frontmatter 의 title 이 담당)
+```
+
+- 이미지는 `public/` 에 두고 `/이미지명.png` 로 부른다.
+- 내부 링크는 `/blog/ai-tools/ai-search-inquiry-checklist` 처럼 절대 경로로 쓴다.
+- 같은 내용을 네이버 블로그·브런치에 그대로 복사하지 않는다(중복 문서로 평가가 깎인다).
+
+## 명령어
+
+```bash
+npm install
+npm run dev            # http://localhost:4321
+npm run build          # dist/ 생성
+npm run preview        # 빌드 결과 미리보기
+npm test               # vitest (글 스키마·콘텐츠 안전)
+npm run check          # astro check (타입)
+npm run check:content  # 금지어·개인정보 검사만 단독 실행
+npm run deploy         # wrangler deploy (Cloudflare 로그인 필요)
+```
+
+## 배포
+
+GitHub Actions(`.github/workflows/deploy.yml`)가 `main` push 마다
+`check:content` → `test` → `check` → `build` → `wrangler deploy` 를 실행한다.
+저장소 Settings 에 아래를 넣어야 실제 배포가 된다.
+
+| 종류 | 이름 | 값 |
+|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | Workers 편집 권한 토큰 |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | 법인 Cloudflare 계정 ID |
+| Variable | `PUBLIC_SITE_URL` | `https://dodolab.kr` 처럼 실제 도메인 |
+| Variable | `PUBLIC_CONTACT_EMAIL` | (선택) 문의 주소. 기본 `dodoinc.kr@gmail.com` |
+
+`PUBLIC_SITE_URL` 이 없으면 프리뷰 모드(전체 noindex)로 빌드만 하고 배포는 건너뛴다.
+도메인을 붙인 뒤에는 Workers → `dodolab-blog` → Settings → Domains 에서 커스텀 도메인을 추가한다.
+
+## 콘텐츠 안전 규칙
+
+`scripts/content-rules.mjs` 에 규칙이 모여 있고, `npm run check:content` 가 글과 화면 문구 전체를 검사한다.
+
+- 가족 실명, 직장·조직 정보, 개인 전화번호, 주민등록번호
+- 대표 문의 주소(`dodoinc.kr@gmail.com`) 외 이메일
+- 비밀키 패턴, 내부 지표(MRR·방문자 수 등), 플레이스홀더, 과장·보증 표현
+
+규칙에 걸리면 빌드가 멈춘다. 새 규칙은 `scripts/content-rules.mjs` 에 추가하고
+`tests/site.test.ts` 에 검증 케이스를 함께 넣는다.

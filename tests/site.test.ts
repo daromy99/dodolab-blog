@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { rules, scan } from '../scripts/content-rules.mjs';
+
+const ROOT = process.cwd();
+const CONTENT_DIR = join(ROOT, 'src/content/blog');
+const CATEGORIES = ['ai-tools', 'benefits', 'education', 'ai-diary'];
+
+const postFiles = readdirSync(CONTENT_DIR).filter((f) => /\.(md|mdx)$/.test(f));
+
+function frontmatter(text: string): Record<string, string> {
+  const m = text.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!m) return {};
+  const out: Record<string, string> = {};
+  for (const line of m[1].split('\n')) {
+    const kv = line.match(/^([a-zA-Z]+):\s*(.*)$/);
+    if (kv) out[kv[1]] = kv[2].replace(/^["']|["']$/g, '').trim();
+  }
+  return out;
+}
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
+describe('글 파일', () => {
+  it('글이 3편 이상 있다 (시드 3편)', () => {
+    expect(postFiles.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(postFiles)('%s — frontmatter 가 스키마를 지킨다', (file) => {
+    const text = readFileSync(join(CONTENT_DIR, file), 'utf8');
+    const fm = frontmatter(text);
+    expect(fm.title, 'title').toBeTruthy();
+    expect(fm.title.length).toBeGreaterThanOrEqual(8);
+    expect(fm.title.length).toBeLessThanOrEqual(80);
+    expect(fm.description, 'description').toBeTruthy();
+    expect(fm.description.length).toBeGreaterThanOrEqual(50);
+    expect(fm.description.length).toBeLessThanOrEqual(200);
+    expect(fm.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(CATEGORIES).toContain(fm.category);
+  });
+
+  it('본문에 H1 이 없다 (제목은 frontmatter 담당)', () => {
+    for (const file of postFiles) {
+      const text = readFileSync(join(CONTENT_DIR, file), 'utf8');
+      const body = text.replace(/^---\n[\s\S]*?\n---\n/, '');
+      expect(body, file).not.toMatch(/^#\s/m);
+    }
+  });
+
+  it('본문이 충분히 길다 (색인 품질 하한 800자)', () => {
+    for (const file of postFiles) {
+      const text = readFileSync(join(CONTENT_DIR, file), 'utf8');
+      const body = text.replace(/^---\n[\s\S]*?\n---\n/, '').replace(/\s+/g, '');
+      expect(body.length, file).toBeGreaterThan(800);
+    }
+  });
+
+  it('slug(파일명)가 URL 로 쓸 수 있는 형태다', () => {
+    for (const file of postFiles) {
+      expect(file.replace(/\.(md|mdx)$/, '')).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    }
+  });
+
+  it('카테고리가 3개 이상 쓰였고 모두 허용된 값이다', () => {
+    const used = new Set(postFiles.map((f) => frontmatter(readFileSync(join(CONTENT_DIR, f), 'utf8')).category));
+    for (const c of used) expect(CATEGORIES).toContain(c);
+    expect(used.size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('콘텐츠 안전: 실제 공개물', () => {
+  const targets = [
+    ...postFiles.map((f) => ({ label: `content/blog/${f}`, path: join(CONTENT_DIR, f) })),
+    ...['src/pages', 'src/components', 'src/layouts', 'src/lib']
+      .flatMap((d) => walk(join(ROOT, d)))
+      .filter((p) => /\.(astro|ts)$/.test(p))
+      .map((p) => ({ label: relative(ROOT, p).split('\\').join('/'), path: p })),
+  ];
+
+  it('검사 대상이 비어 있지 않다', () => {
+    expect(targets.length).toBeGreaterThan(10);
+  });
+
+  for (const { label, path } of targets) {
+    it(`${label} — 금지어·개인정보 없음`, () => {
+      const found = scan(readFileSync(path, 'utf8'));
+      expect(found, found.map((f) => `${f.rule}: ${f.hits.join(', ')}`).join(' / ')).toEqual([]);
+    });
+  }
+});
+
+describe('콘텐츠 안전: 규칙 자체 검증', () => {
+  const rule = (name: string) => rules.find((r) => r.name === name)!;
+
+  it('가족 실명을 잡는다', () => {
+    expect(rule('가족 실명').find('오늘 도윤이와 함께')).toHaveLength(1);
+    expect(rule('가족 실명').find('도도랩을 만든 사람')).toEqual([]);
+  });
+
+  it('직장 정보를 잡는다', () => {
+    expect(rule('직장·조직 정보').find('삼성전자에 다닌다')).toHaveLength(1);
+    expect(rule('직장·조직 정보').find('삼성카드 실적')).toHaveLength(1);
+    expect(rule('직장·조직 정보').find('회사에 다닌다')).toEqual([]);
+  });
+
+  it('전화번호·주민번호를 잡는다', () => {
+    expect(rule('개인 전화번호').find('010-1234-5678')).toHaveLength(1);
+    expect(rule('개인 전화번호').find('2026-12-12')).toEqual([]);
+    expect(rule('주민등록번호').find('900101-1234567')).toHaveLength(1);
+  });
+
+  it('이메일은 대표 주소와 예시만 허용한다', () => {
+    expect(rule('허용되지 않은 이메일').find('dodoinc.kr@gmail.com')).toEqual([]);
+    expect(rule('허용되지 않은 이메일').find('a@example.com')).toEqual([]);
+    expect(rule('허용되지 않은 이메일').find('me@gmail.com')).toHaveLength(1);
+  });
+
+  it('비밀키 패턴을 잡는다', () => {
+    expect(rule('비밀키 패턴').find('AIza' + 'a'.repeat(35))).toHaveLength(1);
+    expect(rule('비밀키 패턴').find('ghp_' + 'A'.repeat(36))).toHaveLength(1);
+    expect(rule('비밀키 패턴').find('dodoinc.kr@gmail.com')).toEqual([]);
+  });
+
+  it('내부 지표를 잡는다', () => {
+    expect(rule('내부 지표·수익 수치').find('이번 달 MRR 은')).toHaveLength(1);
+    expect(rule('내부 지표·수익 수치').find('월 매출이 늘었다')).toHaveLength(1);
+    expect(rule('방문자·구독자 수치').find('방문자 수 3,200명')).toHaveLength(1);
+    // 일반론은 통과시킨다
+    expect(rule('방문자·구독자 수치').find('방문자 수에 비례합니다')).toEqual([]);
+  });
+
+  it('과장 표현을 잡는다', () => {
+    expect(rule('과장·보증 표현').find('100% 보장합니다')).toHaveLength(1);
+    expect(rule('과장·보증 표현').find('확인 후 안내합니다')).toEqual([]);
+  });
+
+  it('scan 은 걸린 규칙만 돌려준다', () => {
+    expect(scan('평범한 문장입니다.')).toEqual([]);
+    const found = scan('연락은 me@gmail.com 으로');
+    expect(found).toHaveLength(1);
+    expect(found[0].rule).toBe('허용되지 않은 이메일');
+  });
+});

@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dodolab-blog",
+  "compatibility_date": "2026-12-01",
+  // 정적 파일만 올린다. Worker 스크립트 없이 Cloudflare 무료 플랜에서 돈다.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true }
+  // 커스텀 도메인을 붙일 때는 Cloudflare 대시보드의 Workers → dodolab-blog → Settings → Domains 에서 추가한다.
+  // wrangler 로 붙이려면: npx wrangler deploy --routes dodolab.kr/* (도메인이 같은 계정 존에 있어야 한다)
+}

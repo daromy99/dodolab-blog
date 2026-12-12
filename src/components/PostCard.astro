@@ -1,0 +1,46 @@
+---
+import { categoryBySlug } from '../lib/services';
+import { formatDate, postPath, readingMinutes, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  /** 첫 글은 조금 크게 보여 준다. */
+  featured?: boolean;
+}
+const { post, featured = false } = Astro.props;
+const cat = categoryBySlug(post.data.category)!;
+const href = postPath(post);
+const minutes = readingMinutes(post.body);
+---
+<article
+  class:list={[
+    'group relative flex flex-col rounded-2xl border border-line bg-white p-5 transition-shadow',
+    featured ? 'sm:p-7' : '',
+  ]}
+>
+  <div class="flex items-center gap-2 text-xs font-semibold">
+    <a
+      href={`/blog/${cat.slug}`}
+      class="rounded-full bg-spark-soft px-2.5 py-1 text-[0.72rem] text-ink no-underline"
+    >
+      {cat.label}
+    </a>
+    <time datetime={post.data.date} class="text-muted">{formatDate(post.data.date)}</time>
+    <span class="text-muted">·</span>
+    <span class="text-muted">{minutes}분 읽기</span>
+  </div>
+
+  <h3 class:list={['mt-3 font-extrabold tracking-tight text-ink', featured ? 'text-xl sm:text-2xl' : 'text-lg']}>
+    <a href={href} class="no-underline after:absolute after:inset-0 after:content-['']">
+      {post.data.title}
+    </a>
+  </h3>
+
+  <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{post.data.description}</p>
+
+  <div class="mt-4 flex items-center gap-3 text-xs text-muted">
+    <span class="font-semibold text-ink-soft">도도랩</span>
+    <span aria-hidden="true">·</span>
+    <span class="transition-transform group-hover:translate-x-0.5">읽으러 가기 →</span>
+  </div>
+</article>

@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostCard from '../../../components/PostCard.astro';
+import CategoryPills from '../../../components/CategoryPills.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { categoryCounts, getPosts, postPath, postsByCategory } from '../../../lib/posts';
+import { categoryBySlug, CATEGORIES } from '../../../lib/services';
+import { breadcrumbLd, blogLd } from '../../../lib/jsonld';
+import type { CategorySlug } from '../../../lib/services';
+
+export async function getStaticPaths() {
+  return CATEGORIES.map((c) => ({ params: { category: c.slug } }));
+}
+
+const { category: slug } = Astro.params as { category: string };
+const category = categoryBySlug(slug);
+if (!category) throw new Error(`알 수 없는 카테고리: ${slug}`);
+
+const posts = await getPosts();
+const counts = categoryCounts(posts);
+const list = postsByCategory(posts, category.slug as CategorySlug);
+
+const jsonLd = [
+  blogLd(list.map((p) => ({ title: p.data.title, path: postPath(p), date: p.data.date }))),
+  breadcrumbLd([
+    { name: '블로그', path: '/blog' },
+    { name: category.label, path: `/blog/${category.slug}` },
+  ]),
+];
+---
+<BaseLayout
+  title={`${category.label} 글`}
+  description={category.description}
+  path={`/blog/${category.slug}`}
+  jsonLd={jsonLd}
+>
+  <section class="border-b border-line bg-white">
+    <div class="wrap py-10 sm:py-14">
+      <Breadcrumbs items={[{ name: '블로그', path: '/blog' }, { name: category.label }]} />
+      <h1 class="mt-5 text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">{category.label}</h1>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-ink-soft">{category.description}</p>
+      <div class="mt-7">
+        <CategoryPills current={category.slug} counts={counts} />
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap py-10 sm:py-14">
+    {
+      list.length === 0 ? (
+        <div class="rounded-2xl border border-dashed border-line bg-white p-8">
+          <p class="text-sm font-semibold text-ink">아직 이 카테고리에 글이 없습니다.</p>
+          <p class="mt-1 text-sm text-muted">
+            곧 첫 글을 올립니다. 다른 카테고리의 글은 <a href="/blog" class="font-semibold text-navy">블로그 전체 목록</a>에서 볼 수 있습니다.
+          </p>
+        </div>
+      ) : (
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {list.map((post, i) => <PostCard post={post} featured={i === 0} />)}
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

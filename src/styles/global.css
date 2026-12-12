@@ -1,0 +1,292 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "D2Coding", "Cascadia Code", Consolas, monospace;
+
+  /* 브랜드: 네이비 + 옐로 스파크 (도도랩 프로필 심볼과 같은 색) */
+  --color-ink: #101a2c;
+  --color-ink-soft: #2c3a52;
+  --color-muted: #5c6a82;
+  --color-line: #e4e2da;
+  --color-paper: #fbfaf6;
+  --color-surface: #f3f1ea;
+  --color-navy: #12274a;
+  --color-navy-deep: #0a1730;
+  --color-spark: #ffc93c;
+  --color-spark-soft: #fff3cf;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+  a {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-spark);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-spark);
+    color: var(--color-navy-deep);
+  }
+}
+
+.wrap {
+  width: 100%;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+.wrap-narrow {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--color-navy-deep);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  transition: top 0.15s;
+}
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* ---------- 버튼·칩 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.9rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition:
+    transform 0.12s ease,
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: var(--color-navy-deep);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--color-navy);
+}
+.btn-spark {
+  background: var(--color-spark);
+  color: var(--color-navy-deep);
+}
+.btn-spark:hover {
+  background: #ffd45f;
+}
+.btn-ghost {
+  border-color: var(--color-line);
+  background: #fff;
+  color: var(--color-ink);
+}
+.btn-ghost:hover {
+  border-color: var(--color-navy);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+a.chip:hover {
+  border-color: var(--color-navy);
+}
+.chip-active {
+  background: var(--color-navy-deep);
+  border-color: var(--color-navy-deep);
+  color: #fff;
+}
+
+/* ---------- 히어로 배경 ---------- */
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(18, 39, 74, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 39, 74, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+}
+
+/* ---------- 본문(마크다운) ---------- */
+.prose {
+  color: var(--color-ink-soft);
+  font-size: 1.045rem;
+  line-height: 1.85;
+}
+.prose > * + * {
+  margin-top: 1.15em;
+}
+.prose h2 {
+  margin-top: 2.4em;
+  margin-bottom: 0.6em;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--color-ink);
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--color-line);
+  letter-spacing: -0.01em;
+}
+.prose h3 {
+  margin-top: 1.9em;
+  margin-bottom: 0.5em;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+.prose h4 {
+  margin-top: 1.5em;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.prose strong {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.prose a {
+  color: var(--color-navy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 201, 60, 0.9);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 2px;
+}
+.prose a:hover {
+  background: var(--color-spark-soft);
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.3rem;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li {
+  margin-top: 0.4em;
+}
+.prose li::marker {
+  color: var(--color-navy);
+}
+.prose blockquote {
+  border-left: 4px solid var(--color-spark);
+  background: #fff;
+  padding: 0.9rem 1.1rem;
+  border-radius: 0 0.6rem 0.6rem 0;
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.prose blockquote p {
+  margin: 0;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  margin: 2.2em 0;
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--color-surface);
+  padding: 0.15em 0.4em;
+  border-radius: 0.35rem;
+}
+.prose pre {
+  background: var(--color-navy-deep);
+  color: #e8eef7;
+  padding: 1rem 1.1rem;
+  border-radius: 0.8rem;
+  overflow-x: auto;
+  font-size: 0.9rem;
+}
+.prose pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose thead {
+  background: var(--color-surface);
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--color-line);
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+.prose th {
+  font-weight: 700;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+.prose img {
+  border-radius: 0.8rem;
+  border: 1px solid var(--color-line);
+}
+.prose figcaption {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btn {
+    transition: none;
+  }
+}

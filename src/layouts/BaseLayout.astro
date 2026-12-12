@@ -1,0 +1,92 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { websiteLd } from '../lib/jsonld';
+import {
+  IS_PRODUCTION,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_NAME_EN,
+  SITE_TAGLINE,
+  absoluteUrl,
+} from '../lib/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** 사이트 루트 기준 경로 ("/blog/ai-tools/foo") */
+  path: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  isHome?: boolean;
+  jsonLd?: Array<Record<string, unknown> | null>;
+  ogImage?: string;
+}
+
+const {
+  title,
+  path,
+  ogType = 'website',
+  noindex = false,
+  isHome = false,
+  jsonLd = [],
+  ogImage = '/og/default.png',
+} = Astro.props;
+const description = Astro.props.description ?? SITE_DESCRIPTION;
+
+const fullTitle = isHome ? `${SITE_NAME} — ${SITE_TAGLINE}` : `${title} | ${SITE_NAME}`;
+const canonical = absoluteUrl(path === '/' ? '/' : path.replace(/\/$/, ''));
+const ogImageUrl = ogImage.startsWith('http') ? ogImage : absoluteUrl(ogImage);
+
+// 개발·프리뷰 빌드는 전체 noindex. 프로덕션의 초안성 페이지는 follow 유지.
+const robots = !IS_PRODUCTION ? 'noindex, nofollow' : noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large';
+
+const ldItems = [websiteLd(), ...jsonLd].filter(Boolean);
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={robots} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0A1730" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} 블로그`} href={absoluteUrl('/rss.xml')} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE_NAME} — ${SITE_NAME_EN}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+
+    {ldItems.map((ld) => <script type="application/ld+json" is:inline set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />)}
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a class="skip-link" href="#main">본문 바로가기</a>
+    <Header path={path} />
+    <div id="main" class="flex-1" tabindex="-1">
+      <slot />
+    </div>
+    <Footer />
+  </body>
+</html>

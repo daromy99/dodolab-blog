@@ -1,0 +1,23 @@
+---
+interface Props {
+  items: Array<{ name: string; path?: string }>;
+}
+const { items } = Astro.props;
+---
+<nav aria-label="현재 위치" class="text-xs text-muted">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    <li><a href="/" class="no-underline hover:underline">홈</a></li>
+    {
+      items.map((it, i) => (
+        <li class="flex items-center gap-1.5">
+          <span aria-hidden="true" class="text-line">/</span>
+          {it.path && i < items.length - 1 ? (
+            <a href={it.path} class="no-underline hover:underline">{it.name}</a>
+          ) : (
+            <span class="font-semibold text-ink-soft" aria-current="page">{it.name}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

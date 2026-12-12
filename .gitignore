@@ -1,0 +1,18 @@
+# 빌드 결과물·캐시
+dist/
+.astro/
+node_modules/
+.wrangler/
+
+# 로컬 환경
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+
+# 에디터
+.vscode/*
+!.vscode/extensions.json
+.idea/

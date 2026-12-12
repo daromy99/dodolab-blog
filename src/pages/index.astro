@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Logo from '../components/Logo.astro';
+import { getPosts, postPath } from '../lib/posts';
+import { blogLd, organizationLd } from '../lib/jsonld';
+import { SERVICES } from '../lib/services';
+import { SITE_DESCRIPTION, SITE_TAGLINE } from '../lib/site';
+
+const posts = await getPosts();
+const latest = posts.slice(0, 3);
+const jsonLd = [
+  organizationLd(),
+  blogLd(posts.map((p) => ({ title: p.data.title, path: postPath(p), date: p.data.date }))),
+];
+---
+<BaseLayout title={SITE_TAGLINE} description={SITE_DESCRIPTION} path="/" isHome jsonLd={jsonLd}>
+  <!-- 히어로 -->
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="hero-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="wrap relative py-16 sm:py-24">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-ink-soft">
+          <Logo size={16} />
+          도도 주식회사의 작은 연구소
+        </div>
+
+        <h1 class="mt-6 text-[2rem] leading-[1.22] font-extrabold tracking-[-0.03em] text-ink sm:text-[3.1rem]">
+          매일 마주치는 문제를,<br class="hidden sm:block" />
+          <span class="relative inline-block">
+            <span class="relative z-10">작은 웹서비스</span>
+            <span class="absolute inset-x-0 bottom-1 z-0 h-3 bg-spark sm:bottom-1.5 sm:h-4" aria-hidden="true"></span>
+          </span>로 풉니다.
+        </h1>
+
+        <p class="mt-6 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
+          지원금 찾기, AI에게 내 가게를 알리기, 아이의 글쓰기, 가족의 문해력.
+          거창한 플랫폼 대신 하루 한 번 쓰면 도움이 되는 도구를 만들고,
+          그 과정에서 배운 것을 이 블로그에 기록합니다.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#services" class="btn btn-primary">도구 둘러보기</a>
+          <a href="/blog" class="btn btn-ghost">블로그 읽기</a>
+          <a href="/rss.xml" class="btn btn-ghost" aria-label="RSS로 구독하기">RSS</a>
+        </div>
+
+        <dl class="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-6">
+          <div>
+            <dt class="text-xs font-semibold text-muted">운영 중인 도구</dt>
+            <dd class="mt-1 text-2xl font-extrabold text-ink">4<span class="ml-0.5 text-sm font-bold text-muted">개</span></dd>
+          </div>
+          <div>
+            <dt class="text-xs font-semibold text-muted">서버 비용</dt>
+            <dd class="mt-1 text-2xl font-extrabold text-ink">0<span class="ml-0.5 text-sm font-bold text-muted">원</span></dd>
+          </div>
+          <div>
+            <dt class="text-xs font-semibold text-muted">가입 필요</dt>
+            <dd class="mt-1 text-2xl font-extrabold text-ink">없음</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 서비스 -->
+  <section id="services" class="scroll-mt-20 py-16 sm:py-20">
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold tracking-[0.16em] text-muted uppercase">Services</p>
+          <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">지금 열려 있는 도구</h2>
+        </div>
+        <p class="max-w-md text-sm text-muted">
+          모두 무료로 시작할 수 있고, 계정을 만들지 않아도 쓸 수 있습니다. 필요한 것만 골라 쓰세요.
+        </p>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {SERVICES.map((service) => <ServiceCard service={service} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 최신 글 -->
+  <section class="border-t border-line bg-white py-16 sm:py-20">
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold tracking-[0.16em] text-muted uppercase">Latest</p>
+          <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">최근에 쓴 글</h2>
+        </div>
+        <a href="/blog" class="text-sm font-bold text-navy no-underline hover:underline">전체 글 보기 →</a>
+      </div>
+
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        {latest.map((post) => <PostCard post={post} />)}
+      </div>
+
+      {latest.length === 0 && (
+        <p class="mt-8 rounded-2xl border border-dashed border-line bg-paper p-6 text-sm text-muted">
+          아직 공개된 글이 없습니다. 곧 첫 글이 올라옵니다.
+        </p>
+      )}
+    </div>
+  </section>
+
+  <!-- 운영 원칙 -->
+  <section class="py-16 sm:py-20">
+    <div class="wrap grid gap-10 md:grid-cols-[1fr_1.4fr]">
+      <div>
+        <p class="text-xs font-bold tracking-[0.16em] text-muted uppercase">How we work</p>
+        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">도도랩이 일하는 방식</h2>
+        <p class="mt-4 text-sm leading-relaxed text-ink-soft">
+          사람 한 명과 AI 비서 한 명이 만들 수 있는 것만 만듭니다. 그래서 만든 것마다
+          "이게 정말 남의 하루를 줄여 주는가"를 먼저 묻고, 아니면 접습니다.
+        </p>
+      </div>
+
+      <ul class="grid gap-4 sm:grid-cols-2">
+        <li class="rounded-2xl border border-line bg-white p-5">
+          <h3 class="text-sm font-extrabold text-ink">무료로 먼저</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">핵심 기능은 무료로 열고, 서버 비용이 드는 부분만 유료로 둡니다.</p>
+        </li>
+        <li class="rounded-2xl border border-line bg-white p-5">
+          <h3 class="text-sm font-extrabold text-ink">개인정보 최소</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">이름·연락처를 받지 않아도 되는 구조를 먼저 찾습니다. 받을 때는 목적을 밝힙니다.</p>
+        </li>
+        <li class="rounded-2xl border border-line bg-white p-5">
+          <h3 class="text-sm font-extrabold text-ink">출처 있는 글</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">지원금·정책 글은 공식 원문을 확인하고, 확인하지 못한 내용은 확인하지 못했다고 씁니다.</p>
+        </li>
+        <li class="rounded-2xl border border-line bg-white p-5">
+          <h3 class="text-sm font-extrabold text-ink">AI가 쓴 글은 밝힘</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">이 블로그의 초안은 AI 비서가 쓰고 사람이 검토합니다. 감춰서 얻을 것이 없다고 봅니다.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

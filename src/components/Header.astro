@@ -1,0 +1,44 @@
+---
+import Logo from './Logo.astro';
+import { NAV_LINKS, SITE_NAME, SITE_NAME_EN } from '../lib/site';
+
+interface Props {
+  path: string;
+}
+const { path } = Astro.props;
+
+// '/blog/ai-tools/x' → '/blog' 가 활성. 홈은 정확히 '/' 일 때만. #앵커 링크는 활성 표시를 하지 않는다.
+function isActive(href: string): boolean {
+  if (href.includes('#')) return false;
+  if (href === '/') return path === '/';
+  return path === href || path.startsWith(`${href}/`);
+}
+---
+<header class="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
+  <div class="wrap flex h-16 items-center justify-between gap-4">
+    <a href="/" class="flex items-center gap-2.5 no-underline" aria-label={`${SITE_NAME} 홈`}>
+      <Logo size={30} />
+      <span class="flex flex-col leading-none">
+        <span class="text-[1.05rem] font-extrabold tracking-tight text-ink">{SITE_NAME}</span>
+        <span class="mt-0.5 text-[0.6rem] font-bold tracking-[0.18em] text-muted">{SITE_NAME_EN}</span>
+      </span>
+    </a>
+
+    <nav aria-label="주요 메뉴" class="flex items-center gap-0.5 sm:gap-1">
+      {
+        NAV_LINKS.map((link) => (
+          <a
+            href={link.href}
+            class:list={[
+              'rounded-lg px-2.5 py-2 text-sm font-semibold no-underline transition-colors sm:px-3',
+              isActive(link.href) ? 'bg-ink text-white' : 'text-ink-soft hover:bg-surface',
+            ]}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
