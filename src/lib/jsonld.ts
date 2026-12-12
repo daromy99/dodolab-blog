@@ -1,4 +1,4 @@
-import { absoluteUrl, SITE_NAME, SITE_NAME_EN, SITE_URL, SITE_TAGLINE, CONTACT_EMAIL, OPERATOR_NAME } from './site';
+import { absoluteUrl, SITE_NAME, SITE_NAME_EN, SITE_URL, SITE_TAGLINE, CONTACT_EMAIL, OPERATOR_NAME, OPERATOR_NAME_EN } from './site';
 
 type Json = Record<string, unknown>;
 
@@ -20,10 +20,25 @@ export function organizationLd(): Json {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_NAME,
+    alternateName: SITE_NAME_EN,
     legalName: OPERATOR_NAME,
     url: SITE_URL,
-    description: '생활 속 문제를 작은 웹서비스로 푸는 1인 법인 연구소',
+    description: '생활과 사업의 문제를 작은 웹서비스로 푸는 웹 제품 스튜디오',
     email: CONTACT_EMAIL,
+  };
+}
+
+/** 영문 페이지(/en)용 웹페이지 구조화 데이터 */
+export function webPageLd(input: { path: string; name: string; description: string; inLanguage: string }): Json {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: input.name,
+    description: input.description,
+    url: absoluteUrl(input.path),
+    inLanguage: input.inLanguage,
+    isPartOf: { '@type': 'WebSite', name: SITE_NAME_EN, url: SITE_URL },
+    publisher: { '@type': 'Organization', name: OPERATOR_NAME, alternateName: OPERATOR_NAME_EN, url: SITE_URL },
   };
 }
 
@@ -79,7 +94,7 @@ export function blogPostingLd(post: PostLdInput): Json {
     dateModified: post.updated ?? post.date,
     articleSection: post.category,
     keywords: post.tags?.join(', '),
-    // 글은 도도랩의 AI 비서가 쓰고 사람이 검토한다는 사실을 구조화 데이터에도 남긴다.
+    // 글의 저자·발행 주체는 도도랩과 그 운영 법인이다.
     author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
     publisher: { '@type': 'Organization', name: OPERATOR_NAME, url: SITE_URL },
   };

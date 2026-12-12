@@ -14,9 +14,12 @@ export const DEFAULT_SITE_URL = 'https://dodolab-blog.dodoinc.workers.dev';
 export const SITE_URL = (env('PUBLIC_SITE_URL') ?? DEFAULT_SITE_URL).replace(/\/$/, '');
 export const SITE_NAME = '도도랩';
 export const SITE_NAME_EN = 'DODO LAB';
-export const SITE_TAGLINE = '생활 속 AI 실전 도구를 만드는 작은 연구소';
+export const SITE_TAGLINE = '생활과 사업의 문제를 작은 웹서비스로 푸는 스튜디오';
+export const SITE_TAGLINE_EN = 'A web product studio building small, practical services';
 export const SITE_DESCRIPTION =
-  '도도랩은 지원금·AI 도구·글쓰기처럼 매일 마주치는 문제를 작은 웹서비스로 푸는 1인 법인 연구소입니다. 혜택레이더, 오토레시피, AI 명함, 하루소식과 도도랩 블로그를 한곳에서 안내합니다.';
+  '도도랩은 도도 주식회사가 운영하는 웹 제품 스튜디오입니다. 지원금·AI 도구·글쓰기처럼 매일 마주치는 문제를 작은 웹서비스로 풀어 내며, 혜택레이더·오토레시피·AI 명함·하루소식과 도도랩 블로그를 한곳에서 안내합니다.';
+export const SITE_DESCRIPTION_EN =
+  'DODO LAB is a web product studio run by DODO INC. We build small services that solve everyday and business problems — benefit search, AI-ready business cards, AI onboarding guides and a family reading routine.';
 
 /** 사이트 운영 주체. 대표자 실명·사업자번호는 공개 정보 확정 전까지 넣지 않는다. */
 export const OPERATOR_NAME = '도도 주식회사';
@@ -36,4 +39,12 @@ export const NAV_LINKS = [
   { href: '/blog', label: '블로그' },
   { href: '/#services', label: '도구' },
   { href: '/about', label: '소개' },
+] as const;
+
+/** 영문 페이지(/en) 상단 메뉴. 블로그는 아직 영문 글이 없어 국문 블로그로 보낸다. */
+export const NAV_LINKS_EN = [
+  { href: '/en', label: 'Home' },
+  { href: '/en#services', label: 'Services' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/about', label: 'About' },
 ] as const;

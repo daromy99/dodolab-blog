@@ -1,22 +1,30 @@
 ---
 import Logo from './Logo.astro';
-import { NAV_LINKS, SITE_NAME, SITE_NAME_EN } from '../lib/site';
+import { NAV_LINKS, NAV_LINKS_EN, SITE_NAME, SITE_NAME_EN } from '../lib/site';
 
 interface Props {
   path: string;
+  lang?: 'ko' | 'en';
 }
-const { path } = Astro.props;
+const { path, lang = 'ko' } = Astro.props;
+const isEn = lang === 'en';
+const links = isEn ? NAV_LINKS_EN : NAV_LINKS;
 
 // '/blog/ai-tools/x' → '/blog' 가 활성. 홈은 정확히 '/' 일 때만. #앵커 링크는 활성 표시를 하지 않는다.
 function isActive(href: string): boolean {
   if (href.includes('#')) return false;
-  if (href === '/') return path === '/';
+  if (href === '/' || href === '/en') return path === href;
   return path === href || path.startsWith(`${href}/`);
 }
 ---
+
 <header class="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
-  <div class="wrap flex h-16 items-center justify-between gap-4">
-    <a href="/" class="flex items-center gap-2.5 no-underline" aria-label={`${SITE_NAME} 홈`}>
+  <div class="wrap flex h-16 items-center justify-between gap-2 sm:gap-4">
+    <a
+      href={isEn ? '/en' : '/'}
+      class="flex shrink-0 items-center gap-2.5 no-underline"
+      aria-label={isEn ? `${SITE_NAME_EN} home` : `${SITE_NAME} 홈`}
+    >
       <Logo size={30} />
       <span class="flex flex-col leading-none">
         <span class="text-[1.05rem] font-extrabold tracking-tight text-ink">{SITE_NAME}</span>
@@ -24,13 +32,15 @@ function isActive(href: string): boolean {
       </span>
     </a>
 
-    <nav aria-label="주요 메뉴" class="flex items-center gap-0.5 sm:gap-1">
+    <nav aria-label={isEn ? 'Main menu' : '주요 메뉴'} class="flex items-center gap-0.5 sm:gap-1">
       {
-        NAV_LINKS.map((link) => (
+        links.map((link) => (
           <a
             href={link.href}
             class:list={[
-              'rounded-lg px-2.5 py-2 text-sm font-semibold no-underline transition-colors sm:px-3',
+              'rounded-lg px-1.5 py-2 text-[0.85rem] font-semibold no-underline transition-colors sm:px-3 sm:text-sm',
+              // 영문 메뉴는 좁은 화면에서 로고·언어 버튼과 함께 넘치므로 About 은 sm 이상에서만 보인다(푸터에 있음).
+              isEn && link.href === '/about' ? 'hidden sm:inline-flex' : 'inline-flex',
               isActive(link.href) ? 'bg-ink text-white' : 'text-ink-soft hover:bg-surface',
             ]}
             aria-current={isActive(link.href) ? 'page' : undefined}
@@ -39,6 +49,26 @@ function isActive(href: string): boolean {
           </a>
         ))
       }
+      <a
+        href={isEn ? '/' : '/en'}
+        lang={isEn ? 'ko' : 'en'}
+        hreflang={isEn ? 'ko' : 'en'}
+        class="ml-0.5 shrink-0 rounded-lg border border-line px-1.5 py-1 text-[0.65rem] font-bold tracking-wide text-ink-soft no-underline transition-colors hover:border-navy hover:text-ink sm:ml-1 sm:px-2.5 sm:text-xs"
+        aria-label={isEn ? '한국어로 보기' : 'View this page in English'}
+      >
+        {
+          isEn ? (
+            <>
+              <span aria-hidden="true">
+                <span class="sm:hidden">KO</span>
+                <span class="hidden sm:inline">한국어</span>
+              </span>
+            </>
+          ) : (
+            'EN'
+          )
+        }
+      </a>
     </nav>
   </div>
 </header>
