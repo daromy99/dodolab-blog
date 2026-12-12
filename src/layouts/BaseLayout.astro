@@ -6,9 +6,11 @@ import { websiteLd } from '../lib/jsonld';
 import {
   IS_PRODUCTION,
   SITE_DESCRIPTION,
+  SITE_DESCRIPTION_EN,
   SITE_NAME,
   SITE_NAME_EN,
   SITE_TAGLINE,
+  SITE_TAGLINE_EN,
   absoluteUrl,
 } from '../lib/site';
 
@@ -17,25 +19,38 @@ interface Props {
   description?: string;
   /** 사이트 루트 기준 경로 ("/blog/ai-tools/foo") */
   path: string;
+  /** 페이지 언어. 헤더·푸터·타이틀·og:locale 이 이 값을 따른다. 기본은 국문. */
+  lang?: 'ko' | 'en';
   ogType?: 'website' | 'article';
   noindex?: boolean;
   isHome?: boolean;
   jsonLd?: Array<Record<string, unknown> | null>;
   ogImage?: string;
+  /** 같은 내용의 다른 언어 페이지. hreflang 링크로 나간다. */
+  alternates?: Array<{ hreflang: string; path: string }>;
 }
 
 const {
   title,
   path,
+  lang = 'ko',
   ogType = 'website',
   noindex = false,
   isHome = false,
   jsonLd = [],
   ogImage = '/og/default.png',
+  alternates = [],
 } = Astro.props;
-const description = Astro.props.description ?? SITE_DESCRIPTION;
+const isEn = lang === 'en';
+const description = Astro.props.description ?? (isEn ? SITE_DESCRIPTION_EN : SITE_DESCRIPTION);
 
-const fullTitle = isHome ? `${SITE_NAME} — ${SITE_TAGLINE}` : `${title} | ${SITE_NAME}`;
+const fullTitle = isEn
+  ? isHome
+    ? `${SITE_NAME_EN} — ${SITE_TAGLINE_EN}`
+    : `${title} | ${SITE_NAME_EN}`
+  : isHome
+    ? `${SITE_NAME} — ${SITE_TAGLINE}`
+    : `${title} | ${SITE_NAME}`;
 const canonical = absoluteUrl(path === '/' ? '/' : path.replace(/\/$/, ''));
 const ogImageUrl = ogImage.startsWith('http') ? ogImage : absoluteUrl(ogImage);
 
@@ -44,8 +59,9 @@ const robots = !IS_PRODUCTION ? 'noindex, nofollow' : noindex ? 'noindex, follow
 
 const ldItems = [websiteLd(), ...jsonLd].filter(Boolean);
 ---
+
 <!doctype html>
-<html lang="ko">
+<html lang={isEn ? 'en' : 'ko'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -56,11 +72,13 @@ const ldItems = [websiteLd(), ...jsonLd].filter(Boolean);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0A1730" />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={absoluteUrl(a.path)} />)}
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} 블로그`} href={absoluteUrl('/rss.xml')} />
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:site_name" content={isEn ? SITE_NAME_EN : SITE_NAME} />
+    <meta property="og:locale" content={isEn ? 'en_US' : 'ko_KR'} />
+    <meta property="og:locale:alternate" content={isEn ? 'ko_KR' : 'en_US'} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -82,11 +100,11 @@ const ldItems = [websiteLd(), ...jsonLd].filter(Boolean);
     {ldItems.map((ld) => <script type="application/ld+json" is:inline set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />)}
   </head>
   <body class="flex min-h-screen flex-col">
-    <a class="skip-link" href="#main">본문 바로가기</a>
-    <Header path={path} />
+    <a class="skip-link" href="#main">{isEn ? 'Skip to content' : '본문 바로가기'}</a>
+    <Header path={path} lang={lang} />
     <div id="main" class="flex-1" tabindex="-1">
       <slot />
     </div>
-    <Footer />
+    <Footer lang={lang} />
   </body>
 </html>

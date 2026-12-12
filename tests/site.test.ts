@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { rules, scan } from '../scripts/content-rules.mjs';
+import { SERVICES } from '../src/lib/services';
 
 const ROOT = process.cwd();
 const CONTENT_DIR = join(ROOT, 'src/content/blog');
@@ -71,6 +72,31 @@ describe('글 파일', () => {
     const used = new Set(postFiles.map((f) => frontmatter(readFileSync(join(CONTENT_DIR, f), 'utf8')).category));
     for (const c of used) expect(CATEGORIES).toContain(c);
     expect(used.size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('서비스 카드 데이터 (홈·소개·/en 공용)', () => {
+  it('모든 서비스에 KR 배지가 있고, 배지 값은 KR/EN 뿐이다', () => {
+    for (const s of SERVICES) {
+      expect(s.languages.length, s.name).toBeGreaterThan(0);
+      expect(s.languages[0], `${s.name} — 한국어가 기본 언어`).toBe('KR');
+      for (const code of s.languages) expect(['KR', 'EN']).toContain(code);
+      expect(new Set(s.languages).size, `${s.name} — 배지 중복`).toBe(s.languages.length);
+    }
+  });
+
+  it('프로젝트 번호가 겹치지 않고 주소는 https 다', () => {
+    const nos = SERVICES.map((s) => s.no);
+    expect(new Set(nos).size).toBe(nos.length);
+    for (const s of SERVICES) expect(s.href, s.name).toMatch(/^https:\/\//);
+  });
+
+  it('영문 페이지(/en)에 쓸 이름·소개·태그가 비어 있지 않다', () => {
+    for (const s of SERVICES) {
+      expect(s.nameEn.trim().length, `${s.name} nameEn`).toBeGreaterThan(1);
+      expect(s.summaryEn.trim().length, `${s.name} summaryEn`).toBeGreaterThan(20);
+      expect(s.tagsEn.length, `${s.name} tagsEn`).toBeGreaterThan(0);
+    }
   });
 });
 

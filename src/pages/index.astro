@@ -15,7 +15,18 @@ const jsonLd = [
   blogLd(posts.map((p) => ({ title: p.data.title, path: postPath(p), date: p.data.date }))),
 ];
 ---
-<BaseLayout title={SITE_TAGLINE} description={SITE_DESCRIPTION} path="/" isHome jsonLd={jsonLd}>
+<BaseLayout
+  title={SITE_TAGLINE}
+  description={SITE_DESCRIPTION}
+  path="/"
+  isHome
+  jsonLd={jsonLd}
+  alternates={[
+    { hreflang: 'ko', path: '/' },
+    { hreflang: 'en', path: '/en' },
+    { hreflang: 'x-default', path: '/' },
+  ]}
+>
   <!-- 히어로 -->
   <section class="relative overflow-hidden border-b border-line">
     <div class="hero-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
@@ -23,7 +34,7 @@ const jsonLd = [
       <div class="max-w-3xl">
         <div class="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-ink-soft">
           <Logo size={16} />
-          도도 주식회사의 작은 연구소
+          도도 주식회사 · 웹 제품 스튜디오
         </div>
 
         <h1 class="mt-6 text-[2rem] leading-[1.22] font-extrabold tracking-[-0.03em] text-ink sm:text-[3.1rem]">
@@ -80,6 +91,11 @@ const jsonLd = [
       <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {SERVICES.map((service) => <ServiceCard service={service} />)}
       </div>
+
+      <p class="mt-5 text-xs text-muted">
+        카드의 <strong class="font-bold text-ink-soft">KR</strong> · <strong class="font-bold text-navy">EN</strong>
+        배지는 그 서비스에서 실제로 쓸 수 있는 언어입니다(KR 한국어 · EN English).
+      </p>
     </div>
   </section>
 
@@ -113,8 +129,8 @@ const jsonLd = [
         <p class="text-xs font-bold tracking-[0.16em] text-muted uppercase">How we work</p>
         <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">도도랩이 일하는 방식</h2>
         <p class="mt-4 text-sm leading-relaxed text-ink-soft">
-          사람 한 명과 AI 비서 한 명이 만들 수 있는 것만 만듭니다. 그래서 만든 것마다
-          "이게 정말 남의 하루를 줄여 주는가"를 먼저 묻고, 아니면 접습니다.
+          작게 만들고, 오래 유지되는 것만 남깁니다. 만든 것마다 "이게 정말 남의 하루를 줄여 주는가"를 먼저 묻고,
+          아니면 접습니다. 쓰는 사람이 늘어나는 속도보다 오래 쓰이는 시간을 봅니다.
         </p>
       </div>
 
@@ -132,8 +148,8 @@ const jsonLd = [
           <p class="mt-2 text-sm leading-relaxed text-muted">지원금·정책 글은 공식 원문을 확인하고, 확인하지 못한 내용은 확인하지 못했다고 씁니다.</p>
         </li>
         <li class="rounded-2xl border border-line bg-white p-5">
-          <h3 class="text-sm font-extrabold text-ink">AI가 쓴 글은 밝힘</h3>
-          <p class="mt-2 text-sm leading-relaxed text-muted">이 블로그의 초안은 AI 비서가 쓰고 사람이 검토합니다. 감춰서 얻을 것이 없다고 봅니다.</p>
+          <h3 class="text-sm font-extrabold text-ink">직접 써 보고 공개</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">만든 도구는 먼저 저희가 매일 씁니다. 쓰지 않게 된 도구는 미련 없이 접고, 접은 이유는 블로그에 남깁니다.</p>
         </li>
       </ul>
     </div>

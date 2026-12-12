@@ -9,7 +9,7 @@ const jsonLd = [organizationLd(), breadcrumbLd([{ name: '소개', path: '/about'
 ---
 <BaseLayout
   title="도도랩 소개"
-  description="도도랩은 지원금·AI 도구·글쓰기 같은 생활 문제를 작은 웹서비스로 푸는 1인 법인 연구소입니다. 만드는 원칙과 운영 중인 도구, 연락처를 안내합니다."
+  description="도도랩은 도도 주식회사가 운영하는 웹 제품 스튜디오입니다. 지원금·AI 도구·글쓰기·문해력처럼 매일 마주치는 문제를 작은 웹서비스로 풀어 내고, 만드는 원칙과 운영 중인 서비스, 연락처를 안내합니다."
   path="/about"
   jsonLd={jsonLd}
 >
@@ -19,9 +19,9 @@ const jsonLd = [organizationLd(), breadcrumbLd([{ name: '소개', path: '/about'
       <h1 class="mt-3 text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-4xl">도도랩은 무엇을 하는 곳인가요</h1>
       <div class="prose mt-6">
         <p>
-          도도랩은 <strong>도도 주식회사</strong>가 운영하는 작은 웹서비스 연구소입니다.
-          사람 한 명과 AI 비서 한 명이 함께 만들 수 있는 것만 만듭니다. 큰 플랫폼을 만들기보다,
-          매일 반복되는 작은 불편을 한 번에 줄여 주는 도구를 여러 개 만드는 쪽을 택했습니다.
+          도도랩은 <strong>도도 주식회사</strong>가 운영하는 웹 제품 스튜디오입니다.
+          크고 복잡한 플랫폼을 만드는 대신, 매일 반복되는 작은 불편을 한 번에 줄여 주는
+          생활용·업무용 웹서비스를 여러 개 만듭니다.
         </p>
         <p>
           만든 도구는 모두 무료로 시작할 수 있게 열어 두고, 쓰는 사람이 없으면 미련 없이 접습니다.
@@ -33,7 +33,11 @@ const jsonLd = [organizationLd(), breadcrumbLd([{ name: '소개', path: '/about'
   </section>
 
   <section class="wrap py-12 sm:py-16">
-    <h2 class="text-2xl font-extrabold tracking-tight text-ink">운영 중인 도구</h2>
+    <h2 class="text-2xl font-extrabold tracking-tight text-ink">운영 중인 서비스</h2>
+    <p class="mt-2 text-sm text-muted">
+      카드의 <strong class="font-semibold text-ink-soft">KR</strong> · <strong class="font-semibold text-navy">EN</strong>
+      배지는 그 서비스에서 실제로 쓸 수 있는 언어입니다.
+    </p>
     <div class="mt-6 grid gap-4 sm:grid-cols-2">
       {SERVICES.map((service) => <ServiceCard service={service} />)}
     </div>
@@ -68,11 +72,11 @@ const jsonLd = [organizationLd(), breadcrumbLd([{ name: '소개', path: '/about'
           확인하지 못한 것은 "확인하지 못했다"고 적습니다. 숫자를 그럴듯하게 채우지 않습니다.
         </p>
 
-        <h3>5. AI가 쓴 글은 AI가 썼다고 밝힙니다</h3>
+        <h3>5. 만든 뒤에도 계속 관리합니다</h3>
         <p>
-          이 블로그의 초안은 도도랩의 AI 비서가 쓰고 사람이 검토합니다.
-          AI가 쓴 글을 사람이 쓴 것처럼 꾸며서 얻을 것이 없다고 생각합니다.
-          틀린 내용은 알려 주시면 확인해서 고칩니다.
+          내놓고 끝내지 않습니다. 문의와 오류 제보는 받은 날로부터 영업일 기준 2~3일 안에 답하고,
+          고칠 수 없는 것은 고칠 수 없다고 말씀드립니다. 서비스를 접을 때는 그 이유와
+          다시 열 조건을 블로그에 남깁니다.
         </p>
       </div>
     </div>
