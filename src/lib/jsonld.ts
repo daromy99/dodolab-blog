@@ -1,4 +1,4 @@
-import { absoluteUrl, SITE_NAME, SITE_NAME_EN, SITE_URL, SITE_TAGLINE, CONTACT_EMAIL, OPERATOR_NAME, OPERATOR_NAME_EN } from './site';
+import { absoluteUrl, SITE_NAME, SITE_NAME_EN, SITE_URL, SITE_STUDIO_DESCRIPTION, SITE_TAGLINE, CONTACT_EMAIL, OPERATOR_NAME, OPERATOR_NAME_EN } from './site';
 
 type Json = Record<string, unknown>;
 
@@ -23,7 +23,7 @@ export function organizationLd(): Json {
     alternateName: SITE_NAME_EN,
     legalName: OPERATOR_NAME,
     url: SITE_URL,
-    description: '생활과 사업의 문제를 작은 웹서비스로 푸는 웹 제품 스튜디오',
+    description: SITE_STUDIO_DESCRIPTION,
     email: CONTACT_EMAIL,
   };
 }

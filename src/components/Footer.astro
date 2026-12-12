@@ -31,13 +31,13 @@ const year = new Date().getFullYear();
         {
           isEn ? (
             <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-              A web product studio run by {OPERATOR_NAME_EN} ({OPERATOR_NAME}). We build small services for everyday and
-              business problems, keep the useful ones free to start, and retire the ones nobody uses.
+              A web product studio run by {OPERATOR_NAME_EN} ({OPERATOR_NAME}). So tomorrow doesn't feel strange, we build
+              small tools you can use today. We keep what people actually use and close what nobody needs.
             </p>
           ) : (
             <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-              지원금·AI 도구·글쓰기처럼 매일 마주치는 문제를 작은 웹서비스로 풀어 봅니다.
-              만든 것은 모두 무료로 열어 두고, 쓸모없어진 것은 미련 없이 접습니다.
+              바뀌는 내일이 낯설지 않도록, 오늘 쓸 수 있는 작은 도구를 만듭니다.
+              핵심 기능은 무료로 열어 두고, 서버 비용이 드는 부분만 유료로 둡니다.
             </p>
           )
         }
@@ -71,7 +71,7 @@ const year = new Date().getFullYear();
       }
 
       <div>
-        <h2 class="text-xs font-bold tracking-[0.14em] text-muted uppercase">{isEn ? 'Studio' : '도도랩'}</h2>
+        <h2 class="text-xs font-bold tracking-[0.14em] text-muted uppercase">{isEn ? SITE_NAME_EN : '도도랩'}</h2>
         <ul class="mt-3 space-y-2 text-sm">
           {
             isEn ? (
@@ -97,7 +97,7 @@ const year = new Date().getFullYear();
 
     <div class="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
       <p>© {year} {OPERATOR_NAME} ({OPERATOR_NAME_EN}). All rights reserved.</p>
-      <p>{isEn ? 'Small web services for everyday and business work.' : '생활과 사업에 쓰는 작은 웹서비스를 만듭니다.'}</p>
+      <p>{isEn ? 'We retire what nobody uses, and write down why.' : '쓸모없어진 도구는 미련 없이 접고, 그 이유는 블로그에 남깁니다.'}</p>
     </div>
   </div>
 </footer>
