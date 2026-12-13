@@ -55,11 +55,23 @@ GitHub Actions(`.github/workflows/deploy.yml`)가 `main` push 마다
 | Secret | `CLOUDFLARE_API_TOKEN` | Workers 편집 권한 토큰 |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | 법인 Cloudflare 계정 ID |
 | Variable | `PUBLIC_SITE_URL` | `https://dodonext.com` (실제 도메인) |
+| Variable | `PUBLIC_CF_ANALYTICS_TOKEN` | (선택) Cloudflare Web Analytics 토큰. 비우면 통계 비콘을 싣지 않는다 |
 | Variable | `PUBLIC_CONTACT_EMAIL` | (선택) 문의 주소. 기본 `dodoinc.kr@gmail.com` |
 
 `PUBLIC_SITE_URL` 이 없으면 프리뷰 모드(전체 noindex)로 빌드만 하고 배포는 건너뛴다.
 도메인은 `https://dodonext.com` 으로 연결되어 있다. Workers & Pages → `dodolab-blog` → Settings → Domains & Routes 에서 확인·추가한다.
 저장소·Worker 이름(`dodolab-blog`)은 배포 연속성을 위해 그대로 두었다.
+
+## 방문 통계
+
+`PUBLIC_CF_ANALYTICS_TOKEN` 이 있으면 공개 페이지가 Cloudflare Web Analytics 비콘을 싣는다.
+스니펫을 그대로 박지 않고 `src/lib/analytics.ts` 의 인라인 게이트가 한 번 판단한 뒤 넣는다.
+
+- `?analytics=off` — 이 브라우저를 **30일** 동안 집계에서 뺀다(만료 시각을 localStorage 에 적는다).
+- `?analytics=on` — 제외를 지우고 비콘을 다시 싣는다.
+- `navigator.webdriver` 가 true 인 자동화 브라우저(Playwright·Selenium 등)는 저장과 무관하게 늘 빠진다.
+
+토큰이 비어 있으면 게이트 스크립트도 비콘도 렌더하지 않는다 — 토큰 없는 빌드는 아무것도 세지 않는다.
 
 ## 콘텐츠 안전 규칙
 
