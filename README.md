@@ -1,9 +1,9 @@
-# 도도랩 블로그 (dodolab-blog)
+# 도도넥스트 블로그 (dodonext.com)
 
 도도 주식회사(DODO INC)의 공식 홈 + 블로그. Astro 7 정적 사이트를 Cloudflare Workers 로 배포한다.
 서버·DB 없이 파일과 정적 HTML 만으로 돌아가서 유지비가 사실상 0원이다.
 
-- 홈 `/` — 도도랩 소개, 운영 중인 도구 4개(혜택레이더·오토레시피·AI 명함·하루소식), 최신 글 3편
+- 홈 `/` — 도도넥스트 소개, 운영 중인 도구 4개(혜택레이더·오토레시피·AI 명함·하루소식), 최신 글 3편
 - 블로그 `/blog`, `/blog/[category]`, `/blog/[category]/[slug]` — 카테고리 4개
 - SEO — 사이트맵, RSS(`/rss.xml`), JSON-LD(WebSite·Organization·Blog·BlogPosting·BreadcrumbList), canonical, OG/Twitter 카드, 모바일 우선 레이아웃
 - 안전 검사 — 금지어·개인정보·frontmatter·분량을 빌드 전에 확인
@@ -54,11 +54,12 @@ GitHub Actions(`.github/workflows/deploy.yml`)가 `main` push 마다
 |---|---|---|
 | Secret | `CLOUDFLARE_API_TOKEN` | Workers 편집 권한 토큰 |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | 법인 Cloudflare 계정 ID |
-| Variable | `PUBLIC_SITE_URL` | `https://dodolab.kr` 처럼 실제 도메인 |
+| Variable | `PUBLIC_SITE_URL` | `https://dodonext.com` (실제 도메인) |
 | Variable | `PUBLIC_CONTACT_EMAIL` | (선택) 문의 주소. 기본 `dodoinc.kr@gmail.com` |
 
 `PUBLIC_SITE_URL` 이 없으면 프리뷰 모드(전체 noindex)로 빌드만 하고 배포는 건너뛴다.
-도메인을 붙인 뒤에는 Workers → `dodolab-blog` → Settings → Domains 에서 커스텀 도메인을 추가한다.
+도메인은 `https://dodonext.com` 으로 연결되어 있다. Workers & Pages → `dodolab-blog` → Settings → Domains & Routes 에서 확인·추가한다.
+저장소·Worker 이름(`dodolab-blog`)은 배포 연속성을 위해 그대로 두었다.
 
 ## 콘텐츠 안전 규칙
 

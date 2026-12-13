@@ -94,7 +94,7 @@ export function blogPostingLd(post: PostLdInput): Json {
     dateModified: post.updated ?? post.date,
     articleSection: post.category,
     keywords: post.tags?.join(', '),
-    // 글의 저자·발행 주체는 도도랩과 그 운영 법인이다.
+    // 글의 저자·발행 주체는 도도넥스트와 그 운영 법인이다.
     author: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
     publisher: { '@type': 'Organization', name: OPERATOR_NAME, url: SITE_URL },
   };

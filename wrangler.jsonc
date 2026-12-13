@@ -8,6 +8,6 @@
     "not_found_handling": "404-page"
   },
   "observability": { "enabled": true }
-  // 커스텀 도메인을 붙일 때는 Cloudflare 대시보드의 Workers → dodolab-blog → Settings → Domains 에서 추가한다.
-  // wrangler 로 붙이려면: npx wrangler deploy --routes dodolab.kr/* (도메인이 같은 계정 존에 있어야 한다)
+  // 커스텀 도메인을 붙일 때는 Cloudflare 대시보드의 Workers & Pages → dodolab-blog → Settings → Domains & Routes 에서 추가한다.
+  // wrangler 로 붙이려면: npx wrangler deploy --routes dodonext.com/* (도메인이 같은 계정 존에 있어야 한다)
 }

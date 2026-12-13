@@ -98,7 +98,7 @@ Settings → Secrets and variables → Actions:
 | --- | --- | --- | --- |
 | Secret | `CLOUDFLARE_API_TOKEN` | Cloudflare API 토큰 (권한: 계정 → Workers Scripts: Edit) | 배포 단계 건너뜀 |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 계정 ID | 배포 단계 건너뜀 |
-| Variable | `PUBLIC_SITE_URL` | 실제 사이트 주소 (예: `https://dodolab.kr`) | 프리뷰 모드(전체 noindex)로 빌드만 |
+| Variable | `PUBLIC_SITE_URL` | 실제 사이트 주소 (예: `https://dodonext.com`) | 프리뷰 모드(전체 noindex)로 빌드만 |
 | Variable | `PUBLIC_CONTACT_EMAIL` | 사이트에 표시할 문의 메일 | 기본값 사용 |
 
 세 값을 다 넣기 전에도 워크플로는 검사·빌드까지만 돌고 배포는 건너뛰므로, 먼저 추가해 두고 나중에

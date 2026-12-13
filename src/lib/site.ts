@@ -1,5 +1,5 @@
-// 도도랩 사이트 전역 설정. 빌드 시점에 환경변수를 읽어 도메인·연락처를 바꿀 수 있다.
-// 도메인이 정해지기 전에는 Cloudflare Workers 기본 주소를 쓴다.
+// 도도넥스트 사이트 전역 설정. 빌드 시점에 환경변수를 읽어 도메인·연락처를 바꿀 수 있다.
+// 실제 도메인은 dodonext.com 이고, PUBLIC_SITE_URL 로 덮어쓸 수 있다.
 
 function env(name: string): string | undefined {
   const fromVite = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.[name];
@@ -8,18 +8,18 @@ function env(name: string): string | undefined {
   return v && v.length > 0 ? v : undefined;
 }
 
-/** 도메인 확정 전 기본 주소. PUBLIC_SITE_URL 로 덮어쓴다. */
-export const DEFAULT_SITE_URL = 'https://dodolab-blog.dodoinc.workers.dev';
+/** 기본 주소. PUBLIC_SITE_URL 로 덮어쓴다. */
+export const DEFAULT_SITE_URL = 'https://dodonext.com';
 
 export const SITE_URL = (env('PUBLIC_SITE_URL') ?? DEFAULT_SITE_URL).replace(/\/$/, '');
-export const SITE_NAME = '도도랩';
-export const SITE_NAME_EN = 'DODO LAB';
+export const SITE_NAME = '도도넥스트';
+export const SITE_NAME_EN = 'DODO NEXT';
 export const SITE_TAGLINE = '바뀌는 내일이 낯설지 않도록, 오늘의 작은 도구를 만듭니다';
 export const SITE_TAGLINE_EN = "So tomorrow doesn't feel strange, we build one small tool today";
 export const SITE_DESCRIPTION =
-  '바뀌는 내일이 낯설지 않도록, 오늘 쓸 수 있는 작은 도구를 만듭니다. 도도 주식회사가 운영하는 도도랩의 혜택레이더·오토레시피·AI 명함·하루소식과 블로그를 한곳에서 안내합니다.';
+  '바뀌는 내일이 낯설지 않도록, 오늘 쓸 수 있는 작은 도구를 만듭니다. 도도 주식회사가 운영하는 도도넥스트의 혜택레이더·오토레시피·AI 명함·하루소식과 블로그를 한곳에서 안내합니다.';
 export const SITE_DESCRIPTION_EN =
-  "DODO LAB is a web product studio run by DODO INC. So tomorrow doesn't feel strange, we build small tools you can use today — benefit search, AI-ready business cards, AI onboarding guides and a family reading routine.";
+  "DODO NEXT is a web product studio run by DODO INC. So tomorrow doesn't feel strange, we build small tools you can use today — benefit search, AI-ready business cards, AI onboarding guides and a family reading routine.";
 export const SITE_STUDIO_DESCRIPTION = '바뀌는 내일이 낯설지 않도록, 오늘의 작은 도구를 만드는 웹 제품 스튜디오';
 
 /** 사이트 운영 주체. 대표자 실명·사업자번호는 공개 정보 확정 전까지 넣지 않는다. */
