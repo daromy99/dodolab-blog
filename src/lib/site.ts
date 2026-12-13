@@ -17,7 +17,7 @@ export const SITE_NAME_EN = 'DODO NEXT';
 export const SITE_TAGLINE = '바뀌는 내일이 낯설지 않도록, 오늘의 작은 도구를 만듭니다';
 export const SITE_TAGLINE_EN = "So tomorrow doesn't feel strange, we build one small tool today";
 export const SITE_DESCRIPTION =
-  '바뀌는 내일이 낯설지 않도록, 오늘 쓸 수 있는 작은 도구를 만듭니다. 도도 주식회사가 운영하는 도도넥스트의 혜택레이더·오토레시피·AI 명함·하루소식과 블로그를 한곳에서 안내합니다.';
+  '바뀌는 내일이 낯설지 않도록, 오늘 쓸 수 있는 작은 도구를 만듭니다. 도도 주식회사가 운영하는 도도넥스트의 혜택레이더·오토레시피·AI 명함·하루리드와 블로그를 한곳에서 안내합니다.';
 export const SITE_DESCRIPTION_EN =
   "DODO NEXT is a web product studio run by DODO INC. So tomorrow doesn't feel strange, we build small tools you can use today — benefit search, AI-ready business cards, AI onboarding guides and a family reading routine.";
 export const SITE_STUDIO_DESCRIPTION = '바뀌는 내일이 낯설지 않도록, 오늘의 작은 도구를 만드는 웹 제품 스튜디오';

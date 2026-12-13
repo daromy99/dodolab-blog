@@ -119,7 +119,7 @@ export const SERVICES: Service[] = [
   },
   {
     no: '06',
-    name: '하루소식',
+    name: '하루리드',
     nameEn: 'Haruread',
     summary: '아이가 오늘의 이야기를 읽고 부모에게 설명하는 문해력 루틴.',
     summaryEn: 'A daily routine where a child reads a story and explains it to a parent in their own words.',
