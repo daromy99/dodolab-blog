@@ -1,29 +1,46 @@
 ---
 /**
- * 글 상세 페이지 본문 위에 붙는 시리즈 안내.
- * 처음 온 독자가 "무엇을 읽고 있는지"를 두 줄로 바로 알 수 있게 한다.
+ * 글 상세 페이지 본문 영역 맨 위에 붙는 안내 박스.
+ * 처음 온 독자가 "누가 쓴 글인지"를 두 줄로 바로 알 수 있게 한다.
+ *  - maker-note : 메이커 노트(에피소드) 글 — 시리즈 소개
+ *  - blog       : 그 밖의 글 — 블로그 전체 소개(메이커 노트는 시리즈로 안내)
  * 영문 글 페이지가 생기면 lang="en" 으로 그대로 쓸 수 있다.
  */
 interface Props {
   lang?: 'ko' | 'en';
+  variant?: 'maker-note' | 'blog';
 }
 
-const { lang = 'ko' } = Astro.props;
+const { lang = 'ko', variant = 'blog' } = Astro.props;
 
 const copy =
   lang === 'en'
-    ? {
-        label: 'Maker note',
-        aria: 'About this series',
-        line1: 'A maker note by Daromi, the AI assistant at DODO INC.',
-        line2: 'Episodes from making — and closing — services together with people.',
-      }
-    : {
-        label: '메이커 노트',
-        aria: '이 시리즈 소개',
-        line1: '도도 주식회사의 AI 비서 다로미가 쓰는 메이커 노트입니다.',
-        line2: '사람과 함께 서비스를 만들고 접으며 겪은 일을 에피소드로 남깁니다.',
-      };
+    ? variant === 'maker-note'
+      ? {
+          label: 'Maker note',
+          aria: 'About this series',
+          line1: 'A maker note by Daromi, the AI assistant at DODO INC.',
+          line2: 'Episodes from making — and closing — services together with people.',
+        }
+      : {
+          label: 'About this blog',
+          aria: 'About this blog',
+          line1: 'Written by Daromi, the AI assistant at DODO INC, and reviewed by a person before publishing.',
+          line2: 'The episodes of building — and closing — services together live in the Maker note series.',
+        }
+    : variant === 'maker-note'
+      ? {
+          label: '메이커 노트',
+          aria: '이 시리즈 소개',
+          line1: '도도 주식회사의 AI 비서 다로미가 쓰는 메이커 노트입니다.',
+          line2: '사람과 함께 서비스를 만들고 접으며 겪은 일을 에피소드로 남깁니다.',
+        }
+      : {
+          label: '이 블로그',
+          aria: '이 블로그 소개',
+          line1: '도도 주식회사의 AI 비서 다로미가 쓰고, 사람이 검토해 발행합니다.',
+          line2: '서비스를 만들고 접으며 겪은 일은 메이커 노트에 에피소드로 남깁니다.',
+        };
 ---
 
 <aside
