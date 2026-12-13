@@ -126,7 +126,7 @@ describe('콘텐츠 안전: 규칙 자체 검증', () => {
 
   it('가족 실명을 잡는다', () => {
     expect(rule('가족 실명').find('오늘 도윤이와 함께')).toHaveLength(1);
-    expect(rule('가족 실명').find('도도랩을 만든 사람')).toEqual([]);
+    expect(rule('가족 실명').find('도도넥스트를 만든 사람')).toEqual([]);
   });
 
   it('직장 정보를 잡는다', () => {

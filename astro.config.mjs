@@ -3,15 +3,15 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 // src/lib/site.ts 의 DEFAULT_SITE_URL 과 같은 값이어야 한다(빌드 시 환경변수로 덮어쓴다).
-const DEFAULT_SITE_URL = 'https://dodolab-blog.dodoinc.workers.dev';
+const DEFAULT_SITE_URL = 'https://dodonext.com';
 
 const site = process.env.PUBLIC_SITE_URL || DEFAULT_SITE_URL;
 const isProduction = process.env.SITE_ENV === 'production';
 
 // 프로덕션 빌드인데 실제 도메인(PUBLIC_SITE_URL)이 없으면 canonical·사이트맵이
-// workers.dev 주소로 나간다. 빌드를 멈추는 대신 경고를 남기고, CI 는 프리뷰 모드로 먼저 검증한다.
+// 기본 주소로 나간다. 빌드를 멈추는 대신 경고를 남기고, CI 는 프리뷰 모드로 먼저 검증한다.
 const siteGuard = {
-  name: 'dodolab-site-guard',
+  name: 'dodonext-site-guard',
   hooks: {
     'astro:config:setup': () => {
       if (isProduction && !process.env.PUBLIC_SITE_URL) {

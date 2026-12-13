@@ -25,15 +25,15 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
   </g>
   <rect x="0" y="0" width="1200" height="8" fill="${SPARK}"/>
   ${spark(96, 118, 26)}
-  <text x="134" y="132" font-family="Noto Sans CJK KR, sans-serif" font-size="30" font-weight="700" fill="#ffffff" letter-spacing="6">DODO LAB</text>
+  <text x="134" y="132" font-family="Noto Sans CJK KR, sans-serif" font-size="30" font-weight="700" fill="#ffffff" letter-spacing="6">DODO NEXT</text>
 
   <text x="96" y="300" font-family="Noto Sans CJK KR, sans-serif" font-size="86" font-weight="800" fill="#ffffff">생활 속 문제를,</text>
   <text x="96" y="404" font-family="Noto Sans CJK KR, sans-serif" font-size="86" font-weight="800" fill="${SPARK}">작은 웹서비스로</text>
   <text x="96" y="500" font-family="Noto Sans CJK KR, sans-serif" font-size="56" font-weight="700" fill="#ffffff">풉니다</text>
   <text x="250" y="500" font-family="Noto Sans CJK KR, sans-serif" font-size="34" font-weight="500" fill="#C9D4E6">— 도도 주식회사의 작은 연구소</text>
 
-  <rect x="96" y="552" width="420" height="46" rx="23" fill="${NAVY_2}"/>
-  <text x="122" y="583" font-family="Noto Sans CJK KR, sans-serif" font-size="22" font-weight="600" fill="#9FB2CE">dodolab · 지원금 · AI 도구 · 글쓰기</text>
+  <rect x="96" y="552" width="466" height="46" rx="23" fill="${NAVY_2}"/>
+  <text x="122" y="583" font-family="Noto Sans CJK KR, sans-serif" font-size="22" font-weight="600" fill="#9FB2CE">dodonext.com · 지원금 · AI 도구 · 글쓰기</text>
 </svg>`;
 
 const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 48 48">
