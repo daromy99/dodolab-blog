@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import PostCard from '../../../components/PostCard.astro';
+import SeriesNote from '../../../components/SeriesNote.astro';
 import { categoryBySlug, SERVICES } from '../../../lib/services';
 import { formatDate, getPosts, postPath, readingMinutes, relatedPosts } from '../../../lib/posts';
 import { blogPostingLd, breadcrumbLd } from '../../../lib/jsonld';
@@ -92,6 +93,10 @@ const jsonLd = [
     </header>
 
     <div class="wrap-narrow py-10 sm:py-14">
+      <div class="mb-8">
+        <SeriesNote />
+      </div>
+
       {
         toc.length >= 3 && (
           <nav aria-label="목차" class="mb-10 rounded-2xl border border-line bg-white p-5">

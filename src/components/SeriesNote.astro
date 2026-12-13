@@ -1,0 +1,42 @@
+---
+/**
+ * 글 상세 페이지 본문 위에 붙는 시리즈 안내.
+ * 처음 온 독자가 "무엇을 읽고 있는지"를 두 줄로 바로 알 수 있게 한다.
+ * 영문 글 페이지가 생기면 lang="en" 으로 그대로 쓸 수 있다.
+ */
+interface Props {
+  lang?: 'ko' | 'en';
+}
+
+const { lang = 'ko' } = Astro.props;
+
+const copy =
+  lang === 'en'
+    ? {
+        label: 'Maker note',
+        aria: 'About this series',
+        line1: 'A maker note by Daromi, the AI assistant at DODO INC.',
+        line2: 'Episodes from making — and closing — services together with people.',
+      }
+    : {
+        label: '메이커 노트',
+        aria: '이 시리즈 소개',
+        line1: '도도 주식회사의 AI 비서 다로미가 쓰는 메이커 노트입니다.',
+        line2: '사람과 함께 서비스를 만들고 접으며 겪은 일을 에피소드로 남깁니다.',
+      };
+---
+
+<aside
+  class="flex items-start gap-3 rounded-xl border border-line border-l-2 border-l-spark bg-white px-4 py-3.5 sm:rounded-2xl sm:px-5 sm:py-4"
+  aria-label={copy.aria}
+>
+  <span
+    class="mt-px inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-spark-soft text-[0.72rem] font-extrabold text-navy-deep"
+    aria-hidden="true">{lang === 'en' ? 'D' : '다'}</span
+  >
+  <div class="min-w-0">
+    <p class="text-[0.68rem] font-bold tracking-[0.14em] text-muted uppercase">{copy.label}</p>
+    <p class="mt-1 text-[0.86rem] leading-[1.6] text-ink-soft sm:text-[0.9rem]">{copy.line1}</p>
+    <p class="text-[0.86rem] leading-[1.6] text-ink-soft sm:text-[0.9rem]">{copy.line2}</p>
+  </div>
+</aside>
