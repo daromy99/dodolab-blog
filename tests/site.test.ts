@@ -101,16 +101,33 @@ describe('서비스 카드 데이터 (홈·소개·/en 공용)', () => {
     }
   });
 
-  it('카드마다 실제 화면 썸네일과 최근 업데이트 날짜가 있다', () => {
+  it('카드마다 최근 업데이트 날짜가 있고 미래 날짜를 쓰지 않는다', () => {
     for (const s of SERVICES) {
-      expect(s.thumb, `${s.name} thumb`).toMatch(/^\/service-thumbs\/[a-z0-9-]+\.webp$/);
-      expect(existsSync(join(ROOT, 'public', s.thumb)), `${s.name} 썸네일 파일이 public 아래에 있다`).toBe(true);
       expect(s.updated, `${s.name} updated`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       const time = Date.parse(`${s.updated}T00:00:00Z`);
       expect(Number.isNaN(time), `${s.name} updated 날짜`).toBe(false);
       // 업데이트 날짜는 '이미 반영된 날'이어야 하므로 미래 날짜를 쓰지 않는다.
       expect(time, `${s.name} updated 가 미래가 아니다`).toBeLessThanOrEqual(Date.now());
     }
+  });
+
+  it('카드 아이콘은 정해진 모양 키 중 하나이고 겂치지 않는다', () => {
+    const keys = SERVICES.map((s) => s.icon);
+    for (const key of keys) expect(['find', 'recipe', 'card', 'book']).toContain(key);
+    expect(new Set(keys).size, '서비스마다 다른 아이콘').toBe(keys.length);
+  });
+
+  it('카드에 실제 화면 썸네일을 쓰지 않는다 (사용하지 않는 에셋·참조 없음)', () => {
+    expect(existsSync(join(ROOT, 'public', 'service-thumbs')), 'public/service-thumbs 가 없다').toBe(false);
+    expect(existsSync(join(ROOT, 'scripts', 'capture-thumbs.py')), '캐처 스크립트가 없다').toBe(false);
+    for (const s of SERVICES) expect('thumb' in s, `${s.name} thumb`).toBe(false);
+
+    for (const file of ['src/lib/services.ts', 'src/components/ServicePick.astro', 'src/pages/index.astro', 'src/pages/en.astro']) {
+      const text = readFileSync(join(ROOT, file), 'utf8');
+      expect(text, file).not.toMatch(/service-thumbs/);
+    }
+    // 첫 화면 카드는 이미지 대신 아이콘·타이포로 그린다.
+    expect(readFileSync(join(ROOT, 'src/components/ServicePick.astro'), 'utf8')).not.toMatch(/<img\b/);
   });
 
   it('업데이트 날짜는 국문·영문 문구로 바꿔 쓴다', () => {

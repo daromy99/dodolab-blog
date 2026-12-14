@@ -2,6 +2,7 @@
 import type { Service } from '../lib/services';
 import { formatUpdated } from '../lib/services';
 import LangBadges from './LangBadges.astro';
+import ServiceIcon from './ServiceIcon.astro';
 
 interface Props {
   service: Service;
@@ -21,36 +22,39 @@ const updated = formatUpdated(service.updated, lang);
   href={service.href}
   target="_blank"
   rel="noopener"
-  class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white no-underline transition-all hover:-translate-y-0.5 hover:border-navy hover:shadow-[0_12px_32px_-20px_rgba(10,23,48,0.6)]"
+  class="group relative flex flex-col rounded-2xl border border-line bg-white p-4 no-underline transition-all hover:-translate-y-0.5 hover:border-navy hover:shadow-[0_10px_30px_-18px_rgba(10,23,48,0.55)]"
   aria-label={en ? `${name} — open ${host}` : `${name} — ${host} 열기`}
 >
-  <div class="relative aspect-[16/9] overflow-hidden border-b border-line bg-surface">
-    <img
-      src={service.thumb}
-      alt={en ? `Live screen of ${name}` : `${name} 실제 첫 화면`}
-      width="720"
-      height="450"
-      loading="eager"
-      decoding="async"
-      class="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
-    />
+  <!-- 아이콘 + 이름, 그 아래 번호·역할·언어 배지. 배지 줄은 카드 폭을 다 써서 두 개짜리 배지도 한 줄에 들어간다. -->
+  <div class="flex items-center gap-2.5 pr-8">
     <span
-      class="absolute left-2.5 top-2.5 rounded-md bg-navy-deep/85 px-1.5 py-0.5 text-[0.62rem] font-bold tracking-[0.12em] text-white"
-      >{service.no}</span
+      class="grid size-9 shrink-0 place-items-center rounded-xl bg-spark-soft text-navy ring-1 ring-spark/45 transition-colors group-hover:bg-spark"
+      aria-hidden="true"
     >
+      <ServiceIcon icon={service.icon} />
+    </span>
+    <h3 class="min-w-0 flex-1 text-[1.02rem] font-extrabold tracking-tight text-ink">{name}</h3>
   </div>
 
-  <div class="flex flex-1 flex-col p-4">
-    <div class="flex flex-wrap items-center gap-1.5">
-      <span class="text-[0.7rem] font-bold text-ink-soft">{role}</span>
-      <LangBadges languages={service.languages} lang={lang} />
-    </div>
-    <h3 class="mt-1 text-lg font-extrabold tracking-tight text-ink">{name}</h3>
-    <p class="mt-1 text-[0.82rem] leading-relaxed text-ink-soft">{summary}</p>
+  <div class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+    <span class="text-[0.68rem] font-bold tracking-[0.12em] text-muted">{service.no}</span>
+    <span aria-hidden="true" class="text-[0.7rem] font-bold text-line">·</span>
+    <span class="text-[0.72rem] font-bold text-ink-soft">{role}</span>
+    <LangBadges languages={service.languages} lang={lang} />
+  </div>
 
-    <div class="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3 text-[0.7rem]">
+  <p class="mt-2 min-h-[2.7rem] text-[0.82rem] leading-relaxed text-ink-soft">{summary}</p>
+
+  <div class="mt-auto pt-3">
+    <div class="flex items-center justify-between gap-2 border-t border-line pt-2.5 text-[0.7rem]">
       <span class="min-w-0 truncate font-semibold text-navy">{host}</span>
       <time datetime={service.updated} class="shrink-0 font-semibold text-muted">{updated}</time>
     </div>
   </div>
+
+  <span
+    aria-hidden="true"
+    class="absolute right-4 top-4 grid size-6 place-items-center rounded-full bg-surface text-xs font-bold text-ink transition-colors group-hover:bg-spark"
+    >↗</span
+  >
 </a>

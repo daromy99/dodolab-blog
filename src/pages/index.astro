@@ -11,10 +11,6 @@ import { SITE_DESCRIPTION, SITE_TAGLINE } from '../lib/site';
 
 const posts = await getPosts();
 const latest = posts.slice(0, 3);
-// 썸네일 캡처 기준일 — 카드의 '최근 업데이트'와 같은 날이다. 데이터에서 가장 최근 날짜를 쓴다.
-const lastUpdated = SERVICES.map((s) => s.updated).sort().at(-1) ?? '';
-const [, lastMonth, lastDay] = lastUpdated.split('-').map(Number);
-const updatedLabel = lastUpdated ? `${lastMonth}월 ${lastDay}일` : '';
 const jsonLd = [
   organizationLd(),
   blogLd(posts.map((p) => ({ title: p.data.title, path: postPath(p), date: p.data.date }))),
@@ -74,7 +70,7 @@ const jsonLd = [
           </h2>
         </div>
         <p class="max-w-sm text-sm leading-relaxed text-muted">
-          카드를 누르면 그 서비스로 바로 이동합니다. 썸네일은{updatedLabel && ` ${updatedLabel}`} 기준 실제 화면입니다.
+          카드를 누르면 그 서비스로 바로 이동합니다. 어디까지 무료인지는 아래 표에 한 줄씩 적어 두었습니다.
         </p>
       </div>
 
@@ -83,8 +79,7 @@ const jsonLd = [
       </div>
 
       <p class="mt-4 text-xs leading-relaxed text-muted">
-        카드 아래 날짜는 그 서비스에 마지막 변경이 반영된 날입니다. 네 도구 모두 무료로 시작할 수 있고, 어디까지
-        무료인지와 제공 언어는 아래 표에 한 줄씩 적어 두었습니다.
+        카드 아래 날짜는 그 서비스에 마지막 변경이 반영된 날입니다. 네 도구 모두 무료로 시작할 수 있습니다.
       </p>
     </div>
   </section>
@@ -131,7 +126,7 @@ const jsonLd = [
 
       <p class="mt-4 text-xs leading-relaxed text-muted">
         <strong class="font-bold text-ink-soft">KR</strong> · <strong class="font-bold text-navy">EN</strong>{' '}
-        배지는 그 서비스에서 실제로 쓸 수 있는 언어이고, 카드 앞의 <strong class="font-bold text-ink-soft">01~04</strong>{' '}
+        배지는 그 서비스에서 실제로 쓸 수 있는 언어이고, 카드의 <strong class="font-bold text-ink-soft">01~04</strong>{' '}
         번호는 목록 순서일 뿐 빠진 번호가 없습니다.
       </p>
     </div>

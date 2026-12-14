@@ -4,11 +4,8 @@ import ServicePick from '../components/ServicePick.astro';
 import FreeScopeList from '../components/FreeScopeList.astro';
 import Logo from '../components/Logo.astro';
 import { organizationLd, webPageLd } from '../lib/jsonld';
-import { SERVICES, formatUpdated } from '../lib/services';
+import { SERVICES } from '../lib/services';
 import { CONTACT_EMAIL, OPERATOR_NAME, OPERATOR_NAME_EN, SITE_DESCRIPTION_EN, SITE_NAME_EN } from '../lib/site';
-
-const lastUpdated = SERVICES.map((s) => s.updated).sort().at(-1) ?? '';
-const updatedLabel = formatUpdated(lastUpdated || '2026-01-01', 'en').replace('Updated ', 'as of ');
 
 const jsonLd = [
   organizationLd(),
@@ -74,7 +71,7 @@ const jsonLd = [
           <h2 class="mt-1.5 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Four tools, live now</h2>
         </div>
         <p class="max-w-sm text-sm leading-relaxed text-muted">
-          Each card opens the service itself. The thumbnail is the real screen {updatedLabel}.
+          Each card opens the service itself. The table below shows how far each one is free.
         </p>
       </div>
 
@@ -83,8 +80,7 @@ const jsonLd = [
       </div>
 
       <p class="mt-4 text-xs leading-relaxed text-muted">
-        The date on each card is when the last change went live. All four tools start free; the table below shows how far
-        each one is free and which languages it serves.
+        The date on each card is when the last change went live. All four tools start free.
       </p>
     </div>
   </section>
@@ -108,7 +104,7 @@ const jsonLd = [
         <strong class="font-bold text-ink-soft">KR</strong> = Korean interface ·{' '}
         <strong class="font-bold text-navy">EN</strong> = English interface. Services without an{' '}
         <strong class="font-bold text-navy">EN</strong> badge are currently Korean only; we would rather mark that
-        honestly than promise a translation that does not exist. The number before each name (
+        honestly than promise a translation that does not exist. The number on each card (
         <strong class="font-bold text-ink-soft">01–04</strong>) is just list order — no number is missing.
       </p>
     </div>
