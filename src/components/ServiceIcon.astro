@@ -1,0 +1,64 @@
+---
+import type { ServiceIconKey } from '../lib/services';
+
+interface Props {
+  /** 서비스를 한눈에 구분하는 모양 키 (lib/services.ts 의 Service.icon) */
+  icon: ServiceIconKey;
+  size?: number;
+}
+
+const { icon, size = 20 } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.7"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {
+    icon === 'find' && (
+      <>
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.4 15.4 21 21" />
+        <path d="M10.5 8v5" />
+        <path d="M8 10.5h5" />
+      </>
+    )
+  }
+  {
+    icon === 'recipe' && (
+      <>
+        <rect x="4" y="8" width="14" height="12" rx="2.5" />
+        <path d="M7 5.5h13a1 1 0 0 1 1 1V17" />
+        <path d="M8 12.5h6" />
+        <path d="M8 16h4" />
+      </>
+    )
+  }
+  {
+    icon === 'card' && (
+      <>
+        <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+        <circle cx="9" cy="11" r="1.8" />
+        <path d="M6 16c.6-1.4 1.7-2.1 3-2.1s2.4.7 3 2.1" />
+        <path d="M15 10.5h3.5" />
+        <path d="M15 14h3" />
+      </>
+    )
+  }
+  {
+    icon === 'book' && (
+      <>
+        <path d="M12 7.5C10.4 6.3 8.4 5.8 5.5 6v11.5c2.9-.2 4.9.3 6.5 1.5" />
+        <path d="M12 7.5c1.6-1.2 3.6-1.7 6.5-1.5v11.5c-2.9-.2-4.9.3-6.5 1.5" />
+        <path d="M12 7.5V19" />
+      </>
+    )
+  }
+</svg>

@@ -25,10 +25,10 @@ export interface Service {
   description: string;
   href: string;
   /**
-   * 카드 썸네일 경로. 각 서비스의 **실제 첫 화면**을 2026-12-14 에 캡처해 webp 로 넣었다
-   * (`scripts/capture-thumbs.py`). 만들어 낸 그림이 아니라 라이브 화면이다.
+   * 카드 왼쪽의 아이콘 모양. 서비스마다 모양만 다르고 색·선 굵기·크기는 카드가 통일해서 그린다
+   * (`ServiceIcon.astro`). 스크린샷을 넣지 않고도 네 카드가 같은 톤으로 보이게 하는 값이다.
    */
-  thumb: string;
+  icon: ServiceIconKey;
   /**
    * 그 서비스 화면에 마지막 변경이 반영된 날짜(YYYY-MM-DD). 2026-12-14 에 각 저장소의 마지막
    * 머지 커밋과 라이브 응답(200)을 확인해 적었다. 추측으로 미래·과거 날짜를 넣지 않는다.
@@ -48,6 +48,9 @@ export interface Service {
 
 /** 서비스 언어 배지 값 */
 export type ServiceLang = 'KR' | 'EN';
+
+/** 카드 아이콘 모양 키 — `find` 찾기, `recipe` 가이드, `card` 명함, `book` 읽기 */
+export type ServiceIconKey = 'find' | 'recipe' | 'card' | 'book';
 
 export type CategorySlug = 'ai-tools' | 'benefits' | 'education' | 'ai-diary';
 
@@ -114,8 +117,8 @@ export const SERVICES: Service[] = [
     description:
       '정부·지자체 지원금과 숨은 환급금을 공공 데이터로 모아, 내 조건에 맞는 새 공고와 마감 D-3 소식만 아침 메일로 한 통 보내 드립니다. 받은 메일을 내 AI에 붙여넣으면 신청 가능한 것만 마감일·준비 서류·신청 링크로 정리해 주는 프롬프트도 무료로 복사할 수 있습니다.',
     href: 'https://mybenefitradar.com',
+    icon: 'find',
     // 확인: 마지막 머지 커밋 2026-12-14(#42) · 라이브 첫 화면에 "2026-12-14 기준" 데이터 표기.
-    thumb: '/service-thumbs/benefit-radar.webp',
     updated: '2026-12-14',
     // 확인: mybenefitradar.com 은 <html lang="ko"> 하나뿐이고 /en 은 404. 저장소 benefit-radar 에도 영문 라우트·i18n 이 없다.
     languages: ['KR'],
@@ -137,8 +140,8 @@ export const SERVICES: Service[] = [
     description:
       'AI 화면 꾸미기, 말투와 지침 세트, 쉬운 자동화 입문까지. 화면 그대로 따라 할 수 있는 가이드와 무료 도구를 모았습니다.',
     href: 'https://myautorecipe.com',
+    icon: 'recipe',
     // 확인: 마지막 머지 커밋 2026-12-14(#20) · 라이브 상단 "레시피 열람·복사 무료" 안내 반영.
-    thumb: '/service-thumbs/auto-recipe.webp',
     updated: '2026-12-14',
     // 확인: myautorecipe.com 은 hreflang ko/en/x-default 를 내보내고 /en 이 실제 영문 페이지로 열린다(2026-12-12).
     languages: ['KR', 'EN'],
@@ -161,8 +164,8 @@ export const SERVICES: Service[] = [
     description:
       '가게 정보·서비스·상담 가능 시간·FAQ를 한 번 넣으면 사람이 보는 모바일 명함과 AI가 읽는 주소가 함께 만들어집니다. 10초 무료 AI 가독성 진단으로 내 가게가 AI 답변에 나오는지 확인할 수 있습니다.',
     href: 'https://getaicard.com',
+    icon: 'card',
     // 확인: 마지막 머지 커밋 2026-12-14(#54) · 라이브 첫 화면 '무료 AI 진단' 동선 확인.
-    thumb: '/service-thumbs/ai-card.webp',
     updated: '2026-12-14',
     // 확인: getaicard.com 은 hreflang ko/en/x-default, ?lang=en 이 <html lang="en"> 영문 화면을 준다. packages/i18n 에 ko·en 메시지가 있다.
     languages: ['KR', 'EN'],
@@ -184,8 +187,8 @@ export const SERVICES: Service[] = [
     description:
       '아이가 뉴스 이야기를 읽고 엄마·아빠에게 자기 말로 설명하면 기록이 쌓입니다. 설명하는 힘을 기르는 가족용 데일리 서비스입니다.',
     href: 'https://haruread.com',
+    icon: 'book',
     // 확인: 마지막 머지 커밋 2026-12-14(#45) · 라이브 첫 화면 12월 시즌 마스코트·무료 운영 문구 확인.
-    thumb: '/service-thumbs/haruread.webp',
     updated: '2026-12-14',
     // 확인: haruread.com 은 <html lang="ko"> 뿐이고 /en 은 404. 저장소 haruread 에도 i18n·영문 라우트가 없다.
     languages: ['KR'],
