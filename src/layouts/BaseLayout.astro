@@ -12,7 +12,9 @@ import {
   SITE_TAGLINE,
   SITE_TAGLINE_EN,
   absoluteUrl,
+  CF_ANALYTICS_TOKEN,
 } from '../lib/site';
+import { ANALYTICS_GATE_JS } from '../lib/analytics';
 
 interface Props {
   title: string;
@@ -108,5 +110,14 @@ const ldItems = [websiteLd(), ...jsonLd].filter(Boolean);
       <slot />
     </div>
     <Footer lang={lang} />
+    {/*
+      Cloudflare Web Analytics — 쿠키를 쓰지 않는 방문 통계.
+        · 주소에 ?analytics=off 를 한 번 붙이면 이 브라우저는 30일 동안 집계에서 빠지고, ?analytics=on 으로 되돌린다.
+        · navigator.webdriver 가 true 인 자동화 브라우저는 항상 빠진다.
+      토큰(PUBLIC_CF_ANALYTICS_TOKEN)이 없으면 스크립트도 비콘도 넣지 않는다.
+    */}
+    {CF_ANALYTICS_TOKEN && (
+      <script is:inline id="cf-analytics" data-cf-token={CF_ANALYTICS_TOKEN} set:html={ANALYTICS_GATE_JS} />
+    )}
   </body>
 </html>

@@ -27,6 +27,12 @@ export const OPERATOR_NAME = '도도 주식회사';
 export const OPERATOR_NAME_EN = 'DODO INC';
 export const CONTACT_EMAIL = env('PUBLIC_CONTACT_EMAIL') ?? 'dodoinc.kr@gmail.com';
 
+/**
+ * Cloudflare Web Analytics 토큰. PUBLIC_CF_ANALYTICS_TOKEN 으로만 넣고, 비어 있으면 비콘을 아예 싣지 않는다.
+ * 값이 공개되는 자리(HTML)에 그대로 실리므로 비밀이 아니지만, 저장소에 적어 두지 않고 배포 변수로 둔다.
+ */
+export const CF_ANALYTICS_TOKEN = env('PUBLIC_CF_ANALYTICS_TOKEN') ?? '';
+
 /** 프로덕션 빌드가 아닐 때(개발·프리뷰)는 전체 noindex 로 둔다. */
 export const IS_PRODUCTION = env('SITE_ENV') === 'production';
 
