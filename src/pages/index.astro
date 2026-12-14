@@ -84,7 +84,8 @@ const jsonLd = [
           <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">지금 열려 있는 도구</h2>
         </div>
         <p class="max-w-md text-sm text-muted">
-          필요한 순간 바로 꺼내 쓸 수 있는 도구들입니다. 지금 열려 있는 서비스를 둘러보세요.
+          필요한 순간 바로 꺼내 쓸 수 있는 도구들입니다. 카드마다 어디까지 무료로 쓸 수 있는지 한 줄로 적어
+          두었습니다.
         </p>
       </div>
 
@@ -92,9 +93,11 @@ const jsonLd = [
         {SERVICES.map((service) => <ServiceCard service={service} />)}
       </div>
 
-      <p class="mt-5 text-xs text-muted">
+      <p class="mt-5 text-xs leading-relaxed text-muted">
         카드의 <strong class="font-bold text-ink-soft">KR</strong> · <strong class="font-bold text-navy">EN</strong>{' '}
-        배지는 그 서비스에서 실제로 쓸 수 있는 언어입니다(KR 한국어 · EN English).
+        배지는 그 서비스에서 실제로 쓸 수 있는 언어이고, 카드 앞의 <strong class="font-bold text-ink-soft">01~04</strong>{' '}
+        번호는 목록 순서일 뿐 빠진 번호가 없습니다. 네 도구 모두 지금 바로 시작할 수 있고, 어디까지가 무료인지는
+        카드에 적어 둔 그대로입니다 — 유료로 바뀌는 도구는 바뀌기 전에 먼저 알립니다.
       </p>
     </div>
   </section>
