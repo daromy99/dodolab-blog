@@ -1,0 +1,35 @@
+---
+import type { Service } from '../lib/services';
+import LangBadges from './LangBadges.astro';
+
+interface Props {
+  services: Service[];
+  lang?: 'ko' | 'en';
+}
+const { services, lang = 'ko' } = Astro.props;
+const en = lang === 'en';
+---
+
+<ul class="mt-6 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+  {
+    services.map((service) => (
+      <li class="grid gap-1.5 px-4 py-3.5 sm:grid-cols-[11rem_1fr] sm:items-baseline sm:gap-4">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <a
+            href={service.href}
+            target="_blank"
+            rel="noopener"
+            class="text-sm font-extrabold text-ink no-underline hover:text-navy hover:underline"
+          >
+            {en ? service.nameEn : service.name}
+          </a>
+          <LangBadges languages={service.languages} lang={lang} />
+        </div>
+        <p class="text-[0.82rem] leading-relaxed text-ink-soft">
+          <strong class="font-extrabold text-navy">{en ? 'Free' : '무료'}</strong>
+          <span class="ml-1">{en ? service.freeEn : service.free}</span>
+        </p>
+      </li>
+    ))
+  }
+</ul>
