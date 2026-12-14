@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { rules, scan } from '../scripts/content-rules.mjs';
-import { SERVICES } from '../src/lib/services';
+import { SERVICES, formatUpdated } from '../src/lib/services';
 
 const ROOT = process.cwd();
 const CONTENT_DIR = join(ROOT, 'src/content/blog');
@@ -99,6 +99,25 @@ describe('서비스 카드 데이터 (홈·소개·/en 공용)', () => {
       expect(s.free.trim().length, `${s.name} free`).toBeGreaterThan(10);
       expect(s.freeEn.trim().length, `${s.name} freeEn`).toBeGreaterThan(10);
     }
+  });
+
+  it('카드마다 실제 화면 썸네일과 최근 업데이트 날짜가 있다', () => {
+    for (const s of SERVICES) {
+      expect(s.thumb, `${s.name} thumb`).toMatch(/^\/service-thumbs\/[a-z0-9-]+\.webp$/);
+      expect(existsSync(join(ROOT, 'public', s.thumb)), `${s.name} 썸네일 파일이 public 아래에 있다`).toBe(true);
+      expect(s.updated, `${s.name} updated`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      const time = Date.parse(`${s.updated}T00:00:00Z`);
+      expect(Number.isNaN(time), `${s.name} updated 날짜`).toBe(false);
+      // 업데이트 날짜는 '이미 반영된 날'이어야 하므로 미래 날짜를 쓰지 않는다.
+      expect(time, `${s.name} updated 가 미래가 아니다`).toBeLessThanOrEqual(Date.now());
+    }
+  });
+
+  it('업데이트 날짜는 국문·영문 문구로 바꿔 쓴다', () => {
+    expect(formatUpdated('2026-12-14')).toBe('12월 14일 업데이트');
+    expect(formatUpdated('2026-12-14', 'en')).toBe('Updated Dec 14');
+    // 형식이 깨진 값은 숨기지 않고 원문을 그대로 보여 준다.
+    expect(formatUpdated('2026-13-40')).toBe('2026-13-40');
   });
 
   it('영문 페이지(/en)에 쓸 이름·소개·태그가 비어 있지 않다', () => {

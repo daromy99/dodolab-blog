@@ -1,0 +1,56 @@
+---
+import type { Service } from '../lib/services';
+import { formatUpdated } from '../lib/services';
+import LangBadges from './LangBadges.astro';
+
+interface Props {
+  service: Service;
+  /** 카드 문구를 국문/영문 중 어느 쪽으로 그릴지 */
+  lang?: 'ko' | 'en';
+}
+const { service, lang = 'ko' } = Astro.props;
+const en = lang === 'en';
+const host = service.href.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const name = en ? service.nameEn : service.name;
+const summary = en ? service.summaryEn : service.summary;
+const role = en ? service.roleEn : service.role;
+const updated = formatUpdated(service.updated, lang);
+---
+
+<a
+  href={service.href}
+  target="_blank"
+  rel="noopener"
+  class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white no-underline transition-all hover:-translate-y-0.5 hover:border-navy hover:shadow-[0_12px_32px_-20px_rgba(10,23,48,0.6)]"
+  aria-label={en ? `${name} — open ${host}` : `${name} — ${host} 열기`}
+>
+  <div class="relative aspect-[16/9] overflow-hidden border-b border-line bg-surface">
+    <img
+      src={service.thumb}
+      alt={en ? `Live screen of ${name}` : `${name} 실제 첫 화면`}
+      width="720"
+      height="450"
+      loading="eager"
+      decoding="async"
+      class="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+    />
+    <span
+      class="absolute left-2.5 top-2.5 rounded-md bg-navy-deep/85 px-1.5 py-0.5 text-[0.62rem] font-bold tracking-[0.12em] text-white"
+      >{service.no}</span
+    >
+  </div>
+
+  <div class="flex flex-1 flex-col p-4">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-[0.7rem] font-bold text-ink-soft">{role}</span>
+      <LangBadges languages={service.languages} lang={lang} />
+    </div>
+    <h3 class="mt-1 text-lg font-extrabold tracking-tight text-ink">{name}</h3>
+    <p class="mt-1 text-[0.82rem] leading-relaxed text-ink-soft">{summary}</p>
+
+    <div class="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3 text-[0.7rem]">
+      <span class="min-w-0 truncate font-semibold text-navy">{host}</span>
+      <time datetime={service.updated} class="shrink-0 font-semibold text-muted">{updated}</time>
+    </div>
+  </div>
+</a>
