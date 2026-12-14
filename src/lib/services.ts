@@ -92,13 +92,17 @@ export const SERVICES: Service[] = [
     nameEn: 'Benefit Radar',
     role: '지원금 찾기',
     roleEn: 'Benefit finder',
-    // 확인: mybenefitradar.com — "무료 메일 알림 받기 … 회원가입 없이 이메일만", "(무료·로그인 없음)", 로그인·결제 화면 없음.
-    free: '로그인 없이 지원금 검색·환급금 조회·마감 메일 알림까지',
-    freeEn: 'No account needed — search, refund lookup and deadline email alerts',
-    summary: '정부·지자체 지원금과 숨은 환급금을 조건별로 골라 보여 줍니다.',
-    summaryEn: 'Public benefit programs and unclaimed refunds, filtered by your own eligibility.',
+    // 확인: mybenefitradar.com(2026-12-14) — "무료 메일 알림 받기 … 회원가입 없이 이메일만", "(무료·로그인 없음)", 로그인·결제 화면 없음.
+    //       같은 화면 "📬 메일로 받은 지원금, 내 AI에게 맡기면 10초" + '프롬프트 복사'(로그인 없이 복사 가능) — AI 프롬프트까지 무료 범위.
+    //       메일은 "새 공고·마감 D-3 소식이 있는 날 아침 1통"이라 '매일'이라고 쓰지 않는다.
+    free: '로그인 없이 지원금 검색·환급금 조회, 아침 메일 알림과 AI 정리 프롬프트까지',
+    freeEn:
+      'No login — search, refund lookup, morning email alerts and a copy-paste AI prompt',
+    summary: '내 조건에 맞는 지원금·숨은 환급금, 아침 메일로 받고 AI로 10초 정리.',
+    summaryEn:
+      'Hidden refunds and grants that fit you, by morning email — your AI sorts them in 10 seconds.',
     description:
-      '청년월세·긴급복지 같은 지원사업을 공공 데이터로 모아 AI 3줄 요약, 자격 조건, 준비 서류 체크리스트를 붙였습니다. 마감이 지나기 전에 확인할 수 있게 정리합니다.',
+      '정부·지자체 지원금과 숨은 환급금을 공공 데이터로 모아, 내 조건에 맞는 새 공고와 마감 D-3 소식만 아침 메일로 한 통 보내 드립니다. 받은 메일을 내 AI에 붙여넣으면 신청 가능한 것만 마감일·준비 서류·신청 링크로 정리해 주는 프롬프트도 무료로 복사할 수 있습니다.',
     href: 'https://mybenefitradar.com',
     // 확인: mybenefitradar.com 은 <html lang="ko"> 하나뿐이고 /en 은 404. 저장소 benefit-radar 에도 영문 라우트·i18n 이 없다.
     languages: ['KR'],
