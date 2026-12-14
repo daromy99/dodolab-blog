@@ -87,8 +87,8 @@ const jsonLd = [
           <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">What is live right now</h2>
         </div>
         <p class="max-w-md text-sm text-muted">
-          Each service lives at its own address, ready the moment you need it. The badges show the languages each
-          service actually serves.
+          Each service lives at its own address, ready the moment you need it. Every card says in one line how far you
+          can use it for free. The badges show the languages each service actually serves.
         </p>
       </div>
 
@@ -96,11 +96,13 @@ const jsonLd = [
         {SERVICES.map((service) => <ServiceCard service={service} lang="en" />)}
       </div>
 
-      <p class="mt-5 text-xs text-muted">
+      <p class="mt-5 text-xs leading-relaxed text-muted">
         <strong class="font-bold text-ink-soft">KR</strong> = Korean interface ·{' '}
         <strong class="font-bold text-navy">EN</strong> = English interface. Services without an{' '}
         <strong class="font-bold text-navy">EN</strong> badge are currently Korean only; we would rather mark that
-        honestly than promise a translation that does not exist.
+        honestly than promise a translation that does not exist. The number before each name ({' '}
+        <strong class="font-bold text-ink-soft">01–04</strong>) is just list order — no number is missing. Each card
+        states the free scope, and before any service starts charging we say so first.
       </p>
     </div>
   </section>

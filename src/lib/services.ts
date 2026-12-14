@@ -1,13 +1,27 @@
 // 도도넥스트가 운영하는 서비스 카드. 홈·소개·영문(/en) 페이지가 같은 데이터를 쓴다.
 export interface Service {
-  /** 공개 프로젝트 번호 (내부 호기 번호를 그대로 쓴다) */
+  /**
+   * 카드에 찍히는 표시 순서(01~). 내부 호기 번호가 아니라 '지금 열려 있는 도구'의 순번이라
+   * 01 부터 빈 번호 없이 이어진다. 내부 이력(폐기한 호기 등)은 공개 화면에 내보내지 않는다.
+   */
   no: string;
   name: string;
   /** 영문 페이지(/en)에 쓰는 이름 */
   nameEn: string;
+  /** 역할 한 마디 — 번호 옆에 붙여 무슨 도구인지 바로 읽히게 한다 */
+  role: string;
+  /** 영문 페이지(/en)에 쓰는 역할 한 마디 */
+  roleEn: string;
   summary: string;
   /** 영문 페이지(/en)에 쓰는 한 줄 소개 */
   summaryEn: string;
+  /**
+   * 무료로 바로 쓸 수 있는 범위 한 줄. 카드·소개·글 하단이 그대로 그린다.
+   * 2026-12-14 에 각 서비스의 실제 화면(랜딩·`/pricing`·FAQ)에서 확인한 문구만 적는다.
+   */
+  free: string;
+  /** 영문 페이지(/en)에 쓰는 무료 범위 한 줄 */
+  freeEn: string;
   description: string;
   href: string;
   /**
@@ -76,6 +90,11 @@ export const SERVICES: Service[] = [
     no: '01',
     name: '혜택레이더',
     nameEn: 'Benefit Radar',
+    role: '지원금 찾기',
+    roleEn: 'Benefit finder',
+    // 확인: mybenefitradar.com — "무료 메일 알림 받기 … 회원가입 없이 이메일만", "(무료·로그인 없음)", 로그인·결제 화면 없음.
+    free: '로그인 없이 지원금 검색·환급금 조회·마감 메일 알림까지',
+    freeEn: 'No account needed — search, refund lookup and deadline email alerts',
     summary: '정부·지자체 지원금과 숨은 환급금을 조건별로 골라 보여 줍니다.',
     summaryEn: 'Public benefit programs and unclaimed refunds, filtered by your own eligibility.',
     description:
@@ -91,6 +110,11 @@ export const SERVICES: Service[] = [
     no: '02',
     name: '오토레시피',
     nameEn: 'Auto Recipe',
+    role: 'AI 입문 가이드',
+    roleEn: 'AI guides',
+    // 확인: myautorecipe.com — 가이드·무료 툴 3종·ZIP 모두 무료, 로그인·결제 없음(설치 불필요).
+    free: '가이드·무료 도구·받아 쓰는 파일까지, 회원가입 없음',
+    freeEn: 'Guides, free tools and downloadable files, with no sign-up',
     summary: 'AI를 처음 쓰는 사람도 복사 한 번으로 따라 하는 입문 가이드.',
     summaryEn: 'Copy-and-follow guides that get a first-time AI user through the basics.',
     description:
@@ -103,9 +127,15 @@ export const SERVICES: Service[] = [
     category: 'ai-tools',
   },
   {
-    no: '05',
+    no: '03',
     name: 'AI 명함',
     nameEn: 'AI Business Card',
+    role: 'AI 안내데스크',
+    roleEn: 'AI card',
+    // 확인: getaicard.com/pricing — 무료 = 10초 AI 진단·명함 생성·게시·JSON-LD 복사, 결제 정보 받지 않음.
+    //       같은 페이지 '곧 준비 중' = AI 문의 인박스 등 Pro. 랜딩은 지금 문의함까지 무료 오픈 기간으로 안내한다.
+    free: '10초 AI 진단·명함 생성(카드 등록 없음), 지금은 문의함까지',
+    freeEn: '10-second AI check and your own card, no card details; inbox included for now',
     summary: 'AI가 읽는 내 가게 명함과, 놓친 문의를 받아 주는 인박스.',
     summaryEn: 'A shop card that AI assistants can read, plus an inbox that catches missed inquiries.',
     description:
@@ -118,9 +148,14 @@ export const SERVICES: Service[] = [
     category: 'ai-tools',
   },
   {
-    no: '06',
+    no: '04',
     name: '하루리드',
     nameEn: 'Haruread',
+    role: '가족 문해력',
+    roleEn: 'Family reading',
+    // 확인: haruread.com — "현재 무료 운영 중 · 자동결제 없음 · 유료로 바뀌면 그 전에 꼭 알려 드려요", "카드 정보를 받지 않아요".
+    free: '지금은 자동결제 없이 운영 — 유료로 바뀌면 그 전에 먼저 알려 드립니다',
+    freeEn: 'Automatic billing is off while in test; we tell you before anything becomes paid',
     summary: '아이가 오늘의 이야기를 읽고 부모에게 설명하는 문해력 루틴.',
     summaryEn: 'A daily routine where a child reads a story and explains it to a parent in their own words.',
     description:

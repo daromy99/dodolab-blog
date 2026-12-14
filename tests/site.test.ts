@@ -85,10 +85,20 @@ describe('서비스 카드 데이터 (홈·소개·/en 공용)', () => {
     }
   });
 
-  it('프로젝트 번호가 겹치지 않고 주소는 https 다', () => {
+  it('표시 번호가 01부터 빈 번호 없이 이어지고 주소는 https 다', () => {
     const nos = SERVICES.map((s) => s.no);
     expect(new Set(nos).size).toBe(nos.length);
+    expect(nos).toEqual(SERVICES.map((_, i) => String(i + 1).padStart(2, '0')));
     for (const s of SERVICES) expect(s.href, s.name).toMatch(/^https:\/\//);
+  });
+
+  it('카드마다 역할 라벨과 무료 범위 한 줄이 있다 (국문·영문)', () => {
+    for (const s of SERVICES) {
+      expect(s.role.trim().length, `${s.name} role`).toBeGreaterThan(1);
+      expect(s.roleEn.trim().length, `${s.name} roleEn`).toBeGreaterThan(1);
+      expect(s.free.trim().length, `${s.name} free`).toBeGreaterThan(10);
+      expect(s.freeEn.trim().length, `${s.name} freeEn`).toBeGreaterThan(10);
+    }
   });
 
   it('영문 페이지(/en)에 쓸 이름·소개·태그가 비어 있지 않다', () => {
