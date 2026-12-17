@@ -3,7 +3,7 @@
 도도 주식회사(DODO INC)의 공식 홈 + 블로그. Astro 7 정적 사이트를 Cloudflare Workers 로 배포한다.
 서버·DB 없이 파일과 정적 HTML 만으로 돌아가서 유지비가 사실상 0원이다.
 
-- 홈 `/` — 도도넥스트 소개, 운영 중인 도구 4개(혜택레이더·오토레시피·AI 명함·하루리드), 최신 글 3편
+- 홈 `/` — 도도넥스트 소개, 운영 중인 도구 5개(혜택레이더·오토레시피·AI 명함·하루리드·포켓코리아), 최신 글 3편
 - 블로그 `/blog`, `/blog/[category]`, `/blog/[category]/[slug]` — 카테고리 4개
 - SEO — 사이트맵, RSS(`/rss.xml`), JSON-LD(WebSite·Organization·Blog·BlogPosting·BreadcrumbList), canonical, OG/Twitter 카드, 모바일 우선 레이아웃
 - 안전 검사 — 금지어·개인정보·frontmatter·분량을 빌드 전에 확인

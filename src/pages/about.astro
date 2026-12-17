@@ -37,11 +37,12 @@ const jsonLd = [organizationLd(), breadcrumbLd([{ name: '소개', path: '/about'
     <h2 class="text-2xl font-extrabold tracking-tight text-ink">운영 중인 서비스</h2>
     <p class="mt-2 text-sm text-muted">
       카드의 <strong class="font-semibold text-ink-soft">KR</strong> · <strong class="font-semibold text-navy">EN</strong>{' '}
-      배지는 그 서비스에서 실제로 쓸 수 있는 언어이고, 카드 앞의 <strong class="font-semibold text-ink-soft">01~04</strong>{' '}
+      배지는 그 서비스에서 실제로 쓸 수 있는 언어이고, 카드 앞의{' '}
+      <strong class="font-semibold text-ink-soft">01~{String(SERVICES.length).padStart(2, '0')}</strong>{' '}
       번호는 목록 순서일 뿐 빠진 번호가 없습니다.
     </p>
     <p class="mt-2 text-sm text-muted">
-      네 서비스 모두 시작은 무료입니다. 어디까지가 무료인지(진단만, 명함까지, 알림까지) 카드마다 한 줄로 적어
+      지금 열려 있는 서비스는 모두 시작이 무료입니다. 어디까지가 무료인지(진단만, 명함까지, 알림까지, 현장 카드까지) 카드마다 한 줄로 적어
       두었습니다. 지금은 어느 서비스도 카드 정보를 받지 않고, 유료로 바뀔 때는 결제가 시작되기 전에 먼저
       알려 드립니다.
     </p>

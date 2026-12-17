@@ -76,13 +76,18 @@ describe('글 파일', () => {
 });
 
 describe('서비스 카드 데이터 (홈·소개·/en 공용)', () => {
-  it('모든 서비스에 KR 배지가 있고, 배지 값은 KR/EN 뿐이다', () => {
+  it('모든 서비스에 언어 배지가 있고, 배지 값은 KR/EN 뿐이다', () => {
     for (const s of SERVICES) {
       expect(s.languages.length, s.name).toBeGreaterThan(0);
-      expect(s.languages[0], `${s.name} — 한국어가 기본 언어`).toBe('KR');
       for (const code of s.languages) expect(['KR', 'EN']).toContain(code);
       expect(new Set(s.languages).size, `${s.name} — 배지 중복`).toBe(s.languages.length);
     }
+  });
+
+  it('첫 배지는 그 서비스의 기본 화면 언어다 — 영어 화면뿐인 도구는 포켓코리아 하나', () => {
+    for (const s of SERVICES) expect(['KR', 'EN']).toContain(s.languages[0]);
+    const enFirst = SERVICES.filter((s) => s.languages[0] === 'EN').map((s) => s.name);
+    expect(enFirst).toEqual(['포켓코리아']);
   });
 
   it('표시 번호가 01부터 빈 번호 없이 이어지고 주소는 https 다', () => {
@@ -102,18 +107,21 @@ describe('서비스 카드 데이터 (홈·소개·/en 공용)', () => {
   });
 
   it('카드마다 최근 업데이트 날짜가 있고 미래 날짜를 쓰지 않는다', () => {
+    // "오늘"은 사이트 기준 시간대(Asia/Seoul)의 날짜로 봅니다. UTC 자정과 비교하면 한국 시간 오전 9시 전에는
+    // 오늘 반영된 날짜가 미래로 오판되는데(2026-12-17 포켓코리아), 그 가짜 실패를 없애려고 문자열로 비교한다.
+    const todaySeoul = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
     for (const s of SERVICES) {
       expect(s.updated, `${s.name} updated`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       const time = Date.parse(`${s.updated}T00:00:00Z`);
       expect(Number.isNaN(time), `${s.name} updated 날짜`).toBe(false);
-      // 업데이트 날짜는 '이미 반영된 날'이어야 하므로 미래 날짜를 쓰지 않는다.
-      expect(time, `${s.name} updated 가 미래가 아니다`).toBeLessThanOrEqual(Date.now());
+      // 업데이트 날짜는 '이미 반영된 날'이어야 하므로 오늘(한국 시간)을 넘지 않는다.
+      expect(s.updated <= todaySeoul, `${s.name} updated 가 미래가 아니다`).toBe(true);
     }
   });
 
   it('카드 아이콘은 정해진 모양 키 중 하나이고 겂치지 않는다', () => {
     const keys = SERVICES.map((s) => s.icon);
-    for (const key of keys) expect(['find', 'recipe', 'card', 'book']).toContain(key);
+    for (const key of keys) expect(['find', 'recipe', 'card', 'book', 'pin']).toContain(key);
     expect(new Set(keys).size, '서비스마다 다른 아이콘').toBe(keys.length);
   });
 

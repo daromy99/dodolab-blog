@@ -36,7 +36,8 @@ export interface Service {
   updated: string;
   /**
    * 서비스가 실제로 제공하는 언어. 화면의 KR / EN 배지가 이 값을 그대로 그린다.
-   * 2026-12-12 에 살아 있는 페이지와 저장소를 직접 확인했다(추측 금지).
+   * 첫 값이 그 서비스 화면의 기본 언어다 — 국내용 도구는 `KR`, 방한 외국인용(포켓코리아)은 `EN`.
+   * 2026-12-12·12-17 에 살아 있는 페이지와 저장소를 직접 확인했다(추측 금지).
    */
   languages: ServiceLang[];
   tags: string[];
@@ -49,8 +50,8 @@ export interface Service {
 /** 서비스 언어 배지 값 */
 export type ServiceLang = 'KR' | 'EN';
 
-/** 카드 아이콘 모양 키 — `find` 찾기, `recipe` 가이드, `card` 명함, `book` 읽기 */
-export type ServiceIconKey = 'find' | 'recipe' | 'card' | 'book';
+/** 카드 아이콘 모양 키 — `find` 찾기, `recipe` 가이드, `card` 명함, `book` 읽기, `pin` 여행지 */
+export type ServiceIconKey = 'find' | 'recipe' | 'card' | 'book' | 'pin';
 
 export type CategorySlug = 'ai-tools' | 'benefits' | 'education' | 'ai-diary';
 
@@ -195,6 +196,30 @@ export const SERVICES: Service[] = [
     tagsEn: ['Reading', 'Elementary', 'Family'],
     tags: ['문해력', '초등', '가족'],
     category: 'education',
+  },
+  {
+    no: '05',
+    name: '포켓코리아',
+    nameEn: 'Pocket Korea',
+    role: '방한 여행 도움',
+    roleEn: 'Korea travel help',
+    // 확인: pocketkorea.com(2026-12-17) — 홈·도구 화면 모두 "no accounts", JSON-LD `isAccessibleForFree: true`,
+    //       로그인·결제 화면 없음. 오프라인은 도구 화면을 한 번 연 뒤 쓰는 방식(`/offline` 안내).
+    free: '로그인·앱 설치 없이 전부 무료 — 현장 카드는 한 번 열면 오프라인에서도 읽힙니다',
+    freeEn: 'No account or app install, all of it free — the cards stay readable offline once opened',
+    summary: '한국 여행 중 식당·교통·환급에서 막혔을 때 바로 꺼내 쓰는 현장 도구.',
+    summaryEn: 'For a trip to Korea: why the counter said no, what to do next, and a Korean card to show.',
+    description:
+      '식당 대기·키오스크·교통카드·택스리펀처럼 여행지에서 바로 막히는 일을 골라, 왜 그런지와 다음에 할 일, 직원에게 보여 줄 큰 글씨 한국어 카드를 한 화면에 모았습니다. 알레르기·비건·할랄처럼 메뉴에서 막히는 문제도 주방에 그대로 보여 줄 카드로 정리합니다.',
+    href: 'https://pocketkorea.com',
+    icon: 'pin',
+    // 확인: 마지막 머지 커밋 2026-12-17(#25 Phase 1 피벗) · 라이브 첫 화면에 Survival Assistant·Food Safety Card 반영.
+    updated: '2026-12-17',
+    // 확인: pocketkorea.com 은 <html lang="en"> 하나이고 한국어 화면·라우트가 없다. 한국어는 직원에게 보여 주는 카드 문구로만 쓴다.
+    languages: ['EN'],
+    tagsEn: ['Korea travel', 'Show cards', 'Tax refund'],
+    tags: ['방한 외국인', '현장 카드', '택스리펀'],
+    category: 'ai-tools',
   },
 ];
 
