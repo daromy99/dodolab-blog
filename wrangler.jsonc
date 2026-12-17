@@ -2,12 +2,18 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "dodolab-blog",
   "compatibility_date": "2026-12-01",
-  // 정적 파일만 올린다. Worker 스크립트 없이 Cloudflare 무료 플랜에서 돈다.
+  // 공개 사이트는 정적 파일만 올린다. /ops(관리자)와 /agent(에이전트 페이지)만 Worker 스크립트가 먼저 받는다.
+  // 나머지 요청은 스크립트를 거치지 않으므로 Cloudflare 무료 플랜 요청 한도에 잡히지 않는다.
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/ops", "/ops/*", "/agent/*"]
   },
   "observability": { "enabled": true }
+  // 관리자 페이지 비밀값(GITHUB_TOKEN, AGENT_KEYS, SESSION_SECRET 등)은 이 파일에 넣지 않는다.
+  // `npx wrangler secret put 이름` 으로 넣는다. 자세한 단계는 docs/ops.md.
   // 커스텀 도메인을 붙일 때는 Cloudflare 대시보드의 Workers & Pages → dodolab-blog → Settings → Domains & Routes 에서 추가한다.
   // wrangler 로 붙이려면: npx wrangler deploy --routes dodonext.com/* (도메인이 같은 계정 존에 있어야 한다)
 }
