@@ -8,7 +8,7 @@ import { kstDate } from './util';
 
 const TRAFFIC_CACHE_SECONDS = 600;
 
-export const TRAFFIC_QUERY = `query OpsTraffic($account: string!, $since: Date!, $until: Date!, $hosts: [string!]) {
+export const TRAFFIC_QUERY = `query OpsTraffic($account: string!, $since: Date!, $week: Date!, $until: Date!, $hosts: [string!]) {
   viewer {
     accounts(filter: { accountTag: $account }) {
       byDay: rumPageloadEventsAdaptiveGroups(limit: 2000, filter: { date_geq: $since, date_leq: $until, requestHost_in: $hosts }, orderBy: [date_ASC]) {
@@ -16,7 +16,7 @@ export const TRAFFIC_QUERY = `query OpsTraffic($account: string!, $since: Date!,
         sum { visits }
         dimensions { date requestHost }
       }
-      byPath: rumPageloadEventsAdaptiveGroups(limit: 5000, filter: { date_geq: $since, date_leq: $until, requestHost_in: $hosts }, orderBy: [count_DESC]) {
+      byPath: rumPageloadEventsAdaptiveGroups(limit: 5000, filter: { date_geq: $week, date_leq: $until, requestHost_in: $hosts }, orderBy: [count_DESC]) {
         count
         dimensions { date requestHost requestPath }
       }
@@ -94,13 +94,16 @@ export async function loadTraffic(env: Env, businesses: Business[], opts: { fetc
 
   const today = kstDate(now);
   const since = new Date(Date.parse(`${today}T00:00:00Z`) - 13 * 86400000).toISOString().slice(0, 10);
+  // 경로는 7일 창으로만 받는다. 14일 범위로 요청하면 Cloudflare adaptive sampling 이 1/10 로 떨어져
+  // 주 1~4뷰짜리 작은 경로가 0 으로 반올림되고, 그러면 퍼널 단계가 통째로 사라진다. 스파크라인용 byDay 만 14일.
+  const week = new Date(Date.parse(`${today}T00:00:00Z`) - 6 * 86400000).toISOString().slice(0, 10);
   const variants = hosts.flatMap((h) => [h, `www.${h}`]);
   let data: TrafficData;
   try {
     const res = await (opts.fetcher ?? fetch)('https://api.cloudflare.com/client/v4/graphql', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.CF_ANALYTICS_TOKEN}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ query: TRAFFIC_QUERY, variables: { account: env.CF_ACCOUNT_ID, since, until: today, hosts: variants } }),
+      body: JSON.stringify({ query: TRAFFIC_QUERY, variables: { account: env.CF_ACCOUNT_ID, since, week, until: today, hosts: variants } }),
     });
     const body = (await res.json()) as {
       data?: { viewer?: { accounts?: Array<{ byDay?: GqlRow[]; byPath?: GqlRow[] }> } };

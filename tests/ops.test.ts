@@ -195,6 +195,18 @@ describe('트래픽·퍼널', () => {
     expect(t.note).toContain('미설정');
   });
 
+  it('경로 집계는 7일 창($week)으로 요청한다 — 14일로 받으면 샘플링이 거칠어 작은 경로가 0 이 된다', async () => {
+    let sent: { query?: string; variables?: Record<string, unknown> } = {};
+    const fetcher = (async (_url: string, init: { body?: string }) => {
+      sent = JSON.parse(String(init.body));
+      return new Response(JSON.stringify({ data: { viewer: { accounts: [{ byDay: [], byPath: [] }] } } }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const t = await loadTraffic({ CF_ACCOUNT_ID: 'acc', CF_ANALYTICS_TOKEN: 'tok' } as Env, CONFIG.businesses, { fetcher, now: NOW });
+    expect(t.ok).toBe(true);
+    expect(sent.query).toContain('date_geq: $week');
+    expect(sent.variables).toMatchObject({ since: '2026-12-05', week: '2026-12-12', until: '2026-12-18' });
+  });
+
   it('제품 집계 응답은 숫자만 받는다', () => {
     expect(parseFunnelPayload({ steps: [{ label: '가입', count: 10 }, { label: '첫 미션', count: 4 }, { label: 'x', count: 'a' }] }).steps).toEqual([
       { label: '가입', count: 10, rate: null },
