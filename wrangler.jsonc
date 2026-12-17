@@ -3,11 +3,10 @@
   "name": "dodolab-blog",
   "compatibility_date": "2026-12-01",
   // 공개 사이트는 정적 파일만 올린다. Worker 스크립트(main)가 없으므로 모든 요청이 정적 자산에서 끝나고
-  // Cloudflare 무료 플랜 요청 한도에도 잡히지 않는다.
+  // Cloudflare 무료 플랜 요청 한도에도 잡히지 않는다. (assets-only Worker 에는 binding 을 둘 수 없다)
   // 운영 본부(/ops·/agent)는 별도 저장소 daromy99/dodonext-ops 의 Worker(ops.dodonext.com)가 맡는다.
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS",
     "not_found_handling": "404-page"
   },
   "observability": { "enabled": true }
