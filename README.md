@@ -62,11 +62,12 @@ GitHub Actions(`.github/workflows/deploy.yml`)가 `main` push 마다
 도메인은 `https://dodonext.com` 으로 연결되어 있다. Workers & Pages → `dodolab-blog` → Settings → Domains & Routes 에서 확인·추가한다.
 저장소·Worker 이름(`dodolab-blog`)은 배포 연속성을 위해 그대로 두었다.
 
-## 운영 본부 (`/ops`)
+## 운영 본부 (분리됨)
 
-광욱님과 에이전트만 여는 운영 화면이 `/ops`(관리자)와 `/agent/<열쇠>`(에이전트별)에 있다.
-작업 내용은 비공개 본부 저장소에 있고, 이 저장소의 `worker/` 는 그것을 읽어 보여 주는 코드만 담는다.
-공개 페이지는 Worker 스크립트를 거치지 않는다. 설정·열쇠 발급·트래픽 연결은 [docs/ops.md](docs/ops.md).
+운영 본부는 이 저장소에 없다. `https://ops.dodonext.com` 의 `/ops`(관리자)·`/agent/<열쇠>`(에이전트별)는
+별도 Private 저장소 **`daromy99/dodonext-ops`** 의 Worker 가 맡는다(설정은 그 저장소의 `docs/ops.md`).
+이 저장소는 정적 사이트만 배포하며, Worker 스크립트(`main`)를 두지 않으므로 모든 요청이 정적 자산에서 끝난다.
+`dodonext.com/ops`·`dodonext.com/agent/*` 는 더 이상 열리지 않는다.
 
 ## 방문 통계
 
