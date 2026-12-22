@@ -32,13 +32,14 @@ function isActive(href: string): boolean {
       </span>
     </a>
 
-    <nav aria-label={isEn ? 'Main menu' : '주요 메뉴'} class="flex items-center gap-0.5 sm:gap-1">
+    <nav aria-label={isEn ? 'Main menu' : '주요 메뉴'} class="flex items-center gap-0 sm:gap-1">
       {
         links.map((link) => (
           <a
             href={link.href}
             class:list={[
-              'rounded-lg px-1.5 py-2 text-[0.85rem] font-semibold no-underline transition-colors sm:px-3 sm:text-sm',
+              // 국문 메뉴는 5개라 360px 화면에서도 글자가 줄바꿈되지 않도록 모바일에서만 글자·간격을 줄인다.
+              'whitespace-nowrap rounded-lg px-1 py-2 text-[0.8rem] font-semibold no-underline transition-colors sm:px-3 sm:text-sm',
               // 영문 메뉴는 좁은 화면에서 로고·언어 버튼과 함께 넘치므로 About 은 sm 이상에서만 보인다(푸터에 있음).
               isEn && link.href === '/about' ? 'hidden sm:inline-flex' : 'inline-flex',
               isActive(link.href) ? 'bg-ink text-white' : 'text-ink-soft hover:bg-surface',

@@ -1,0 +1,41 @@
+---
+import { PLAY_EXPERIMENTS, PLAY_TAGLINE } from '../lib/play';
+---
+
+<!-- 홈 아래쪽의 작은 입구. 첫 화면(히어로·도구 카드)은 건드리지 않고 Play 실험실로 가는 길만 연다. -->
+<section id="play" class="scroll-mt-20 border-t border-line py-10 sm:py-12" aria-labelledby="play-heading">
+  <div class="wrap">
+    <a
+      href="/play"
+      aria-label="Play · 웹 실험실 구경 가기 — 일상을 조금 더 재밌게, 도도넥스트가 만드는 가벼운 웹 실험실"
+      class="group block rounded-2xl border border-line bg-white p-5 no-underline transition-all hover:-translate-y-0.5 hover:border-navy hover:shadow-[0_10px_30px_-18px_rgba(10,23,48,0.55)] sm:p-6"
+    >
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <div class="min-w-0">
+          <p class="text-xs font-bold tracking-[0.16em] text-muted uppercase">Play · Lab</p>
+          <h2 id="play-heading" class="mt-1.5 text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+            Play · 웹 실험실
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">{PLAY_TAGLINE}</p>
+        </div>
+        <span
+          class="inline-flex shrink-0 items-center gap-1 self-start rounded-xl bg-ink px-4 py-2.5 text-sm font-bold text-white transition-colors group-hover:bg-navy sm:self-center"
+        >
+          실험실 구경 가기 <span aria-hidden="true">→</span>
+        </span>
+      </div>
+
+      <ul class="mt-4 flex flex-wrap gap-2">
+        {
+          PLAY_EXPERIMENTS.map((item) => (
+            <li class="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-ink-soft">
+              <span aria-hidden="true">{item.emoji}</span>
+              {item.name}
+              <span class="text-[0.68rem] font-bold text-navy">{item.status}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </a>
+  </div>
+</section>
