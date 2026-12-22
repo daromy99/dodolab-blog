@@ -45,6 +45,7 @@ export const NAV_LINKS = [
   { href: '/', label: '홈' },
   { href: '/blog', label: '블로그' },
   { href: '/#services', label: '도구' },
+  { href: '/play', label: 'Play' },
   { href: '/about', label: '소개' },
 ] as const;
 
