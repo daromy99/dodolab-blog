@@ -23,8 +23,22 @@ describe('Play · 실험실 데이터', () => {
     }
   });
 
-  it('아직 공개되지 않은 게임 주소를 링크로 걸지 않는다', () => {
-    for (const p of PLAY_EXPERIMENTS) expect('href' in p, `${p.name} href`).toBe(false);
+  it('01 우리 단톡방 성향 월드컵만 열려 있고 /play/worldcup/ 으로 연결한다', () => {
+    const [first, ...rest] = PLAY_EXPERIMENTS;
+    expect(first.no).toBe('01');
+    expect(first.name).toBe('우리 단톡방 성향 월드컵');
+    expect(first.status).toBe('열림');
+    expect(first.href).toBe('/play/worldcup/');
+    for (const p of rest) {
+      expect(p.status, `${p.name} status`).toBe('기획 중');
+      expect('href' in p, `${p.name} href`).toBe(false);
+    }
+  });
+
+  it('링크가 있는 실험은 01 하나이고 상태는 열림이다', () => {
+    const linked = PLAY_EXPERIMENTS.filter((p) => 'href' in p);
+    expect(linked.map((p) => p.no)).toEqual(['01']);
+    expect(linked.every((p) => p.status === '열림')).toBe(true);
   });
 
   it('한 줄 소개는 실험실 문구를 그대로 담는다', () => {
@@ -61,5 +75,33 @@ describe('/play 페이지', () => {
   it('라인업 데이터를 그대로 그린다', () => {
     expect(page).toContain('PLAY_EXPERIMENTS');
     expect(page).toContain('PLAY_DESCRIPTION');
+  });
+
+  it('열린 실험 카드에만 플레이 링크를 단다', () => {
+    expect(page).toContain('item.href');
+    expect(page).toContain('플레이하기');
+    expect(page).not.toMatch(/href="\/play\/worldcup\/"/); // 주소는 play.ts 데이터 한 곳에서만 관리
+  });
+
+  it('열린 실험은 준비 중이라고 쓰지 않는다', () => {
+    expect(page).toContain('실험실 라인업');
+    expect(page).toContain('지금은 「우리 단톡방 성향 월드컵」이 열려 있어요.');
+    expect(page).not.toContain('지금은 아직 누를 수 있는 게임이 없어요');
+    expect(page).not.toContain('준비 중인 실험');
+  });
+});
+
+describe('홈 Play 배너', () => {
+  const banner = readFileSync(join(ROOT, 'src/components/PlayBanner.astro'), 'utf8');
+
+  it('실험 상태 칩을 데이터에서 그리고, 열린 실험을 강조한다', () => {
+    expect(banner).toContain('PLAY_EXPERIMENTS');
+    expect(banner).toContain('item.status');
+    expect(banner).toContain('item.href');
+  });
+
+  it('링크 안에 또 링크를 넣지 않는다', () => {
+    expect(banner.match(/<a\b/g)).toHaveLength(1);
+    expect(banner).not.toContain('<a href={item.href}');
   });
 });

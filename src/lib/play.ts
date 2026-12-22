@@ -1,7 +1,7 @@
 // 「Play · 실험실」에서 선보일 가벼운 웹 실험 목록. /play 페이지와 홈 배너가 같은 데이터를 쓴다.
-// 아직 공개된 주소가 없으므로 href 를 두지 않는다 — 누를 수 없는 링크를 걸지 않고 준비 상태만 보여 준다.
+// 공개된 실험만 href 를 둔다 — 누를 수 없는 링크를 걸지 않고, 준비 중인 실험은 상태만 보여 준다.
 
-export const PLAY_STATUSES = ['제작 중', '기획 중'] as const;
+export const PLAY_STATUSES = ['열림', '제작 중', '기획 중'] as const;
 export type PlayStatus = (typeof PLAY_STATUSES)[number];
 
 export interface PlayExperiment {
@@ -10,8 +10,10 @@ export interface PlayExperiment {
   /** 카드 왼쪽 타일에 넣는 이모지 한 글자 */
   emoji: string;
   name: string;
-  /** 준비 상태 — 아직 열 수 있는 게임이 생기면 상태 대신 링크를 붙인다 */
+  /** 준비 상태 — '열림' 인 실험은 href 를 함께 두고 카드에 플레이 버튼을 단다 */
   status: PlayStatus;
+  /** 공개된 실험의 플레이 주소. 아직 준비 중인 실험에는 넣지 않는다 */
+  href?: string;
   /** 한 줄 소개 — 카드 제목 아래에 굵게 */
   pitch: string;
   /** 두세 문장 설명 */
@@ -22,14 +24,15 @@ export interface PlayExperiment {
 /** /play 페이지의 한 줄 소개(메타 description·웹페이지 구조화 데이터 공용) */
 export const PLAY_TAGLINE = '일상을 조금 더 재밌게 — 도도넥스트가 만드는 가벼운 웹 실험실';
 export const PLAY_DESCRIPTION =
-  '일상을 조금 더 재밌게 — 도도넥스트가 만드는 가벼운 웹 실험실입니다. 우리 단톡방 성향 월드컵, AI 괴물 연구소, 오늘의 60초 기록 배틀을 차례로 준비하고 있습니다.';
+  '일상을 조금 더 재밌게 — 도도넥스트가 만드는 가벼운 웹 실험실입니다. 우리 단톡방 성향 월드컵은 지금 열려 있고, AI 괴물 연구소와 오늘의 60초 기록 배틀을 차례로 준비하고 있습니다.';
 
 export const PLAY_EXPERIMENTS: PlayExperiment[] = [
   {
     no: '01',
     emoji: '🏆',
     name: '우리 단톡방 성향 월드컵',
-    status: '제작 중',
+    status: '열림',
+    href: '/play/worldcup/',
     pitch: '우리 방에서 제일 먼저 잠수 타는 사람은 누구?',
     description:
       '몇 가지 질문에 가볍게 고르고 나면, 우리 단톡방 사람들의 성향을 웃음 포인트로 정리해 주는 게임이에요. 혼자 해도 재밌고, 방 코드를 받아 친구들이 같이 참여하면 방 전체 순위와 반전 결과가 열립니다. 닉네임만 적으면 바로 시작하고, 로그인은 없어요.',
