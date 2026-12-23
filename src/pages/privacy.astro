@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { breadcrumbLd } from '../lib/jsonld';
 import { CONTACT_EMAIL, OPERATOR_NAME } from '../lib/site';
 
-const effective = '2026-12-12';
+const effective = '2026-12-23';
 const jsonLd = [breadcrumbLd([{ name: '개인정보처리방침', path: '/privacy' }])];
 ---
 <BaseLayout
@@ -59,8 +59,18 @@ const jsonLd = [breadcrumbLd([{ name: '개인정보처리방침', path: '/privac
 
       <h2>5. 쿠키와 광고</h2>
       <p>
-        블로그 자체는 로그인·맞춤 광고를 위한 쿠키를 심지 않습니다.
-        향후 광고를 붙이게 되면 광고 사업자의 쿠키 사용 사실과 거부 방법을 이 방침에 먼저 추가합니다.
+        블로그 자체는 로그인을 위한 쿠키를 심지 않습니다. 다만 이 블로그는 Google AdSense를 통해 광고를
+        게재할 수 있으며, Google을 포함한 제3자 광고 사업자는 사용자가 이 사이트나 다른 사이트를 이전에 방문한
+        기록을 바탕으로 광고를 게재하기 위해 쿠키를 사용할 수 있습니다.
+      </p>
+      <p>
+        사용자는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서
+        맞춤 광고를 해제할 수 있고,{' '}
+        <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google 광고 관련 정책</a>에서
+        광고 쿠키의 사용과 거부 방법을 확인할 수 있습니다.
+      </p>
+      <p>
+        앞으로 광고 사업자나 쿠키 사용 방식에 변경이 생기면 dodonext.com의 이 개인정보처리방침에 바로 반영하겠습니다.
       </p>
 
       <h2>6. 이용자의 권리</h2>
