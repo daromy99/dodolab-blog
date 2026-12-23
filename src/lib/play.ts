@@ -24,7 +24,7 @@ export interface PlayExperiment {
 /** /play 페이지의 한 줄 소개(메타 description·웹페이지 구조화 데이터 공용) */
 export const PLAY_TAGLINE = '일상을 조금 더 재밌게 — 도도넥스트가 만드는 가벼운 웹 실험실';
 export const PLAY_DESCRIPTION =
-  '일상을 조금 더 재밌게 — 도도넥스트가 만드는 가벼운 웹 실험실입니다. 우리 단톡방 성향 월드컵은 지금 열려 있고, AI 괴물 연구소와 오늘의 60초 기록 배틀을 차례로 준비하고 있습니다.';
+  '일상을 조금 더 재밌게 — 도도넥스트가 만드는 가벼운 웹 실험실입니다. 우리 단톡방 성향 월드컵과 오늘의 60초 기록 배틀이 지금 열려 있고, AI 괴물 연구소를 차례로 준비하고 있습니다.';
 
 export const PLAY_EXPERIMENTS: PlayExperiment[] = [
   {
@@ -52,7 +52,8 @@ export const PLAY_EXPERIMENTS: PlayExperiment[] = [
     no: '03',
     emoji: '⏱️',
     name: '오늘의 60초 기록 배틀',
-    status: '기획 중',
+    status: '열림',
+    href: '/play/battle60/',
     pitch: '딱 60초, 오늘의 문제로 1등을 가려요.',
     description:
       '매일 같은 문제로 60초 동안 기록을 겨루는 짧은 배틀 게임이에요. 오늘 1등을 찍고 친구에게 "이 기록 깨 봐" 링크를 보내는 게 목표예요. 하루가 지나면 기록이 새로 시작돼서, 내일 또 한 판 하게 됩니다.',
