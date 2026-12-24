@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import {
+  CARD_HEIGHT,
+  CARD_SCALE,
+  CARD_WIDTH,
+  FAMILY_CODE_NAME,
+  FAMILY_CODE_PATH,
+  LOCAL_FONT,
+  QUIZ,
+} from '../../lib/family-code';
+import { breadcrumbLd, webPageLd } from '../../lib/jsonld';
+
+const title = `${FAMILY_CODE_NAME} 1분 테스트 & 냉장고 수칙 카드`;
+const description =
+  '가짜 목소리 전화에 우리 가족은 얼마나 침착할까요? 다섯 문항으로 1분 만에 점검하고, 암구호 힌트를 적은 수칙 카드를 이미지로 저장하거나 인쇄해 냉장고에 붙여 두세요. 적은 내용은 서버로 보내지 않습니다.';
+
+const jsonLd = [
+  webPageLd({ path: FAMILY_CODE_PATH, name: title, description, inLanguage: 'ko-KR' }),
+  breadcrumbLd([
+    { name: 'Play · 실험실', path: '/play' },
+    { name: FAMILY_CODE_NAME, path: FAMILY_CODE_PATH },
+  ]),
+];
+
+const fields = [
+  { id: 'fc-family', label: '가족 호칭', note: '선택', max: 12, placeholder: '예: 튼튼이네', help: '' },
+  {
+    id: 'fc-hint',
+    label: '암구호 힌트',
+    note: '',
+    max: 40,
+    placeholder: '예: 작년 여름에 다 같이 웃었던 그 음식',
+    help: '가족만 답할 수 있는 추억이 좋아요. 생일이나 반려동물 이름처럼 SNS에 나온 것은 피하세요.',
+  },
+  {
+    id: 'fc-phone',
+    label: '비상 확인 전화번호',
+    note: '선택',
+    max: 30,
+    placeholder: '예: 할머니 댁 02-000-0000',
+    help: '',
+  },
+];
+---
+
+<BaseLayout title={title} description={description} path={FAMILY_CODE_PATH} jsonLd={jsonLd}>
+  <section class="border-b border-line bg-white" data-noprint>
+    <div class="wrap py-10 sm:py-14">
+      <Breadcrumbs items={[{ name: 'Play · 실험실', path: '/play' }, { name: FAMILY_CODE_NAME }]} />
+      <h1 class="mt-6 text-[1.7rem] leading-[1.24] font-extrabold tracking-[-0.03em] text-ink sm:text-[2.4rem]">
+        {FAMILY_CODE_NAME}
+      </h1>
+      <p class="mt-4 max-w-2xl text-[0.92rem] leading-relaxed text-ink-soft sm:text-base">
+        목소리도 얼굴도 흉내 낼 수 있는 때, 가족끼리만 아는 말 하나가 가장 빠른 확인법입니다. 1분 동안 점검하고,
+        냉장고에 붙일 수칙 카드를 만들어 보세요.
+      </p>
+      <p class="mt-4 max-w-2xl rounded-xl bg-spark-soft px-4 py-3 text-sm font-semibold text-ink ring-1 ring-spark/45">
+        고른 답과 적은 내용은 이 브라우저 안에서만 쓰입니다. 서버로 전송하거나 저장하지 않으며, 페이지를 닫으면 사라져요.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap-narrow py-12 sm:py-16" aria-labelledby="quiz-heading" data-noprint>
+    <h2 id="quiz-heading" class="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">1분 테스트</h2>
+    <p class="mt-2 text-sm text-muted">나라면 어떻게 할지 솔직하게 골라 주세요.</p>
+
+    <div class="mt-6 space-y-4">
+      {
+        QUIZ.map((q, i) => (
+          <fieldset class="min-w-0 rounded-2xl border border-line bg-white p-5" data-question>
+            <legend class="float-left mb-3 w-full text-[0.98rem] leading-snug font-bold text-ink">
+              {i + 1}. {q.question}
+            </legend>
+            <div class="clear-both space-y-2">
+              {q.options.map((o) => (
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-line px-4 py-3 text-sm text-ink-soft hover:border-navy has-checked:border-navy has-checked:bg-spark-soft has-checked:font-bold has-checked:text-ink">
+                  <input
+                    type="radio"
+                    name={`fc-q${i}`}
+                    value={o.points}
+                    autocomplete="off"
+                    class="size-4 shrink-0 accent-navy"
+                  />
+                  {o.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))
+      }
+    </div>
+
+    <div class="mt-4 rounded-2xl bg-navy-deep p-5 text-white sm:p-6" aria-live="polite">
+      <p id="fc-progress" class="text-sm">{QUIZ.length}문항에 모두 답하면 점수가 나와요.</p>
+      <div id="fc-result" hidden>
+        <p class="text-3xl font-extrabold text-spark"><span id="fc-score"></span>점</p>
+        <p id="fc-verdict" class="mt-2 leading-relaxed font-bold"></p>
+        <ul class="mt-3 space-y-2 text-sm leading-relaxed text-white/85">
+          {QUIZ.map((q, i) => <li data-tip hidden>{i + 1}번. {q.tip}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-white py-12 sm:py-16" aria-labelledby="card-heading" data-print-root>
+    <div class="wrap">
+      <div data-noprint>
+        <h2 id="card-heading" class="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">냉장고 수칙 카드</h2>
+        <p class="mt-2 text-sm text-muted">적는 대로 카드가 바뀝니다. 비워 둔 칸은 인쇄한 뒤 손으로 적어도 돼요.</p>
+      </div>
+
+      <div class="mt-6 grid gap-8 md:grid-cols-2" data-print-root>
+        <div data-noprint>
+          <p class="rounded-xl border-2 border-spark bg-spark-soft px-4 py-3 text-sm font-bold text-ink">
+            <span aria-hidden="true">🔒</span> 실제 암구호 원문은 캡처·저장하지 않고 힌트만 적으세요
+          </p>
+
+          <div class="mt-5 space-y-5">
+            {
+              fields.map((f) => (
+                <div>
+                  <label for={f.id} class="text-sm font-bold text-ink">
+                    {f.label} {f.note && <span class="font-medium text-muted">({f.note})</span>}
+                  </label>
+                  <input
+                    id={f.id}
+                    type="text"
+                    maxlength={f.max}
+                    placeholder={f.placeholder}
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-describedby={f.help ? `${f.id}-help` : undefined}
+                    style={`font-family: ${LOCAL_FONT}`}
+                    class="mt-1.5 block w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-muted"
+                  />
+                  {f.help && (
+                    <p id={`${f.id}-help`} class="mt-1.5 text-xs leading-relaxed text-muted">
+                      {f.help}
+                    </p>
+                  )}
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="mt-6 grid gap-2 sm:grid-cols-2">
+            <button type="button" id="fc-save" class="btn btn-primary cursor-pointer">PNG로 저장</button>
+            <button type="button" id="fc-print" class="btn btn-ghost cursor-pointer">인쇄하기</button>
+          </div>
+          <p id="fc-status" class="mt-2 text-xs leading-relaxed text-muted" role="status">
+            카카오톡 같은 앱 안에서 저장이나 인쇄가 안 되면 크롬·사파리로 열어 주세요.
+          </p>
+        </div>
+
+        <canvas
+          id="fc-card"
+          width={CARD_WIDTH * CARD_SCALE}
+          height={CARD_HEIGHT * CARD_SCALE}
+          role="img"
+          aria-label="냉장고 수칙 카드 미리보기"
+          class="block h-auto w-full rounded-xl border border-line"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap pt-12 text-center" data-noprint>
+    <a href="/play" class="btn btn-ghost">다른 실험실 놀거리 더 보기 →</a>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  /* 인쇄할 때는 카드 한 장만 남긴다. 너비 180mm 면 A4·레터 모두 한 쪽에 들어간다. */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    body > :not(#main),
+    [data-noprint] {
+      display: none !important;
+    }
+    body {
+      display: block !important;
+      min-height: 0 !important;
+      background: #fff !important;
+    }
+    [data-print-root],
+    [data-print-root] > .wrap {
+      display: block !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+    }
+    #fc-card {
+      width: 180mm !important;
+      margin: 0 auto;
+      break-inside: avoid;
+    }
+  }
+</style>
+
+<script>
+  import { CARD_RULES, QUIZ, cardTitle, drawCard, quizVerdict } from '../../lib/family-code';
+
+  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  // ---------- 1분 테스트 ----------
+  const questions = [...document.querySelectorAll<HTMLFieldSetElement>('[data-question]')];
+  const tips = [...document.querySelectorAll<HTMLLIElement>('[data-tip]')];
+
+  function updateQuiz() {
+    const points = questions.map((q) => q.querySelector<HTMLInputElement>('input:checked')?.value);
+    const answered = points.filter((p) => p !== undefined).length;
+    const done = answered === QUIZ.length;
+    byId('fc-progress').hidden = done;
+    byId('fc-result').hidden = !done;
+    if (!done) {
+      byId('fc-progress').textContent = `${QUIZ.length}문항 중 ${answered}개 답했어요.`;
+      return;
+    }
+    const score = points.reduce((sum, p) => sum + Number(p), 0);
+    byId('fc-score').textContent = String(score);
+    byId('fc-verdict').textContent = quizVerdict(score);
+    tips.forEach((tip, i) => (tip.hidden = points[i] === '20'));
+  }
+  questions.forEach((q) => q.addEventListener('change', updateQuiz));
+
+  // ---------- 수칙 카드 ----------
+  const canvas = byId<HTMLCanvasElement>('fc-card');
+  const ctx = canvas.getContext('2d');
+  const inputs = ['fc-family', 'fc-hint', 'fc-phone'].map((id) => byId<HTMLInputElement>(id));
+
+  function render() {
+    if (!ctx) return;
+    const [family, hint, phone] = inputs.map((el) => el.value);
+    drawCard(ctx, { family, hint, phone });
+    canvas.setAttribute(
+      'aria-label',
+      [
+        `수칙 카드 미리보기. ${cardTitle(family)}`,
+        `암구호 힌트: ${hint.trim() || '비어 있음'}`,
+        ...CARD_RULES.map((r, i) => `${i + 1}. ${r.title}`),
+        `비상 확인 전화: ${phone.trim() || '비어 있음'}`,
+      ].join('. '),
+    );
+  }
+  inputs.forEach((el) => el.addEventListener('input', render));
+  render();
+
+  byId('fc-save').addEventListener('click', () => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        byId('fc-status').textContent = '이미지를 만들지 못했어요. 인쇄하기를 이용해 주세요.';
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'family-code-card.png';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    }, 'image/png');
+  });
+  byId('fc-print').addEventListener('click', () => window.print());
+</script>
