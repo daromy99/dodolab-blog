@@ -23,6 +23,13 @@ describe('Play · 실험실 데이터', () => {
     }
   });
 
+  it('02 괴물 연구소 설명은 라이브 v2(도전장·3턴 자동 대결)를 담고 낡은 가위바위보 표현이 없다', () => {
+    const second = PLAY_EXPERIMENTS.find((p) => p.no === '02')!;
+    expect(second.description).not.toContain('가위바위보');
+    expect(second.description).toContain('도전장');
+    expect(second.description).toContain('3턴 자동 대결');
+  });
+
   it('01 성향 월드컵·02 괴물 연구소·03 60초 기록 배틀·04 우리만의 암구호가 모두 열려 있고 각 주소로 연결한다', () => {
     const [first, second, third, fourth] = PLAY_EXPERIMENTS;
     expect(first.no).toBe('01');
