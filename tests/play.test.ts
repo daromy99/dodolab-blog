@@ -23,7 +23,7 @@ describe('Play · 실험실 데이터', () => {
     }
   });
 
-  it('01 성향 월드컵·02 괴물 연구소·03 60초 기록 배틀·04 가족 암구호가 모두 열려 있고 각 주소로 연결한다', () => {
+  it('01 성향 월드컵·02 괴물 연구소·03 60초 기록 배틀·04 우리만의 암구호가 모두 열려 있고 각 주소로 연결한다', () => {
     const [first, second, third, fourth] = PLAY_EXPERIMENTS;
     expect(first.no).toBe('01');
     expect(first.name).toBe('우리 단톡방 성향 월드컵');
@@ -38,9 +38,9 @@ describe('Play · 실험실 데이터', () => {
     expect(third.status).toBe('열림');
     expect(third.href).toBe('/play/battle60/');
     expect(fourth.no).toBe('04');
-    expect(fourth.name).toBe('우리 가족 암구호');
+    expect(fourth.name).toBe('우리만의 암구호');
     expect(fourth.status).toBe('열림');
-    expect(fourth.href).toBe('/play/family-code');
+    expect(fourth.href).toBe('/play/codeword/');
   });
 
   it('실험 네 가지 모두 링크가 있고 상태는 열림이다', () => {
@@ -93,7 +93,7 @@ describe('/play 페이지', () => {
 
   it('열린 실험은 준비 중이라고 쓰지 않는다', () => {
     expect(page).toContain('실험실 라인업');
-    expect(page).toContain('지금은 「우리 단톡방 성향 월드컵」, 「AI 괴물 연구소」, 「오늘의 60초 기록 배틀」, 「우리 가족 암구호」가 열려 있어요.');
+    expect(page).toContain('지금은 「우리 단톡방 성향 월드컵」, 「AI 괴물 연구소」, 「오늘의 60초 기록 배틀」, 「우리만의 암구호」가 열려 있어요.');
     expect(page).not.toContain('지금은 아직 누를 수 있는 게임이 없어요');
     expect(page).not.toContain('준비 중인 실험');
   });
