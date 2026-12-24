@@ -2,19 +2,26 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import {
+  CALL_SCENARIOS,
   CARD_HEIGHT,
   CARD_SCALE,
   CARD_WIDTH,
+  FAMILY_CODE_HOOK,
+  FAMILY_CODE_META,
   FAMILY_CODE_NAME,
   FAMILY_CODE_PATH,
+  FAMILY_CODE_PRIVACY,
   LOCAL_FONT,
+  PROMISE_TEMPLATES,
   QUIZ,
+  RESULT_LEAD,
+  SAFETY_RULE,
 } from '../../lib/family-code';
 import { breadcrumbLd, webPageLd } from '../../lib/jsonld';
 
-const title = `${FAMILY_CODE_NAME} 1분 테스트 & 냉장고 수칙 카드`;
+const title = `${FAMILY_CODE_NAME} 1분 안전 점검 · 냉장고 수칙 카드`;
 const description =
-  '가짜 목소리 전화에 우리 가족은 얼마나 침착할까요? 다섯 문항으로 1분 만에 점검하고, 암구호 힌트를 적은 수칙 카드를 이미지로 저장하거나 인쇄해 냉장고에 붙여 두세요. 적은 내용은 서버로 보내지 않습니다.';
+  '가짜 목소리 전화에 우리 가족은 얼마나 침착할까요? 다섯 문항으로 1분 만에 점검하고, 30초 전화 상황 연습과 가족에게 보내는 약속 요청 문구, 냉장고 수칙 카드까지 한 번에 챙기세요. 적은 내용은 서버로 보내지 않습니다.';
 
 const jsonLd = [
   webPageLd({ path: FAMILY_CODE_PATH, name: title, description, inLanguage: 'ko-KR' }),
@@ -40,30 +47,38 @@ const fields = [
     note: '선택',
     max: 30,
     placeholder: '예: 할머니 댁 02-000-0000',
-    help: '',
+    help: '확인할 때 걸 저장된 번호를 적어 두세요. 이 칸의 내용도 서버로 보내지 않습니다.',
   },
 ];
 ---
 
 <BaseLayout title={title} description={description} path={FAMILY_CODE_PATH} jsonLd={jsonLd}>
+  {/* 첫 화면: 제목 · 후킹 한 줄 · 메타 두 줄 · 버튼 두 개만 둔다 */}
   <section class="border-b border-line bg-white" data-noprint>
-    <div class="wrap py-10 sm:py-14">
+    <div class="wrap pt-4 pb-10 sm:pb-14">
       <Breadcrumbs items={[{ name: 'Play · 실험실', path: '/play' }, { name: FAMILY_CODE_NAME }]} />
-      <h1 class="mt-6 text-[1.7rem] leading-[1.24] font-extrabold tracking-[-0.03em] text-ink sm:text-[2.4rem]">
+      <h1 class="mt-4 text-[1.9rem] leading-[1.2] font-extrabold tracking-[-0.03em] text-ink sm:text-[2.6rem]">
         {FAMILY_CODE_NAME}
       </h1>
-      <p class="mt-4 max-w-2xl text-[0.92rem] leading-relaxed text-ink-soft sm:text-base">
-        목소리도 얼굴도 흉내 낼 수 있는 때, 가족끼리만 아는 말 하나가 가장 빠른 확인법입니다. 1분 동안 점검하고,
-        냉장고에 붙일 수칙 카드를 만들어 보세요.
+      <p class="mt-4 max-w-2xl text-[1.08rem] leading-snug font-bold text-ink-soft sm:text-xl">
+        {FAMILY_CODE_HOOK}
       </p>
-      <p class="mt-4 max-w-2xl rounded-xl bg-spark-soft px-4 py-3 text-sm font-semibold text-ink ring-1 ring-spark/45">
-        고른 답과 적은 내용은 이 브라우저 안에서만 쓰입니다. 서버로 전송하거나 저장하지 않으며, 페이지를 닫으면 사라져요.
-      </p>
+      <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
+        <p class="font-semibold text-ink-soft">{FAMILY_CODE_META}</p>
+        <span aria-hidden="true" class="hidden text-line sm:inline">|</span>
+        <p>
+          <span aria-hidden="true">🔒</span> {FAMILY_CODE_PRIVACY}
+        </p>
+      </div>
+      <div class="mt-6 flex flex-col gap-2 sm:flex-row">
+        <a href="#fc-quiz" class="btn btn-primary">1분 안전 점검 시작</a>
+        <a href="#fc-card" class="btn btn-ghost">가족 암구호 카드 만들기</a>
+      </div>
     </div>
   </section>
 
-  <section class="wrap-narrow py-12 sm:py-16" aria-labelledby="quiz-heading" data-noprint>
-    <h2 id="quiz-heading" class="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">1분 테스트</h2>
+  <section id="fc-quiz" class="wrap-narrow py-12 sm:py-16" aria-labelledby="quiz-heading" data-noprint>
+    <h2 id="quiz-heading" class="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">1분 안전 점검</h2>
     <p class="mt-2 text-sm text-muted">나라면 어떻게 할지 솔직하게 골라 주세요.</p>
 
     <div class="mt-6 space-y-4">
@@ -93,18 +108,118 @@ const fields = [
     </div>
 
     <div class="mt-4 rounded-2xl bg-navy-deep p-5 text-white sm:p-6" aria-live="polite">
-      <p id="fc-progress" class="text-sm">{QUIZ.length}문항에 모두 답하면 점수가 나와요.</p>
+      <p id="fc-progress" class="text-sm">{QUIZ.length}문항에 모두 답하면 결과가 나와요.</p>
       <div id="fc-result" hidden>
-        <p class="text-3xl font-extrabold text-spark"><span id="fc-score"></span>점</p>
+        <p id="fc-lead" class="text-lg leading-snug font-extrabold text-spark sm:text-xl">{RESULT_LEAD}</p>
+        <p class="mt-3 text-sm text-white/80">
+          안전 점수 <span id="fc-score" class="text-3xl font-extrabold text-white"></span>점
+        </p>
         <p id="fc-verdict" class="mt-2 leading-relaxed font-bold"></p>
+        <p class="mt-3 rounded-xl bg-white/10 px-3 py-2 text-sm leading-relaxed font-bold text-spark">{SAFETY_RULE}</p>
         <ul class="mt-3 space-y-2 text-sm leading-relaxed text-white/85">
           {QUIZ.map((q, i) => <li data-tip hidden>{i + 1}번. {q.tip}</li>)}
         </ul>
+        <a href="#fc-promise" class="btn btn-spark mt-4 w-full sm:w-auto">가족에게 약속 요청하기 ↓</a>
+      </div>
+    </div>
+
+    <div id="fc-promise" class="mt-4 scroll-mt-24 rounded-2xl border border-line bg-white p-5 sm:p-6">
+      <h3 class="text-lg font-extrabold text-ink">가족에게 약속 요청하기</h3>
+      <p class="mt-1 text-sm leading-relaxed text-muted">
+        아래 문구를 그대로 보내 보세요. 암구호·힌트·전화번호는 적지 않았어요.
+      </p>
+      {
+        PROMISE_TEMPLATES.map((t) => (
+          <article class="mt-4 rounded-xl border border-line bg-paper p-4" data-template={t.id}>
+            <span class="chip chip-active">{t.audience}</span>
+            <p id={`fc-tpl-${t.id}`} class="mt-3 text-sm leading-relaxed whitespace-pre-line text-ink-soft">
+              {t.text}
+            </p>
+            <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+              <button type="button" class="btn btn-primary cursor-pointer" data-share={t.id}>
+                {t.label}
+              </button>
+              <button type="button" class="btn btn-ghost cursor-pointer" data-copy={t.id}>
+                문구 복사
+              </button>
+            </div>
+          </article>
+        ))
+      }
+      <p id="fc-promise-status" class="mt-3 text-sm leading-relaxed font-semibold text-ink" role="status"></p>
+      <p class="mt-1 text-xs leading-relaxed text-muted">
+        휴대폰에서는 카카오톡 등 공유 창이 열려요. 공유가 안 되는 브라우저에서는 문구를 복사해 붙여 넣으면 돼요.
+      </p>
+    </div>
+  </section>
+
+  <section
+    id="fc-practice"
+    class="border-t border-line bg-paper py-12 sm:py-16"
+    aria-labelledby="practice-heading"
+    data-noprint
+  >
+    <div class="wrap-narrow">
+      <h2 id="practice-heading" class="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+        30초 전화 상황 연습
+      </h2>
+      <p class="mt-2 text-sm text-muted">가짜 전화가 왔을 때처럼 골라 보세요. 세 가지 상황이면 충분해요.</p>
+
+      <div class="mt-5 rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2">
+          <p id="fc-practice-step" class="text-xs font-extrabold text-navy">
+            상황 1 / {CALL_SCENARIOS.length}
+          </p>
+          <span class="chip">30초</span>
+        </div>
+        <p class="mt-3 rounded-xl bg-spark-soft px-3 py-2 text-xs leading-relaxed font-bold text-ink sm:text-sm">
+          <span aria-hidden="true">🛡️</span> {SAFETY_RULE}
+        </p>
+
+        {
+          CALL_SCENARIOS.map((s, i) => (
+            <div data-scenario={s.id} hidden={i > 0}>
+              <p class="mt-4 text-sm font-extrabold text-navy">{s.title}</p>
+              <p class="mt-2 rounded-xl bg-surface px-4 py-3 text-[0.95rem] leading-relaxed font-semibold text-ink">
+                {s.call}
+              </p>
+              <div class="mt-3 space-y-2">
+                {s.options.map((o, oi) => (
+                  <button
+                    type="button"
+                    class="block w-full cursor-pointer rounded-xl border border-line bg-white px-4 py-3 text-left text-sm text-ink-soft hover:border-navy"
+                    data-choice={oi}
+                    data-safe={o.safe ? 'true' : 'false'}
+                    data-comment={o.feedback}
+                    aria-pressed="false"
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+              <p data-feedback hidden class="mt-3 rounded-xl border-2 px-4 py-3 text-sm leading-relaxed font-semibold text-ink"></p>
+              <button type="button" data-next hidden class="btn btn-primary mt-3 w-full cursor-pointer">
+                {i + 1 < CALL_SCENARIOS.length ? '다음 상황 →' : '연습 마치기 →'}
+              </button>
+            </div>
+          ))
+        }
+
+        <div id="fc-practice-done" hidden>
+          <p class="mt-4 text-lg font-extrabold text-ink">30초 연습 끝! 세 가지 상황을 모두 확인했어요.</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-soft">
+            가장 중요한 건 하나예요. <strong>{SAFETY_RULE}</strong> 오늘 저녁 가족과 이 약속을 말로 나눠 보세요.
+          </p>
+          <div class="mt-4 flex flex-col gap-2 sm:flex-row">
+            <a href="#fc-promise" class="btn btn-primary">가족에게 약속 요청하기</a>
+            <button type="button" id="fc-practice-reset" class="btn btn-ghost cursor-pointer">다시 연습하기</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="border-t border-line bg-white py-12 sm:py-16" aria-labelledby="card-heading" data-print-root>
+  <section id="fc-card" class="border-t border-line bg-white py-12 sm:py-16" aria-labelledby="card-heading" data-print-root>
     <div class="wrap">
       <div data-noprint>
         <h2 id="card-heading" class="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">냉장고 수칙 카드</h2>
@@ -145,17 +260,25 @@ const fields = [
             }
           </div>
 
-          <div class="mt-6 grid gap-2 sm:grid-cols-2">
+          <div class="mt-6 grid gap-2 sm:grid-cols-3">
             <button type="button" id="fc-save" class="btn btn-primary cursor-pointer">PNG로 저장</button>
+            <button type="button" id="fc-zoom-open" class="btn btn-spark cursor-pointer">카드 크게 보기</button>
             <button type="button" id="fc-print" class="btn btn-ghost cursor-pointer">인쇄하기</button>
           </div>
           <p id="fc-status" class="mt-2 text-xs leading-relaxed text-muted" role="status">
             카카오톡 같은 앱 안에서 저장이나 인쇄가 안 되면 크롬·사파리로 열어 주세요.
           </p>
+          <p class="mt-2 rounded-xl bg-spark-soft px-4 py-3 text-sm leading-relaxed font-semibold text-ink ring-1 ring-spark/45">
+            <span aria-hidden="true">📱</span> 카카오톡 안에서 PNG 저장이 안 되면 <strong>카드 크게 보기</strong>를 누르고
+            <strong>화면 캡처해서 가족에게 보내세요.</strong>
+          </p>
+          <p class="mt-3 text-xs leading-relaxed text-muted">
+            고른 답과 적은 내용은 이 브라우저 안에서만 쓰입니다. 서버로 전송하거나 저장하지 않으며, 페이지를 닫으면 사라져요.
+          </p>
         </div>
 
         <canvas
-          id="fc-card"
+          id="fc-card-canvas"
           width={CARD_WIDTH * CARD_SCALE}
           height={CARD_HEIGHT * CARD_SCALE}
           role="img"
@@ -165,12 +288,132 @@ const fields = [
     </div>
   </section>
 
+  <section
+    id="fc-emergency"
+    class="border-t border-line bg-paper py-12 sm:py-16"
+    aria-labelledby="emergency-heading"
+    data-noprint
+  >
+    <div class="wrap-narrow">
+      <h2 id="emergency-heading" class="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+        이미 송금했다면 이 순서대로
+      </h2>
+      <p class="mt-2 text-sm text-muted">시간이 걸릴수록 되찾기 어려워요. 보낸 직후라면 지체 없이 움직이세요.</p>
+
+      <ol class="mt-6 space-y-3">
+        <li class="flex items-start gap-4 rounded-2xl bg-navy-deep p-5 text-white">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-spark text-lg font-extrabold text-navy-deep" aria-hidden="true">
+            1
+          </span>
+          <div class="min-w-0">
+            <p class="text-lg font-extrabold">금융회사에 지급정지 요청</p>
+            <p class="mt-1 text-sm leading-relaxed text-white/85">
+              돈을 보낸 은행·카드사 앱이나 고객센터로 바로 연락해, 송금한 계좌의 지급정지를 요청하세요.
+            </p>
+          </div>
+        </li>
+        <li class="flex items-start gap-4 rounded-2xl border border-line bg-white p-5">
+          <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-navy text-lg font-extrabold text-spark" aria-hidden="true">
+            2
+          </span>
+          <div class="min-w-0">
+            <p class="text-lg font-extrabold text-ink">112 신고</p>
+            <p class="mt-1 text-sm leading-relaxed text-ink-soft">
+              경찰에 보이스피싱 피해를 신고하고 사건 접수를 받으세요.
+            </p>
+          </div>
+        </li>
+      </ol>
+
+      <h3 class="mt-8 text-lg font-extrabold text-ink">전화 상담은 용도에 맞게</h3>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+        <a
+          href="tel:1394"
+          class="block rounded-2xl border border-line bg-white p-5 no-underline hover:border-navy"
+        >
+          <p class="text-xs font-bold text-muted">보이스피싱 상담·신고</p>
+          <p class="mt-1 text-3xl font-extrabold tracking-tight text-ink">1394</p>
+          <p class="mt-1 text-sm leading-relaxed text-ink-soft">보이스피싱이 의심될 때 상담하고 신고할 수 있어요.</p>
+        </a>
+        <a
+          href="tel:1332"
+          class="block rounded-2xl border border-line bg-white p-5 no-underline hover:border-navy"
+        >
+          <p class="text-xs font-bold text-muted">금융감독원</p>
+          <p class="mt-1 text-3xl font-extrabold tracking-tight text-ink">1332</p>
+          <p class="mt-1 text-sm leading-relaxed text-ink-soft">금융 피해 상담과 금융회사 관련 안내를 받을 수 있어요.</p>
+        </a>
+      </div>
+      <p class="mt-4 text-xs leading-relaxed text-muted">
+        번호를 누르면 휴대폰 통화 앱이 열려요. 위 수칙 카드의 비상 확인 전화번호는 이 브라우저 안에서만 쓰이고 서버로 보내지 않습니다.
+      </p>
+    </div>
+  </section>
+
   <div class="wrap pt-12 text-center" data-noprint>
     <a href="/play" class="btn btn-ghost">다른 실험실 놀거리 더 보기 →</a>
   </div>
+
+  {/* 카드 크게 보기 — 카카오톡 등 앱 안에서 파일 저장이 막혀도 화면 캡처로 보낼 수 있게 한다 */}
+  <dialog id="fc-zoom" aria-labelledby="fc-zoom-title" data-noprint>
+    <div class="p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-3">
+        <h2 id="fc-zoom-title" class="text-base font-extrabold text-ink sm:text-lg">수칙 카드 크게 보기</h2>
+        <button type="button" id="fc-zoom-close" class="btn btn-ghost min-h-0 px-3 py-1.5 text-sm cursor-pointer">
+          닫기
+        </button>
+      </div>
+      <p class="mt-2 text-sm leading-relaxed text-ink-soft">
+        휴대폰의 <strong>화면 캡처</strong> 버튼으로 이 화면을 사진으로 찍어 가족에게 보내세요. 사진을 길게 눌러 저장할 수도 있어요.
+      </p>
+      <img id="fc-zoom-img" alt="냉장고 수칙 카드 크게 보기" class="mt-3 block h-auto w-full rounded-xl border border-line" />
+    </div>
+  </dialog>
 </BaseLayout>
 
 <style is:global>
+  /* .btn 의 display:inline-flex 가 hidden 속성·클래스를 이기지 않게 한다 */
+  [hidden] {
+    display: none !important;
+  }
+
+  /* 선택한 선택지와 상황 연습 피드백 */
+  [data-choice][aria-pressed='true'] {
+    border-color: var(--color-navy);
+    background: var(--color-spark-soft);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+  [data-choice]:disabled {
+    cursor: default;
+  }
+  [data-feedback][data-safe='true'] {
+    border-color: var(--color-navy);
+    background: var(--color-spark-soft);
+    color: var(--color-ink);
+  }
+  [data-feedback][data-safe='false'] {
+    border-color: var(--color-spark);
+    background: #fff;
+    color: var(--color-ink);
+  }
+
+  /* 카드 크게 보기 대화 상자 */
+  #fc-zoom {
+    width: min(46rem, 94vw);
+    max-height: 94dvh;
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: 1rem;
+    background: #fff;
+    color: var(--color-ink);
+  }
+  #fc-zoom::backdrop {
+    background: rgba(10, 23, 48, 0.72);
+  }
+
   /* 인쇄할 때는 카드 한 장만 남긴다. 너비 180mm 면 A4·레터 모두 한 쪽에 들어간다. */
   @media print {
     @page {
@@ -194,7 +437,7 @@ const fields = [
       padding: 0 !important;
       border: 0 !important;
     }
-    #fc-card {
+    #fc-card-canvas {
       width: 180mm !important;
       margin: 0 auto;
       break-inside: avoid;
@@ -203,11 +446,18 @@ const fields = [
 </style>
 
 <script>
-  import { CARD_RULES, QUIZ, cardTitle, drawCard, quizVerdict } from '../../lib/family-code';
+  import {
+    CALL_SCENARIOS,
+    CARD_RULES,
+    QUIZ,
+    cardTitle,
+    drawCard,
+    quizVerdict,
+  } from '../../lib/family-code';
 
   const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-  // ---------- 1분 테스트 ----------
+  // ---------- 1분 안전 점검 ----------
   const questions = [...document.querySelectorAll<HTMLFieldSetElement>('[data-question]')];
   const tips = [...document.querySelectorAll<HTMLLIElement>('[data-tip]')];
 
@@ -228,10 +478,135 @@ const fields = [
   }
   questions.forEach((q) => q.addEventListener('change', updateQuiz));
 
+  // ---------- 가족에게 약속 요청하기 (공유·복사) ----------
+  const promiseStatus = byId('fc-promise-status');
+
+  function templateText(id: string): string {
+    return byId(`fc-tpl-${id}`).textContent?.trim() ?? '';
+  }
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // 아래 옛 방식으로 한 번 더 시도한다.
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '0';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = templateText(btn.dataset.share ?? '');
+      if (!text) return;
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: '우리 가족 암구호 약속', text });
+          promiseStatus.textContent = '공유 창을 열었어요. 보낼 가족을 골라 주세요.';
+          return;
+        } catch (error) {
+          if (error instanceof DOMException && error.name === 'AbortError') {
+            promiseStatus.textContent = '공유를 취소했어요. 필요하면 문구 복사로 보내 주세요.';
+            return;
+          }
+        }
+      }
+      // 공유를 지원하지 않거나 실패하면 복사로 대신한다.
+      const copied = await copyText(text);
+      promiseStatus.textContent = copied
+        ? '공유 창을 열지 못해 문구를 복사했어요. 카카오톡 대화창에 붙여 넣어 보내세요.'
+        : '공유도 복사도 되지 않았어요. 위 문구를 길게 눌러 직접 복사해 주세요.';
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = templateText(btn.dataset.copy ?? '');
+      if (!text) return;
+      const copied = await copyText(text);
+      promiseStatus.textContent = copied
+        ? '문구를 복사했어요. 카카오톡 대화창에 붙여 넣어 보내세요.'
+        : '복사가 되지 않았어요. 위 문구를 길게 눌러 직접 복사해 주세요.';
+    });
+  });
+
+  // ---------- 30초 전화 상황 연습 ----------
+  const scenarioEls = [...document.querySelectorAll<HTMLElement>('[data-scenario]')];
+  const practiceStep = byId('fc-practice-step');
+  const practiceDone = byId('fc-practice-done');
+  let practiceIndex = 0;
+
+  function showScenario(index: number) {
+    practiceIndex = index;
+    scenarioEls.forEach((el, i) => (el.hidden = i !== index));
+    const done = index >= scenarioEls.length;
+    practiceDone.hidden = !done;
+    practiceStep.hidden = done;
+    if (!done) practiceStep.textContent = `상황 ${index + 1} / ${scenarioEls.length}`;
+  }
+
+  scenarioEls.forEach((el) => {
+    const choices = [...el.querySelectorAll<HTMLButtonElement>('[data-choice]')];
+    const feedback = el.querySelector<HTMLElement>('[data-feedback]');
+    const next = el.querySelector<HTMLButtonElement>('[data-next]');
+    choices.forEach((choice) => {
+      choice.addEventListener('click', () => {
+        choices.forEach((c) => {
+          c.disabled = true;
+          c.setAttribute('aria-pressed', c === choice ? 'true' : 'false');
+        });
+        if (!feedback) return;
+        feedback.hidden = false;
+        feedback.dataset.safe = choice.dataset.safe ?? 'false';
+        feedback.replaceChildren();
+        const badge = document.createElement('strong');
+        badge.textContent = choice.dataset.safe === 'true' ? '안전해요. ' : '조심해요. ';
+        feedback.append(badge, choice.dataset.comment ?? '');
+        if (next) next.hidden = false;
+      });
+    });
+    next?.addEventListener('click', () => showScenario(practiceIndex + 1));
+  });
+
+  byId('fc-practice-reset').addEventListener('click', () => {
+    scenarioEls.forEach((el) => {
+      el.querySelectorAll<HTMLButtonElement>('[data-choice]').forEach((c) => {
+        c.disabled = false;
+        c.setAttribute('aria-pressed', 'false');
+      });
+      const feedback = el.querySelector<HTMLElement>('[data-feedback]');
+      if (feedback) feedback.hidden = true;
+      const next = el.querySelector<HTMLButtonElement>('[data-next]');
+      if (next) next.hidden = true;
+    });
+    showScenario(0);
+  });
+  showScenario(0);
+  if (CALL_SCENARIOS.length === 0) practiceStep.hidden = true;
+
   // ---------- 수칙 카드 ----------
-  const canvas = byId<HTMLCanvasElement>('fc-card');
+  const canvas = byId<HTMLCanvasElement>('fc-card-canvas');
   const ctx = canvas.getContext('2d');
   const inputs = ['fc-family', 'fc-hint', 'fc-phone'].map((id) => byId<HTMLInputElement>(id));
+  const status = byId('fc-status');
+  const zoomDialog = byId<HTMLDialogElement>('fc-zoom');
+  const zoomImg = byId<HTMLImageElement>('fc-zoom-img');
 
   function render() {
     if (!ctx) return;
@@ -253,7 +628,7 @@ const fields = [
   byId('fc-save').addEventListener('click', () => {
     canvas.toBlob((blob) => {
       if (!blob) {
-        byId('fc-status').textContent = '이미지를 만들지 못했어요. 인쇄하기를 이용해 주세요.';
+        status.textContent = '이미지를 만들지 못했어요. 카드 크게 보기를 열어 화면 캡처해 주세요.';
         return;
       }
       const url = URL.createObjectURL(blob);
@@ -264,7 +639,31 @@ const fields = [
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      status.textContent = 'PNG로 저장했어요. 카카오톡 안에서 저장이 안 되면 카드 크게 보기로 화면 캡처해 주세요.';
     }, 'image/png');
   });
+
+  byId('fc-zoom-open').addEventListener('click', () => {
+    try {
+      zoomImg.src = canvas.toDataURL('image/png');
+    } catch {
+      status.textContent = '큰 이미지를 만들지 못했어요. PNG로 저장이나 인쇄하기를 이용해 주세요.';
+      return;
+    }
+    if (typeof zoomDialog.showModal === 'function') {
+      if (!zoomDialog.open) zoomDialog.showModal();
+    } else {
+      zoomDialog.setAttribute('open', '');
+    }
+  });
+  byId('fc-zoom-close').addEventListener('click', () => {
+    if (typeof zoomDialog.close === 'function') zoomDialog.close();
+    else zoomDialog.removeAttribute('open');
+  });
+  zoomDialog.addEventListener('click', (event) => {
+    // 백드롭(바깥 어두운 영역)을 누르면 닫는다.
+    if (event.target === zoomDialog) zoomDialog.close();
+  });
+
   byId('fc-print').addEventListener('click', () => window.print());
 </script>

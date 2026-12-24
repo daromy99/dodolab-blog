@@ -4,6 +4,18 @@
 export const FAMILY_CODE_PATH = '/play/family-code';
 export const FAMILY_CODE_NAME = '우리 가족 암구호';
 
+/** 첫 화면에 두는 한 줄 후킹 문구 */
+export const FAMILY_CODE_HOOK = '엄마, 나야. 돈 좀 보내줘. 이 전화, 어떻게 확인하시겠어요?';
+/** 첫 화면 메타 — 소요 시간·문항 수·가입 여부 */
+export const FAMILY_CODE_META = '약 1분 · 5문항 · 회원가입 없음';
+/** 첫 화면에 함께 보여 주는 개인정보 안내 */
+export const FAMILY_CODE_PRIVACY = '입력 내용 서버 저장·전송 없음';
+
+/** 테스트·연습·결과·카드 곳곳에 반복해 보여 주는 핵심 안전 문장 */
+export const SAFETY_RULE = '암구호를 맞혀도 송금 전에는 반드시 별도로 확인하세요.';
+/** 다섯 문항을 마친 뒤 점수보다 먼저 보여 주는 행동 안내 */
+export const RESULT_LEAD = '테스트를 마쳤어요! 오늘 저녁 가족과 1분만 약속해 보세요.';
+
 export interface QuizOption {
   label: string;
   /** 20 = 안전, 10 = 절반, 0 = 위험. 다섯 문항을 더하면 100점 */
@@ -40,9 +52,9 @@ export const QUIZ: QuizQuestion[] = [
     options: [
       { label: '얼굴까지 봤으니 믿는다', points: 0 },
       { label: '화면이 어색한지 살펴보고 판단한다', points: 10 },
-      { label: '얼굴이 보여도 암구호를 묻는다', points: 20 },
+      { label: '얼굴이 보여도 끊고 저장된 번호로 확인한다', points: 20 },
     ],
-    tip: '얼굴 영상도 만들어 낼 수 있어요. 눈썰미보다 암구호가 믿을 만합니다.',
+    tip: '얼굴 영상도 만들어 낼 수 있어요. 끊고 저장된 번호로 확인하고, 암구호를 맞혀도 송금 전에 한 번 더 확인하세요.',
   },
   {
     question: '암구호를 물었더니 "급한데 그게 뭐였지? 힌트 좀 줘"라고 해요.',
@@ -51,7 +63,7 @@ export const QUIZ: QuizQuestion[] = [
       { label: '알려 주지 않고 끊은 뒤 다시 건다', points: 20 },
       { label: '급하다니 암구호는 넘어간다', points: 0 },
     ],
-    tip: '진짜 가족도 잊을 수 있어요. 힌트를 주는 대신 끊고 저장된 번호로 다시 거세요.',
+    tip: '진짜 가족도 잊을 수 있어요. 힌트를 주는 대신 끊고 저장된 번호로 다시 걸어 직접 물어보세요.',
   },
   {
     question: '지금 우리 가족에게는 급할 때 서로를 확인할 방법이 있나요?',
@@ -74,10 +86,147 @@ export function quizVerdict(score: number): string {
 
 export const CARD_RULES = [
   { title: '멈춘다', detail: '급하다고 할수록 먼저 의심해요.' },
-  { title: '암구호를 묻는다', detail: '힌트는 절대 먼저 말해 주지 않아요.' },
+  { title: '암구호를 묻는다', detail: '맞혀도 그것만으로 믿지 않아요.' },
   { title: '끊고 다시 건다', detail: '걸려 온 번호 말고, 저장된 번호로 걸어요.' },
-  { title: '확인 전에는 아무것도 하지 않는다', detail: '송금, 인증번호, 앱 설치 모두 안 돼요.' },
+  { title: '송금 전에 따로 확인한다', detail: '인증번호·앱 설치도 따로 확인한 뒤에만 해요.' },
 ] as const;
+
+/** 결과 아래에서 가족에게 그대로 보내는 약속 요청 문구. 입력값(암구호·힌트·전화번호)을 절대 섞지 않는다. */
+export interface PromiseTemplate {
+  id: 'child-to-parent' | 'parent-to-family' | 'partner-friend';
+  /** 누가 누구에게 보내는지 */
+  audience: string;
+  /** 공유 버튼에 쓰는 짧은 이름 */
+  label: string;
+  text: string;
+}
+
+export const PROMISE_TEMPLATES: PromiseTemplate[] = [
+  {
+    id: 'child-to-parent',
+    audience: '자녀 → 부모님',
+    label: '부모님께 보내기',
+    text: [
+      '엄마·아빠, 요즘 가짜 목소리로 돈을 보내 달라는 전화가 많대요. 우리도 오늘 저녁 1분만 약속해요.',
+      '1) 급하게 돈을 부탁하는 전화가 오면 일단 끊어요.',
+      '2) 걸려 온 번호 말고 저장된 번호로 다시 걸어요.',
+      '3) 우리만 아는 암구호를 물어요. 암구호는 메시지에 적지 말고 말로만 정해요.',
+      '4) 암구호를 맞혀도 송금 전에는 반드시 별도로 확인하기로 해요.',
+      '약속 문구는 여기서 만들었어요: https://dodonext.com/play/family-code/',
+    ].join('\n'),
+  },
+  {
+    id: 'parent-to-family',
+    audience: '부모 → 가족',
+    label: '가족에게 보내기',
+    text: [
+      '우리 가족에게, 요즘 가짜 목소리로 돈을 부탁하는 전화가 많다고 해요. 오늘 저녁 1분만 약속해요.',
+      '1) 급한 돈 이야기가 나오면 일단 끊고, 저장된 번호로 다시 걸어 확인해요.',
+      '2) 우리만 아는 암구호를 물어요. 힌트는 먼저 말하지 않아요.',
+      '3) 암구호를 맞혀도 송금 전에는 반드시 별도로 확인해요.',
+      '4) 자녀·손주에게도 이 약속을 꼭 알려 주세요.',
+      '암구호는 이 메시지에 적지 말고 말로만 나눠요.',
+      '약속 문구는 여기서 만들었어요: https://dodonext.com/play/family-code/',
+    ].join('\n'),
+  },
+  {
+    id: 'partner-friend',
+    audience: '연인·친구',
+    label: '연인·친구에게 보내기',
+    text: [
+      '우리도 가짜 목소리·메시지로 돈을 보내 달라는 사기가 많다던데, 지금 1분만 약속 하나 정하자.',
+      '1) 급하게 돈을 부탁하는 전화나 메시지가 오면 일단 멈추고 끊기',
+      '2) 걸려 온 번호 말고, 내가 저장해 둔 번호로 다시 걸어 확인하기',
+      '3) 둘만 아는 암구호를 묻기. 암구호는 메시지에 적지 말고 만나서 말로만 정하기',
+      '4) 암구호를 맞혀도 송금 전에는 반드시 별도로 확인하기',
+      '오늘 1분만 시간 내줄래? 약속 문구는 여기서 만들었어: https://dodonext.com/play/family-code/',
+    ].join('\n'),
+  },
+];
+
+/** 30초 전화 상황 연습 — 짧은 상황 하나를 고르고 바로 피드백을 본다. */
+export interface ScenarioOption {
+  label: string;
+  /** true = 안전한 대응 */
+  safe: boolean;
+  feedback: string;
+}
+export interface CallScenario {
+  id: string;
+  title: string;
+  /** 전화 너머에서 들리는 말 */
+  call: string;
+  options: ScenarioOption[];
+}
+
+export const CALL_SCENARIOS: CallScenario[] = [
+  {
+    id: 'impostor-transfer',
+    title: '가족 사칭 긴급 송금 요청',
+    call: '“나야, 폰이 고장 나서 새 번호로 걸었어. 지금 당장 이 계좌로 300만 원만 보내 줘.”',
+    options: [
+      {
+        label: '목소리가 가족이니 바로 보낸다',
+        safe: false,
+        feedback: '목소리는 흉내 낼 수 있어요. 끊고, 저장된 번호로 다시 걸어 직접 확인하세요.',
+      },
+      {
+        label: '암구호를 묻고 맞히면 바로 보낸다',
+        safe: false,
+        feedback: '암구호를 맞혀도 송금 전에는 반드시 별도로 확인하세요. 끊고 저장된 번호로 다시 걸어 확인해요.',
+      },
+      {
+        label: '끊고, 저장된 번호로 다시 걸어 확인한다',
+        safe: true,
+        feedback: '가장 안전해요. 걸려 온 번호가 아니라 내가 저장해 둔 번호로 다시 걸어 확인하세요.',
+      },
+    ],
+  },
+  {
+    id: 'forgot-passcode',
+    title: '암구호를 기억 못 한다고 얼버무릴 때',
+    call: '“암구호? 아, 그거… 급해서 까먹었어. 힌트만 살짝 주면 생각날 것 같아.”',
+    options: [
+      {
+        label: '힌트만 살짝 알려 준다',
+        safe: false,
+        feedback: '힌트를 들은 가짜도 다음엔 맞힐 수 있어요. 힌트는 절대 먼저 말하지 마세요.',
+      },
+      {
+        label: '급하다니 암구호는 넘어가고 돈을 보낸다',
+        safe: false,
+        feedback: '급하다는 말은 확인을 막으려는 신호예요. 끊고 저장된 번호로 다시 걸어 확인하세요.',
+      },
+      {
+        label: '힌트는 주지 않고, 끊은 뒤 저장된 번호로 다시 건다',
+        safe: true,
+        feedback: '좋아요. 진짜 가족도 잊을 수 있어요. 힌트 대신 끊고 다시 거는 게 가장 안전해요.',
+      },
+    ],
+  },
+  {
+    id: 'video-call-face',
+    title: '영상통화로 얼굴을 보여줄 때',
+    call: '영상통화 화면에 가족 얼굴이 그대로 보여요. “얼굴 봤지? 지금 급하니까 빨리 보내 줘.”',
+    options: [
+      {
+        label: '얼굴까지 봤으니 믿고 보낸다',
+        safe: false,
+        feedback: '얼굴 영상도 만들어 낼 수 있어요. 얼굴만으로는 가족인지 확인할 수 없어요.',
+      },
+      {
+        label: '화면이 어색한지 살펴보고 판단한다',
+        safe: false,
+        feedback: '눈썰미로 판단하지 마세요. 얼굴이 보여도 끊고 저장된 번호로 다시 걸어 확인해요.',
+      },
+      {
+        label: '얼굴이 보여도 끊고 저장된 번호로 확인한다',
+        safe: true,
+        feedback: '정확해요. 화면을 끊고 저장된 번호로 다시 걸어, 송금 전에는 반드시 별도로 확인하세요.',
+      },
+    ],
+  },
+];
 
 export interface CardInput {
   family: string;
@@ -219,7 +368,8 @@ export function drawCard(ctx: CanvasRenderingContext2D, input: CardInput): void 
   if (phone) text(phone, left + pad, 1535, fit(phone, 60, hintWidth), INK, 800);
   else blank(1540);
 
-  const urgent = '이미 돈을 보냈다면 바로 112에 전화해 지급정지를 요청하세요.';
-  text(urgent, left, 1648, fit(urgent, 40, inner), INK);
-  text('dodonext.com/play/family-code', left, 1706, 30, MUTED, 600);
+  text(SAFETY_RULE, left, 1634, fit(SAFETY_RULE, 36, inner), INK);
+  const urgent = '이미 보냈다면 1) 금융회사 지급정지 → 2) 112 신고';
+  text(urgent, left, 1684, fit(urgent, 34, inner), INK);
+  text('dodonext.com/play/family-code', left, 1728, 26, MUTED, 600);
 }
