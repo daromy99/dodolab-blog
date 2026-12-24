@@ -7,9 +7,9 @@ import { NAV_LINKS } from '../src/lib/site';
 const ROOT = process.cwd();
 
 describe('Play · 실험실 데이터', () => {
-  it('실험은 3개이고 표시 번호가 01부터 이어진다', () => {
-    expect(PLAY_EXPERIMENTS).toHaveLength(3);
-    expect(PLAY_EXPERIMENTS.map((p) => p.no)).toEqual(['01', '02', '03']);
+  it('실험은 4개이고 표시 번호가 01부터 이어진다', () => {
+    expect(PLAY_EXPERIMENTS).toHaveLength(4);
+    expect(PLAY_EXPERIMENTS.map((p) => p.no)).toEqual(['01', '02', '03', '04']);
   });
 
   it('모든 실험에 이모지·이름·상태·한 줄 소개·설명·태그가 있다', () => {
@@ -23,8 +23,8 @@ describe('Play · 실험실 데이터', () => {
     }
   });
 
-  it('01 성향 월드컵과 03 60초 기록 배틀이 열려 있고 각 주소로 연결한다', () => {
-    const [first, second, third] = PLAY_EXPERIMENTS;
+  it('01 성향 월드컵·03 60초 기록 배틀·04 가족 암구호가 열려 있고 각 주소로 연결한다', () => {
+    const [first, second, third, fourth] = PLAY_EXPERIMENTS;
     expect(first.no).toBe('01');
     expect(first.name).toBe('우리 단톡방 성향 월드컵');
     expect(first.status).toBe('열림');
@@ -36,11 +36,15 @@ describe('Play · 실험실 데이터', () => {
     expect(third.name).toBe('오늘의 60초 기록 배틀');
     expect(third.status).toBe('열림');
     expect(third.href).toBe('/play/battle60/');
+    expect(fourth.no).toBe('04');
+    expect(fourth.name).toBe('우리 가족 암구호');
+    expect(fourth.status).toBe('열림');
+    expect(fourth.href).toBe('/play/family-code');
   });
 
-  it('링크가 있는 실험은 01·03 이고 모두 상태는 열림이다', () => {
+  it('링크가 있는 실험은 01·03·04 이고 모두 상태는 열림이다', () => {
     const linked = PLAY_EXPERIMENTS.filter((p) => 'href' in p);
-    expect(linked.map((p) => p.no)).toEqual(['01', '03']);
+    expect(linked.map((p) => p.no)).toEqual(['01', '03', '04']);
     expect(linked.every((p) => p.status === '열림')).toBe(true);
   });
 
@@ -88,7 +92,7 @@ describe('/play 페이지', () => {
 
   it('열린 실험은 준비 중이라고 쓰지 않는다', () => {
     expect(page).toContain('실험실 라인업');
-    expect(page).toContain('지금은 「우리 단톡방 성향 월드컵」과 「오늘의 60초 기록 배틀」이 열려 있어요.');
+    expect(page).toContain('지금은 「우리 단톡방 성향 월드컵」, 「오늘의 60초 기록 배틀」, 「우리 가족 암구호」가 열려 있어요.');
     expect(page).not.toContain('지금은 아직 누를 수 있는 게임이 없어요');
     expect(page).not.toContain('준비 중인 실험');
   });
