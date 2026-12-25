@@ -5,7 +5,7 @@
 
 - 홈 `/` — 도도넥스트 소개, 운영 중인 도구 5개(혜택레이더·오토레시피·AI 명함·하루리드·포켓코리아), 최신 글 3편
 - 블로그 `/blog`, `/blog/[category]`, `/blog/[category]/[slug]` — 카테고리 4개
-- Play · 실험실 `/play` — 가벼운 웹 실험 5종 소개(「우리 단톡방 성향 월드컵」 → `/play/worldcup/`, 「AI 괴물 연구소」 → `/play/monster/`, 「오늘의 60초 기록 배틀」 → `/play/battle60/`, 「우리만의 암구호」 → `/play/codeword/`, 「로봇청소기 구조대」 → `/play/robovac/` 모두 열림, 기존 `/play/family-code` 유지). 카드마다 실제 플레이 스크린샷(`public/images/play/*.webp`, 800×500)을 크게 얹은 진열대, 홈 아래쪽에 작은 배너
+- Play · 실험실 `/play` — 가벼운 웹 실험 7종 소개(「우리 단톡방 성향 월드컵」 → `/play/worldcup/`, 「AI 괴물 연구소」 → `/play/monster/`, 「오늘의 60초 기록 배틀」 → `/play/battle60/`, 「우리만의 암구호」 → `/play/codeword/`, 「로봇청소기 구조대」 → `/play/robovac/`, 「2026 우리 카톡방 결산」 → `/play/wrapped/`, 「정확히 10.000초」 → `/play/10s/` 모두 열림, 기존 `/play/family-code` 유지). 카드마다 실제 플레이 스크린샷(`public/images/play/*.webp`, 800×500)을 크게 얹은 진열대, 홈 아래쪽에 작은 배너
 - SEO — 사이트맵, RSS(`/rss.xml`), JSON-LD(WebSite·Organization·Blog·BlogPosting·BreadcrumbList), canonical, OG/Twitter 카드, 모바일 우선 레이아웃
 - 안전 검사 — 금지어·개인정보·frontmatter·분량을 빌드 전에 확인
 
