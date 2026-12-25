@@ -7,9 +7,9 @@ import { NAV_LINKS } from '../src/lib/site';
 const ROOT = process.cwd();
 
 describe('Play · 실험실 데이터', () => {
-  it('실험은 5개이고 표시 번호가 01부터 이어진다', () => {
-    expect(PLAY_EXPERIMENTS).toHaveLength(5);
-    expect(PLAY_EXPERIMENTS.map((p) => p.no)).toEqual(['01', '02', '03', '04', '05']);
+  it('실험은 7개이고 표시 번호가 01부터 이어진다', () => {
+    expect(PLAY_EXPERIMENTS).toHaveLength(7);
+    expect(PLAY_EXPERIMENTS.map((p) => p.no)).toEqual(['01', '02', '03', '04', '05', '06', '07']);
   });
 
   it('모든 실험에 이모지·이름·상태·한 줄 소개·설명·태그·스크린샷이 있다', () => {
@@ -41,8 +41,8 @@ describe('Play · 실험실 데이터', () => {
     expect(second.description).toContain('3턴 자동 대결');
   });
 
-  it('01 성향 월드컵·02 괴물 연구소·03 60초 기록 배틀·04 우리만의 암구호·05 로봇청소기 구조대가 모두 열려 있고 각 주소로 연결한다', () => {
-    const [first, second, third, fourth, fifth] = PLAY_EXPERIMENTS;
+  it('01 성향 월드컵·02 괴물 연구소·03 60초 기록 배틀·04 우리만의 암구호·05 로봇청소기 구조대·06 카톡방 결산·07 정확히 10.000초가 모두 열려 있고 각 주소로 연결한다', () => {
+    const [first, second, third, fourth, fifth, sixth, seventh] = PLAY_EXPERIMENTS;
     expect(first.no).toBe('01');
     expect(first.name).toBe('우리 단톡방 성향 월드컵');
     expect(first.status).toBe('열림');
@@ -63,11 +63,29 @@ describe('Play · 실험실 데이터', () => {
     expect(fifth.name).toBe('로봇청소기 구조대');
     expect(fifth.status).toBe('열림');
     expect(fifth.href).toBe('/play/robovac/');
+    expect(sixth.no).toBe('06');
+    expect(sixth.name).toBe('2026 우리 카톡방 결산');
+    expect(sixth.status).toBe('열림');
+    expect(sixth.href).toBe('/play/wrapped/');
+    expect(sixth.image).toBe('/images/play/wrapped.webp');
+    expect(seventh.no).toBe('07');
+    expect(seventh.name).toBe('정확히 10.000초');
+    expect(seventh.status).toBe('열림');
+    expect(seventh.href).toBe('/play/10s/');
+    expect(seventh.image).toBe('/images/play/exact10s.webp');
   });
 
-  it('실험 다섯 가지 모두 링크가 있고 상태는 열림이다', () => {
+  it('06·07 실험 페이지 HTML 이 public/play 아래에 실제로 있다', () => {
+    for (const dir of ['wrapped', '10s']) {
+      const file = join(ROOT, 'public/play', dir, 'index.html');
+      expect(existsSync(file), `public/play/${dir}/index.html 파일`).toBe(true);
+      expect(statSync(file).size, `public/play/${dir}/index.html 크기`).toBeGreaterThan(10_000);
+    }
+  });
+
+  it('실험 일곱 가지 모두 링크가 있고 상태는 열림이다', () => {
     const linked = PLAY_EXPERIMENTS.filter((p) => 'href' in p);
-    expect(linked.map((p) => p.no)).toEqual(['01', '02', '03', '04', '05']);
+    expect(linked.map((p) => p.no)).toEqual(['01', '02', '03', '04', '05', '06', '07']);
     expect(linked.every((p) => p.status === '열림')).toBe(true);
   });
 

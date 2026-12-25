@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#14110D">
+<title>2026 우리 카톡방 결산</title>
+<style>
+/* ============================================================================
+   이 페이지는 무엇이 될 수 있을까 — 셋:
+   1) 편의점 영수증 테이프: 크림색 얇은 종이 위 검은 모노 숫자와 빨간 잉크 도장.
+   2) 자정의 카톡방: 짙은 목탄 바탕에 코랄 말풍선이 반짝이는 밤의 스테이지.
+   3) 새해 카운트다운 전광판: 검은 판 위 앰버 LED 숫자가 구르는 밤.
+   고른 것: '자정의 영수증' — 1)의 영수증 골격(절취선·모노 라벨·큰 숫자·바코드)을
+   2)의 밤 스테이지(짙은 웜 차콜 바탕, 코랄 조명) 위에 올린다.
+   바탕: 짙은 웜 차콜 #14110D · 카드 #211C15 · 포인트 코랄 #FF6B4A, 앰버 #FFC24B, 민트 #5FE3B5.
+   글씨: 제목·큰 숫자 Black Han Sans, 읽는 글 Pretendard, 영수증 라벨 JetBrains Mono.
+   ============================================================================ */
+
+:root {
+  color-scheme: dark;
+  --bg: #14110D;
+  --bg-2: #1B1711;
+  --card: #211C15;
+  --card-2: #1A1610;
+  --line: rgba(255, 236, 214, 0.11);
+  --line-strong: rgba(255, 236, 214, 0.2);
+  --ink: #FFF4E4;
+  --ink-2: #CDBBA6;
+  --ink-3: #A3927E;
+  --coral: #FF6B4A;
+  --coral-deep: #E04E2E;
+  --amber: #FFC24B;
+  --mint: #5FE3B5;
+  --mint-ink: #8FF0D2;
+  --coral-soft: rgba(255, 107, 74, 0.14);
+  --amber-soft: rgba(255, 194, 75, 0.14);
+  --mint-soft: rgba(95, 227, 181, 0.13);
+  --on-coral: #220B05;
+  --font-display: 'Black Han Sans', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Pretendard', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(120% 80% at 88% -8%, rgba(255, 107, 74, 0.26), transparent 62%),
+    radial-gradient(90% 70% at -12% 108%, rgba(95, 227, 181, 0.1), transparent 62%),
+    radial-gradient(70% 55% at 50% 45%, rgba(255, 194, 75, 0.06), transparent 72%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(rgba(255, 240, 220, 0.055) 1.4px, transparent 1.5px);
+  background-size: 26px 26px;
+}
+#view-home, #view-loading, #view-result { position: relative; z-index: 1; }
+::selection { background: var(--coral); color: #1A0904; }
+button { font: inherit; color: inherit; }
+h1, h2, h3, p, ol, figure, blockquote { margin: 0; }
+canvas { display: block; }
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------------------------------------------------------------- buttons */
+.btn {
+  -webkit-appearance: none; appearance: none;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 52px; padding: 0 20px;
+  border-radius: 18px; border: 0;
+  font-family: var(--font-body); font-weight: 800; font-size: 16.5px; letter-spacing: -0.01em;
+  color: var(--ink); text-align: center; text-decoration: none;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: transform .12s ease, filter .15s ease, opacity .2s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: linear-gradient(180deg, #FF8A63 0%, #FF5B37 100%);
+  color: var(--on-coral);
+  box-shadow: 0 12px 30px -12px rgba(255, 107, 74, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-ghost {
+  background: rgba(255, 240, 220, 0.06);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.btn-ghost:hover { background: rgba(255, 240, 220, 0.1); }
+.btn-xl { min-height: 60px; font-size: 18px; border-radius: 20px; }
+.btn-small { min-height: 46px; width: auto; padding: 0 20px; font-size: 14.5px; border-radius: 14px; }
+.btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+
+/* ------------------------------------------------------------------- home */
+#view-home {
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(30px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));
+}
+.home-inner { width: 100%; max-width: 560px; margin: 0 auto; text-align: center; }
+.h-year {
+  display: block;
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(92px, 27vw, 172px); line-height: 0.88; letter-spacing: -0.02em;
+  color: var(--coral);
+  filter: drop-shadow(0 10px 42px rgba(255, 107, 74, 0.38));
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .h-year {
+    background: linear-gradient(178deg, #FFD67F 0%, #FF9A5F 46%, #FF623E 100%);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; filter: none;
+    text-shadow: 0 0 60px rgba(255, 107, 74, 0.25);
+  }
+}
+.h-title { font-weight: 400; margin-top: 6px; }
+.h-title-line {
+  display: block;
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(36px, 10.2vw, 68px); line-height: 1.08; letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.home-sub {
+  margin-top: 16px; color: var(--ink-2);
+  font-size: clamp(15px, 4vw, 18px); line-height: 1.62; font-weight: 500;
+}
+.trust {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 20px; padding: 9px 16px 9px 13px;
+  border-radius: 999px;
+  background: var(--mint-soft); border: 1px solid rgba(95, 227, 181, 0.34);
+  color: var(--mint-ink); font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em;
+}
+.trust-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--mint);
+  box-shadow: 0 0 0 4px rgba(95, 227, 181, 0.18);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.72); opacity: 0.6; } }
+
+.home-cta {
+  display: grid; gap: 10px; max-width: 400px;
+  margin: 28px auto 0;
+}
+.home-error {
+  max-width: 400px; margin: 14px auto 0; padding: 12px 14px;
+  border-radius: 14px; text-align: left;
+  background: rgba(255, 107, 74, 0.13); border: 1px solid rgba(255, 107, 74, 0.42);
+  color: #FFC3B3; font-size: 14px; line-height: 1.55;
+}
+
+.guide {
+  max-width: 460px; margin: 24px auto 0; text-align: left;
+  border-radius: 20px; overflow: hidden;
+  background: rgba(255, 240, 220, 0.035);
+  border: 1px solid var(--line);
+  transition: border-color .2s ease, background .2s ease;
+}
+.guide[open] { background: rgba(255, 240, 220, 0.05); border-color: var(--line-strong); }
+.guide summary {
+  list-style: none; cursor: pointer;
+  min-height: 54px; padding: 0 18px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 15px; font-weight: 700; color: var(--ink);
+  touch-action: manipulation;
+}
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::after {
+  content: "+"; flex: none;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--amber-soft); color: var(--amber);
+  font-size: 19px; font-weight: 700; line-height: 1;
+  transition: transform .22s ease;
+}
+.guide[open] summary::after { transform: rotate(45deg); }
+.guide[open] summary { border-bottom: 1px dashed var(--line-strong); }
+.guide-body { padding: 14px 16px 2px; display: grid; gap: 10px; }
+.os-card {
+  min-width: 0; display: grid; gap: 7px;
+  padding: 11px 12px 11px; border-radius: 16px;
+  background: rgba(255, 240, 220, 0.04); border: 1px solid var(--line);
+}
+.os-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.os-pill {
+  flex: none; padding: 3px 9px; border-radius: 999px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.os-pill.p-android { background: var(--mint-soft); color: var(--mint-ink); border: 1px solid rgba(95, 227, 181, 0.32); }
+.os-pill.p-ios { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(255, 194, 75, 0.32); }
+.os-pill.p-pc { background: var(--coral-soft); color: #FFB9A6; border: 1px solid rgba(255, 107, 74, 0.34); }
+.os-title { min-width: 0; font-size: 13.5px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-line { font-size: 13px; line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; }
+.os-line b { color: var(--ink); font-weight: 700; }
+.path-box {
+  min-width: 0; display: grid; gap: 5px;
+  padding: 8px 10px; border-radius: 12px;
+  background: rgba(0, 0, 0, 0.24); border: 1px dashed var(--line-strong);
+}
+.path-row { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.path-cap { flex: none; font-size: 10.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.02em; }
+.path-val {
+  min-width: 0; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55;
+  color: var(--amber); overflow-wrap: anywhere;
+}
+.path-val .or { font-family: var(--font-body); font-size: 11px; color: var(--ink-3); margin: 0 2px; }
+.os-note { font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+.guide-note { padding: 12px 18px 16px; font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
+.home-foot { margin-top: 26px; font-size: 12.5px; color: var(--ink-3); letter-spacing: 0.02em; }
+
+/* ---------------------------------------------------------------- loading */
+#view-loading {
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+  padding: 24px;
+}
+.printer { width: 172px; display: flex; flex-direction: column; align-items: center; }
+.printer-slot {
+  width: 172px; height: 16px; border-radius: 10px; position: relative; z-index: 2;
+  background: #0B0907;
+  box-shadow: 0 2px 0 rgba(255, 240, 220, 0.14), inset 0 4px 7px rgba(0, 0, 0, 0.9);
+}
+.printer-paper {
+  width: 138px; height: 168px; padding: 16px 15px;
+  border-radius: 0 0 10px 10px;
+  background: #F6EAD7;
+  display: grid; align-content: start; gap: 9px; overflow: hidden;
+  box-shadow: 0 26px 44px -18px rgba(0, 0, 0, 0.75);
+  animation: feed 1.35s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+.printer-paper span { display: block; height: 8px; border-radius: 4px; background: #D6C2A7; }
+.printer-paper span:nth-child(1) { width: 46%; background: #FF6B4A; }
+.printer-paper span:nth-child(2) { width: 82%; }
+.printer-paper span:nth-child(3) { width: 66%; }
+.printer-paper span:nth-child(4) { width: 90%; }
+.printer-paper span:nth-child(5) { width: 54%; }
+@keyframes feed {
+  0% { transform: translateY(-78%); opacity: 0.25; }
+  42% { transform: translateY(0); opacity: 1; }
+  78% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0; }
+}
+.loading-text { font-size: 15.5px; font-weight: 700; color: var(--ink-2); letter-spacing: -0.01em; }
+
+/* ----------------------------------------------------------------- result */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: rgba(20, 17, 13, 0.82);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-in {
+  max-width: 780px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.back-btn {
+  flex: none; min-height: 44px; padding: 0 13px;
+  border-radius: 12px; border: 1px solid var(--line-strong);
+  background: transparent; color: var(--ink-2);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  touch-action: manipulation;
+}
+.back-btn:active { transform: scale(0.96); }
+.year-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }
+.chip {
+  min-height: 40px; padding: 0 14px;
+  border-radius: 999px; border: 1px solid var(--line-strong);
+  background: transparent; color: var(--ink-2);
+  font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  touch-action: manipulation;
+  transition: background .15s ease, color .15s ease, transform .1s ease;
+}
+.chip:active { transform: scale(0.95); }
+.chip[aria-pressed="true"] {
+  background: var(--amber); border-color: transparent; color: #2A1903; font-weight: 800;
+}
+
+.wrap {
+  width: 100%; max-width: 780px; margin: 0 auto;
+  padding: 16px 16px 0;
+  display: grid; gap: 26px;
+}
+.wrap > * { min-width: 0; }
+
+.rise { animation: rise .55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* ---- receipt card ------------------------------------------------------ */
+.receipt {
+  position: relative; overflow: hidden;
+  border-radius: 28px;
+  padding: 20px 18px 16px;
+  background: linear-gradient(180deg, #251F17 0%, #1D1812 100%);
+  border: 1px solid var(--line);
+  box-shadow: 0 34px 70px -34px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 240, 220, 0.07);
+}
+.receipt::before {
+  content: ""; position: absolute; top: -46%; right: -26%;
+  width: 78%; aspect-ratio: 1; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 107, 74, 0.24) 0%, rgba(255, 107, 74, 0) 66%);
+}
+.receipt > * { position: relative; }
+.r-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.r-tag {
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--amber); white-space: nowrap;
+}
+.r-file {
+  min-width: 0; max-width: 52%;
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.r-title {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(25px, 6.8vw, 36px); line-height: 1.14; letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.r-summary { margin-top: 10px; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
+
+.total-block { margin-top: 16px; }
+.total-label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.01em; }
+.total-line { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+.total-num {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(58px, 17.5vw, 100px); line-height: 1; letter-spacing: -0.01em;
+  color: var(--coral);
+  font-variant-numeric: tabular-nums;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .total-num {
+    background: linear-gradient(180deg, #FFD67F 0%, #FF9A5F 52%, #FF6B4A 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+}
+.total-unit { font-family: var(--font-display); font-size: 24px; color: var(--ink-2); }
+
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.stat {
+  min-width: 0; padding: 12px 13px 11px;
+  border-radius: 18px;
+  background: rgba(255, 240, 220, 0.045);
+  border: 1px solid var(--line);
+}
+.stat-label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.stat-value {
+  display: block; margin-top: 3px;
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(20px, 5.6vw, 27px); line-height: 1.18; letter-spacing: -0.01em;
+  color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stat-sub { display: block; margin-top: 3px; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat.s-amber .stat-value { color: var(--amber); }
+.stat.s-mint .stat-value { color: var(--mint); }
+.stat.s-coral .stat-value { color: var(--coral); }
+
+.chart-card {
+  margin-top: 12px; padding: 13px 13px 11px;
+  border-radius: 18px;
+  background: rgba(255, 240, 220, 0.035);
+  border: 1px solid var(--line);
+}
+.chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.chart-title { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.chart-peak { font-size: 12px; font-weight: 700; color: var(--amber); white-space: nowrap; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 86px; }
+.bar-col { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; }
+.bar {
+  width: 100%; height: 0%; border-radius: 4px 4px 2px 2px;
+  background: rgba(255, 240, 220, 0.16);
+  transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bar.is-peak {
+  background: linear-gradient(180deg, var(--amber) 0%, var(--coral) 100%);
+  box-shadow: 0 0 18px rgba(255, 107, 74, 0.45);
+}
+.bars--month { height: 64px; gap: 5px; }
+.bar-axis {
+  display: flex; justify-content: space-between; margin-top: 6px;
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3);
+}
+.bar-axis--month { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; text-align: center; }
+.bar-axis--month span.on { color: var(--amber); font-weight: 700; }
+.bar-axis--month span.off { visibility: hidden; }
+
+.perf {
+  position: relative; height: 0; border: 0;
+  border-top: 2px dashed rgba(255, 236, 214, 0.2);
+  margin: 20px -18px 14px;
+}
+.perf::before, .perf::after {
+  content: ""; position: absolute; top: -11px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--line);
+}
+.perf::before { left: -11px; }
+.perf::after { right: -11px; }
+.r-note { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+.receipt-barcode {
+  height: 30px; margin: 12px 0 8px; opacity: 0.42;
+  background: repeating-linear-gradient(90deg,
+    rgba(255, 240, 220, 0.85) 0 2px, transparent 2px 5px,
+    rgba(255, 240, 220, 0.85) 5px 6px, transparent 6px 10px,
+    rgba(255, 240, 220, 0.85) 10px 14px, transparent 14px 17px);
+}
+.receipt-foot {
+  display: flex; justify-content: space-between; gap: 10px;
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.04em;
+}
+
+/* ---- sections ---------------------------------------------------------- */
+.section { display: grid; gap: 12px; min-width: 0; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; }
+.sec-title {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(22px, 6.2vw, 29px); line-height: 1.2; letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.sec-sub { flex: none; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+
+/* ---- leaderboard ------------------------------------------------------- */
+.board { display: grid; gap: 10px; }
+.player {
+  min-width: 0; display: grid; gap: 10px;
+  padding: 13px 13px 12px; border-radius: 22px;
+  background: linear-gradient(180deg, #231D16 0%, #1D1813 100%);
+  border: 1px solid var(--line);
+}
+.player.rank-1 {
+  border-color: rgba(255, 194, 75, 0.45);
+  box-shadow: 0 20px 44px -28px rgba(255, 194, 75, 0.55);
+}
+.p-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.p-rank {
+  flex: none; width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 19px; line-height: 1;
+  background: rgba(255, 240, 220, 0.07); color: var(--ink-2);
+}
+.rank-1 .p-rank { background: linear-gradient(180deg, #FFD67F, #FF9A3D); color: #2B1602; }
+.rank-2 .p-rank { background: linear-gradient(180deg, #F2E7D5, #C9B8A0); color: #241A10; }
+.rank-3 .p-rank { background: linear-gradient(180deg, #F0A873, #C97B46); color: #2B1602; }
+.p-id { flex: 1; min-width: 0; }
+.p-name-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.p-name {
+  min-width: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.p-badge {
+  flex: none; display: inline-flex; align-items: center; gap: 4px;
+  max-width: 64%; padding: 3px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
+  background: var(--coral-soft); color: #FFB9A6; border: 1px solid rgba(255, 107, 74, 0.32);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.p-meta { margin-top: 3px; font-size: 12.5px; color: var(--ink-3); }
+.p-meta b { color: var(--ink-2); font-weight: 700; }
+.p-bar { height: 8px; border-radius: 999px; background: rgba(255, 240, 220, 0.08); overflow: hidden; }
+.p-bar i {
+  display: block; height: 100%; width: 0%; border-radius: inherit;
+  background: linear-gradient(90deg, var(--amber) 0%, var(--coral) 100%);
+  transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.player:not(.rank-1) .p-bar i { background: linear-gradient(90deg, rgba(95, 227, 181, 0.85) 0%, rgba(95, 227, 181, 0.45) 100%); }
+.p-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.p-stats > div {
+  min-width: 0; display: grid; gap: 2px; justify-items: center; text-align: center;
+  padding: 7px 4px 6px; border-radius: 12px; background: rgba(255, 240, 220, 0.04);
+}
+.p-stats span { font-size: 10.5px; color: var(--ink-3); font-weight: 600; }
+.p-stats b {
+  max-width: 100%; font-size: 13.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.p-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.p-extra-cap { font-size: 11px; color: var(--ink-3); font-weight: 700; margin-right: 2px; }
+.board-more { text-align: center; font-size: 12.5px; color: var(--ink-3); padding: 2px 0 4px; }
+.mini {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 4px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; color: var(--ink-2);
+  background: rgba(255, 240, 220, 0.055); border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+/* ---- awards ------------------------------------------------------------ */
+.awards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 600px) { .awards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.award {
+  min-width: 0; display: grid; gap: 1px; align-content: start;
+  padding: 12px 12px 11px; border-radius: 18px;
+  background: rgba(255, 240, 220, 0.04); border: 1px solid var(--line);
+}
+.award-emoji { font-size: 20px; line-height: 1.25; }
+.award-title { font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+.award-winner { font-size: 16.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.award-value { font-size: 11.5px; font-weight: 700; color: var(--amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- quotes ------------------------------------------------------------ */
+.quotes { display: grid; gap: 10px; }
+.quote {
+  min-width: 0; padding: 14px 16px 13px; border-radius: 20px;
+  background: #241E16; border: 1px solid var(--line);
+}
+.q-cap { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--amber); margin-bottom: 7px; }
+.q-text {
+  font-size: 15.5px; line-height: 1.58; color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+}
+.q-by { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+
+/* ---- share ------------------------------------------------------------- */
+.share-box {
+  display: grid; gap: 12px; padding: 14px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #221C15 0%, #1B1611 100%);
+  border: 1px solid var(--line);
+}
+.card-frame {
+  border-radius: 18px; overflow: hidden; background: #14110D;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 26px 50px -22px rgba(0, 0, 0, 0.85);
+}
+.card-frame canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+.share-actions { display: grid; gap: 8px; }
+@media (min-width: 540px) { .share-actions { grid-template-columns: 1fr auto; } }
+.share-hint { font-size: 12px; color: var(--ink-3); text-align: center; }
+
+/* ---- footer ------------------------------------------------------------ */
+.footer {
+  display: grid; gap: 8px; justify-items: center; text-align: center;
+  padding: 4px 0 calc(34px + env(safe-area-inset-bottom));
+}
+.footer p { font-size: 12.5px; color: var(--ink-3); }
+.footer .credit { font-size: 13.5px; font-weight: 800; color: var(--ink-2); }
+
+/* ---- toast ------------------------------------------------------------- */
+#toast {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 14px); z-index: 60;
+  max-width: calc(100vw - 40px);
+  padding: 10px 18px; border-radius: 999px;
+  background: #FFF4E4; color: #1C150D;
+  font-size: 13.5px; font-weight: 700; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.7);
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- wider screens ----------------------------------------------------- */
+@media (min-width: 900px) {
+  .receipt { padding: 26px 26px 20px; }
+  .perf { margin-left: -26px; margin-right: -26px; }
+  .wrap { padding-top: 22px; gap: 30px; }
+  .player { padding: 15px 16px 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ================================================================ HOME -->
+<main id="view-home" class="home">
+  <div class="home-inner">
+    <h1 class="h-title">
+      <span class="h-year">2026</span>
+      <span class="h-title-line">우리 카톡방 결산</span>
+    </h1>
+    <p class="home-sub">카톡 대화 파일(.txt) 하나만 올리면<br>1년 치 수다를 영수증처럼 뽑아드려요.</p>
+    <p class="trust"><span class="trust-dot" aria-hidden="true"></span>🔒 서버 업로드 0% · 폰 안에서만 분석</p>
+
+    <div class="home-cta">
+      <label class="btn btn-primary btn-xl" for="fileInput">내 카톡 파일(.txt) 올리기</label>
+      <input id="fileInput" class="sr-only" type="file" accept=".txt,.csv,text/plain" aria-label="카톡 대화 내보내기 파일(.txt) 고르기">
+      <button id="demoBtn" class="btn btn-ghost btn-xl" type="button">1초 만에 예시로 미리보기</button>
+    </div>
+    <p id="homeError" class="home-error" role="alert" hidden></p>
+
+    <details class="guide">
+      <summary>카톡 대화 내보내기 · 저장 위치</summary>
+      <div class="guide-body">
+        <section class="os-card">
+          <div class="os-head"><span class="os-pill p-android">Android</span><span class="os-title">내 파일에서 찾기</span></div>
+          <p class="os-line">대화방 <b>≡ 메뉴</b> → 우측 상단 <b>톱니바퀴(설정)</b> → <b>대화 내용 내보내기</b> → <b>텍스트 메시지만 보내기</b></p>
+          <div class="path-box">
+            <p class="path-row"><span class="path-cap">저장 위치</span><span class="path-val">내 파일 → 내장 메모리 → Documents → KakaoTalk → Chats <span class="or">또는</span> Download</span></p>
+            <p class="path-row"><span class="path-cap">파일명</span><span class="path-val">KakaoTalkChats.txt</span></p>
+          </div>
+          <p class="os-note">이메일·드라이브·파일 저장으로 보냈다면 그 폴더에서 골라요.</p>
+        </section>
+        <section class="os-card">
+          <div class="os-head"><span class="os-pill p-ios">iPhone</span><span class="os-title">파일 앱에 저장</span></div>
+          <p class="os-line">대화방 <b>≡ 메뉴</b> → <b>톱니바퀴(설정)</b> → <b>대화 내용 내보내기</b> → <b>텍스트 메시지만 보내기</b> → <b>파일 앱에 저장</b></p>
+          <div class="path-box">
+            <p class="path-row"><span class="path-cap">저장 위치</span><span class="path-val">파일 앱 → 나의 iPhone <span class="or">또는</span> iCloud Drive</span></p>
+          </div>
+          <p class="os-note">저장한 .txt 파일을 그대로 골라요.</p>
+        </section>
+        <section class="os-card">
+          <div class="os-head"><span class="os-pill p-pc">PC 카톡</span><span class="os-title">원하는 폴더에 저장</span></div>
+          <p class="os-line">대화방 <b>≡</b> → <b>대화 내용</b> → <b>대화 내보내기</b></p>
+          <div class="path-box">
+            <p class="path-row"><span class="path-cap">저장 위치</span><span class="path-val">원하는 폴더(바탕화면 등)에 저장된 .txt</span></p>
+          </div>
+          <p class="os-note">저장할 때 고른 폴더에서 .txt 파일을 골라요.</p>
+        </section>
+      </div>
+      <p class="guide-note">셋 다 .txt 하나면 돼요. 파일은 기기 안에서만 읽고 어디에도 보내지 않아요.</p>
+    </details>
+
+    <p class="home-foot">제작: 도도넥스트</p>
+  </div>
+</main>
+
+<!-- ============================================================= LOADING -->
+<section id="view-loading" class="loading" hidden aria-live="polite">
+  <div class="printer" aria-hidden="true">
+    <div class="printer-slot"></div>
+    <div class="printer-paper"><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+  <p class="loading-text" id="loadingText">카톡 영수증 뽑는 중…</p>
+</section>
+
+<!-- ============================================================== RESULT -->
+<main id="view-result" class="result" hidden>
+  <header class="topbar">
+    <div class="topbar-in">
+      <button id="backBtn" class="back-btn" type="button">← 처음으로</button>
+      <div id="yearChips" class="year-chips" role="group" aria-label="기간 선택"></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="receipt rise-target" id="receipt" aria-labelledby="rTitle">
+      <div class="r-top">
+        <span class="r-tag" id="rTag">2026년 결산 영수증</span>
+        <span class="r-file" id="rFile"></span>
+      </div>
+      <h2 class="r-title" id="rTitle">2026 우리 카톡방 결산</h2>
+      <p class="r-summary" id="rSummary"></p>
+
+      <div class="total-block">
+        <span class="total-label" id="totalLabel">올해 오간 메시지</span>
+        <div class="total-line"><span class="total-num" id="totalNum">0</span><span class="total-unit">개</span></div>
+      </div>
+
+      <div class="stat-grid" id="statGrid"></div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <span class="chart-title">하루 중 언제 가장 수다스러웠나</span>
+          <span class="chart-peak" id="hourPeak"></span>
+        </div>
+        <div class="bars" id="hourBars" aria-hidden="true"></div>
+        <div class="bar-axis" aria-hidden="true"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <span class="chart-title">달마다 수다량</span>
+          <span class="chart-peak" id="monthPeak"></span>
+        </div>
+        <div class="bars bars--month" id="monthBars" aria-hidden="true"></div>
+        <div class="bar-axis bar-axis--month" id="monthAxis" aria-hidden="true"></div>
+      </div>
+
+      <hr class="perf">
+      <p class="r-note" id="rNote"></p>
+      <div class="receipt-barcode" aria-hidden="true"></div>
+      <div class="receipt-foot"><span>NO. KTW-WRAPPED</span><span>폰 안에서만 분석 · 서버 업로드 0%</span></div>
+    </section>
+
+    <section class="section rise-target" id="boardSection">
+      <div class="sec-head">
+        <h2 class="sec-title">누가 제일 수다스러웠나</h2>
+        <span class="sec-sub">메시지 많은 순</span>
+      </div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <section class="section rise-target" id="awardsSection">
+      <div class="sec-head">
+        <h2 class="sec-title">올해의 명예의 전당</h2>
+        <span class="sec-sub">데이터가 뽑은 인생 배지</span>
+      </div>
+      <div class="awards" id="awards"></div>
+    </section>
+
+    <section class="section rise-target" id="quotesSection">
+      <div class="sec-head"><h2 class="sec-title">올해의 한 마디</h2></div>
+      <div class="quotes" id="quotes"></div>
+    </section>
+
+    <section class="section rise-target" id="shareSection">
+      <div class="sec-head"><h2 class="sec-title">단톡방에 자랑할 결산 카드</h2></div>
+      <div class="share-box">
+        <div class="card-frame">
+          <canvas id="shareCanvas" width="1080" height="1080" role="img" aria-label="공유용 1080x1080 결산 카드 미리보기"></canvas>
+        </div>
+        <div class="share-actions">
+          <a id="saveLink" class="btn btn-primary" href="#" role="button" aria-disabled="true" download="2026-우리-카톡방-결산.png">카톡 결산 이미지 저장</a>
+          <button id="shareBtn" class="btn btn-ghost" type="button" hidden>공유하기</button>
+        </div>
+        <p class="share-hint" id="shareHint">1080×1080 PNG · 버튼을 누르면 바로 저장돼요.</p>
+      </div>
+    </section>
+
+    <footer class="footer rise-target">
+      <p class="credit">제작: 도도넥스트</p>
+      <p>모든 분석은 이 기기에서만 진행됐어요 · 서버 업로드 0%</p>
+      <button id="againBtn" class="btn btn-ghost btn-small" type="button">다른 카톡 파일 분석하기</button>
+    </footer>
+  </div>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script id="ktw-parser">
+/* ==========================================================================
+   kakaotalk-wrapped · 카톡 대화 파서 & 결산 분석 (순수 함수, DOM 없음)
+   - Android 모바일: 2026년 12월 25일 오후 10:30, 김철수 : 안녕하세요
+   - iOS 모바일    : 2026. 12. 25. 오후 10:30, 김철수 : 안녕하세요 / 2026. 12. 25. 22:30, ...
+   - PC 데스크톱   : --------------- 2026년 12월 25일 금요일 ---------------
+                     [김철수] [오후 10:30] 안녕하세요
+   파일은 어디에도 보내지 않고 이 자리에서만 읽는다.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var SIX_HOURS = 6 * 60 * 60 * 1000;
+  var DAY_MS = 24 * 60 * 60 * 1000;
+  var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+  /* ---- 줄 머리 패턴 -------------------------------------------------- */
+  var ANDROID_RE = /^(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일\s*(?:(오전|오후)\s*)?(\d{1,2}):(\d{2})(?::(\d{2}))?\s*,\s*([\s\S]*)$/;
+  var IOS_RE = /^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(?:(오전|오후)\s*)?(\d{1,2}):(\d{2})(?::(\d{2}))?\s*,\s*([\s\S]*)$/;
+  var PC_DATE_KO_RE = /^-{0,}\s*(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일\s*(?:\(?([월화수목금토일])\s*요일\)?)?\s*-{0,}$/;
+  var PC_DATE_DOT_RE = /^-{0,}\s*(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(?:\(?([월화수목금토일])\s*요일\)?)?\s*-{0,}$/;
+  var PC_MSG_RE = /^\[([^\[\]]{1,60})\]\s*\[(?:(오전|오후)\s*)?(\d{1,2}):(\d{2})(?::(\d{2}))?\]\s?([\s\S]*)$/;
+
+  /* 시스템 문구(참여자로 세지 않음) */
+  var SYSTEM_TEXT_RE = /(?:님이\s*[^\n]{0,40}?(?:초대했습니다|나갔습니다|들어왔습니다|내보냈습니다|입장했습니다|퇴장했습니다|차단했습니다|신고했습니다)|(?:채팅방|대화방)\s*이름을\s*[^\n]{0,20}?(?:변경|바꿨|지정)|채팅방에\s*초대했습니다)/;
+  var DELETED_RE = /^삭제된 메시지입니다\.?$/;
+
+  /* 미디어 메시지(사진·동영상·이모티콘 등) — 텍스트 통계에서 빼고 미디어 수로 센다 */
+  var MEDIA_PATTERNS = [
+    { type: '사진', re: /^사진(?:\s*\d+\s*장|\s*여러\s*장)?$/ },
+    { type: '동영상', re: /^동영상(?:\s*\d+\s*개)?(?:\s*\(?\d{1,2}:\d{2}\)?)?$/ },
+    { type: '이모티콘', re: /^이모티콘$/ },
+    { type: '음성메시지', re: /^음성\s?메시지(?:\s*\d{1,2}:\d{2})?$/ },
+    { type: '파일', re: /^파일(?::|\s)/ },
+    { type: '연락처', re: /^연락처$/ },
+    { type: '지도', re: /^지도$/ }
+  ];
+
+  function detectMedia(text) {
+    for (var i = 0; i < MEDIA_PATTERNS.length; i++) {
+      if (MEDIA_PATTERNS[i].re.test(text)) return MEDIA_PATTERNS[i].type;
+    }
+    return null;
+  }
+
+  function validDate(y, mo, d, h, mi) {
+    if (mo < 1 || mo > 12 || d < 1 || d > 31 || h < 0 || h > 23 || mi < 0 || mi > 59) return false;
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    return dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+  }
+
+  function to24Hour(h, ampm) {
+    var hour = parseInt(h, 10);
+    if (ampm === '오전') { if (hour === 12) hour = 0; }
+    else if (ampm === '오후') { if (hour < 12) hour += 12; }
+    return hour;
+  }
+
+  function matchPcDateHeader(line) {
+    var s = line.trim();
+    if (!/(?:-{2,})|요일/.test(s)) return null;
+    var m = s.match(PC_DATE_KO_RE) || s.match(PC_DATE_DOT_RE);
+    if (!m) return null;
+    var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+    if (!validDate(y, mo, d, 0, 0)) return null;
+    return { y: y, mo: mo, d: d };
+  }
+
+  /* "이름 : 내용" 분리. 이름은 40자 이내, 첫 " : " 에서 자른다 */
+  function splitNameText(rest) {
+    var m = rest.match(/^([\s\S]{1,40}?) : ?([\s\S]*)$/);
+    if (!m) return null;
+    var name = m[1].trim();
+    if (!name) return null;
+    if (SYSTEM_TEXT_RE.test(name)) return null;
+    return { name: name, text: m[2] };
+  }
+
+  /**
+   * 카톡 내보내기 텍스트를 메시지 배열로 바꾼다.
+   * @returns {{messages: Array, stats: Object}}
+   */
+  function parseKakaoText(raw) {
+    if (typeof raw !== 'string') raw = raw == null ? '' : String(raw);
+    raw = raw.replace(/^\uFEFF/, '');
+    var lines = raw.split(/\r\n|\n|\r/);
+
+    var messages = [];
+    var stats = {
+      total: 0, systemLines: 0, deleted: 0, ignoredLines: 0,
+      media: {}, formats: { android: 0, ios: 0, pc: 0 }
+    };
+    var last = null;      // 멀티라인 이어붙이기용 마지막 메시지
+    var curDate = null;   // PC 날짜 헤더로 기억한 날짜
+    var seq = 0;
+
+    function noteMedia(type) {
+      stats.media[type] = (stats.media[type] || 0) + 1;
+    }
+
+    function pushContent(name, rest, y, mo, d, h, mi, fmt) {
+      var trimmed = String(rest).replace(/\s+$/, '');
+      if (!trimmed.trim()) { stats.ignoredLines++; last = null; return; }   // 내용 없는 줄은 무시
+      if (SYSTEM_TEXT_RE.test(trimmed)) { stats.systemLines++; last = null; return; }
+      if (DELETED_RE.test(trimmed.trim())) { stats.deleted++; last = null; return; }
+      var mediaType = detectMedia(trimmed.trim());
+      var msg = {
+        seq: seq++,
+        y: y, mo: mo, d: d, h: h, mi: mi,
+        ts: Date.UTC(y, mo - 1, d, h, mi, 0),
+        name: name,
+        text: mediaType ? '' : trimmed,
+        raw: trimmed,
+        isMedia: !!mediaType,
+        mediaType: mediaType
+      };
+      if (mediaType) noteMedia(mediaType);
+      if (fmt) stats.formats[fmt]++;
+      messages.push(msg);
+      last = msg;
+    }
+
+    for (var li = 0; li < lines.length; li++) {
+      var line = lines[li];
+
+      /* 빈 줄: 멀티라인 메시지 안의 문단 구분으로 남긴다 (끝은 나중에 정리) */
+      if (!line.trim()) {
+        if (last && !last.isMedia) last.text += '\n';
+        continue;
+      }
+
+      /* 1) PC 날짜 헤더 --------------- 2026년 12월 25일 금요일 --------------- */
+      var hd = matchPcDateHeader(line);
+      if (hd) { curDate = hd; last = null; continue; }
+
+      /* 2) Android 모바일 */
+      var m = line.match(ANDROID_RE);
+      if (m) {
+        var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
+        var ampm = m[4] || null;
+        var hh = to24Hour(m[5], ampm), mm = parseInt(m[6], 10);
+        if (!validDate(y, mo, d, hh, mm)) { stats.ignoredLines++; last = null; continue; }
+        var body = m[8];
+        var nt = splitNameText(body);
+        if (nt) {
+          pushContent(nt.name, nt.text, y, mo, d, hh, mm, 'android');
+        } else if (SYSTEM_TEXT_RE.test(body)) {
+          stats.systemLines++; last = null;
+        } else {
+          stats.ignoredLines++; last = null;
+        }
+        continue;
+      }
+
+      /* 3) iOS 모바일 (점 날짜) */
+      m = line.match(IOS_RE);
+      if (m) {
+        var iy = parseInt(m[1], 10), imo = parseInt(m[2], 10), id = parseInt(m[3], 10);
+        var iampm = m[4] || null;
+        var ih = to24Hour(m[5], iampm), imi = parseInt(m[6], 10);
+        if (!validDate(iy, imo, id, ih, imi)) { stats.ignoredLines++; last = null; continue; }
+        var ibody = m[8];
+        var int2 = splitNameText(ibody);
+        if (int2) {
+          pushContent(int2.name, int2.text, iy, imo, id, ih, imi, 'ios');
+        } else if (SYSTEM_TEXT_RE.test(ibody)) {
+          stats.systemLines++; last = null;
+        } else {
+          stats.ignoredLines++; last = null;
+        }
+        continue;
+      }
+
+      /* 4) PC 메시지: [김철수] [오후 10:30] 내용 */
+      m = line.match(PC_MSG_RE);
+      if (m) {
+        var pname = m[1].trim();
+        var pampm = m[2] || null;
+        var ph = to24Hour(m[3], pampm), pmi = parseInt(m[4], 10);
+        if (!curDate || !validDate(curDate.y, curDate.mo, curDate.d, ph, pmi) || !pname) {
+          stats.ignoredLines++; last = null; continue;
+        }
+        pushContent(pname, m[6], curDate.y, curDate.mo, curDate.d, ph, pmi, 'pc');
+        continue;
+      }
+
+      /* 5) 시스템 줄 / 멀티라인 이어붙이기 / 앞머리 잡음 */
+      if (SYSTEM_TEXT_RE.test(line)) { stats.systemLines++; last = null; continue; }
+      if (last && !last.isMedia) { last.text += '\n' + line; continue; }
+      stats.ignoredLines++;
+    }
+
+    /* 끝 공백·빈 줄 정리 */
+    for (var k = 0; k < messages.length; k++) {
+      var msg = messages[k];
+      if (!msg.isMedia) msg.text = msg.text.replace(/\s+$/, '');
+    }
+    stats.total = messages.length;
+    return { messages: messages, stats: stats };
+  }
+
+  /* ---- 연도 필터 ------------------------------------------------------ */
+  function getYears(messages) {
+    var seen = {}, out = [];
+    for (var i = 0; i < messages.length; i++) {
+      var y = messages[i].y;
+      if (!seen[y]) { seen[y] = true; out.push(y); }
+    }
+    out.sort(function (a, b) { return b - a; });
+    return out;
+  }
+
+  function filterYear(messages, year) {
+    if (year == null) return messages.slice();
+    return messages.filter(function (m) { return m.y === year; });
+  }
+
+  /* ---- 글자 세기 ------------------------------------------------------ */
+  function countLaugh(text) {
+    var k = 0, h = 0;
+    var re = /[ㅋㅎ]+/g, m;
+    while ((m = re.exec(text))) {
+      for (var i = 0; i < m[0].length; i++) {
+        if (m[0].charCodeAt(i) === 0x314B) k++; else h++;
+      }
+    }
+    return { k: k, h: h, total: k + h };
+  }
+
+  var segmenter = null;
+  try {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+      segmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' });
+    }
+  } catch (e) { segmenter = null; }
+  var EMOJI_RE = null, EMOJI_RE_G = null;
+  try {
+    EMOJI_RE = new RegExp('\\p{Extended_Pictographic}', 'u');
+    EMOJI_RE_G = new RegExp('\\p{Extended_Pictographic}', 'gu');
+  } catch (e) {
+    EMOJI_RE = /[\u2600-\u27BF]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/;
+    EMOJI_RE_G = /[\u2600-\u27BF]|[\uD83C-\uDBFF][\uDC00-\uDFFF]/g;
+  }
+
+  function countEmoji(text) {
+    if (!text) return 0;
+    var n = 0;
+    if (segmenter) {
+      var segs = segmenter.segment(text);
+      for (var s of segs) {
+        if (EMOJI_RE.test(s.segment)) n++;
+      }
+    } else {
+      var m = text.match(EMOJI_RE_G);
+      n = m ? m.length : 0;
+    }
+    return n;
+  }
+
+  function countChar(text, ch) {
+    var n = 0, at = text.indexOf(ch);
+    while (at !== -1) { n++; at = text.indexOf(ch, at + 1); }
+    return n;
+  }
+
+  function median(arr) {
+    if (!arr || !arr.length) return null;
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    var mid = Math.floor(a.length / 2);
+    return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
+  }
+
+  function dayNumber(y, mo, d) { return Math.floor(Date.UTC(y, mo - 1, d) / DAY_MS); }
+  function dayKey(y, mo, d) { return y * 10000 + mo * 100 + d; }
+  function unpackDayKey(k) { return { y: Math.floor(k / 10000), mo: Math.floor(k / 100) % 100, d: k % 100 }; }
+  function weekdayOf(y, mo, d) { return WEEKDAYS[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()]; }
+
+  /* ---- 표기 도우미 ---------------------------------------------------- */
+  function fmtInt(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  function fmtLatency(ms) {
+    if (ms == null || !isFinite(ms)) return '—';
+    var totalSec = Math.round(ms / 1000);
+    if (totalSec < 60) return totalSec <= 0 ? '1분 미만' : totalSec + '초';
+    var totalMin = Math.round(totalSec / 60);
+    if (totalMin < 60) return totalMin + '분';
+    var h = Math.floor(totalMin / 60), m = totalMin % 60;
+    if (h < 24) return m ? h + '시간 ' + m + '분' : h + '시간';
+    return Math.floor(h / 24) + '일 ' + (h % 24) + '시간';
+  }
+
+  function hourLabel(h) {
+    if (h === 0) return '밤 12시';
+    if (h < 5) return '새벽 ' + h + '시';
+    if (h < 9) return '아침 ' + h + '시';
+    if (h < 12) return '오전 ' + h + '시';
+    if (h === 12) return '낮 12시';
+    if (h < 18) return '오후 ' + (h - 12) + '시';
+    if (h < 21) return '저녁 ' + (h - 12) + '시';
+    return '밤 ' + (h - 12) + '시';
+  }
+
+  function dateLabel(y, mo, d) { return mo + '월 ' + d + '일 (' + weekdayOf(y, mo, d) + ')'; }
+
+  /* ---- 페르소나 배지 -------------------------------------------------- */
+  var AWARD_DEFS = [
+    { id: 'laugh', emoji: '😂', title: 'ㅋ 공장장', score: function (u) { return u.laughs; }, ok: function (u) { return u.laughs >= 3; }, value: function (u) { return 'ㅋ·ㅎ ' + fmtInt(u.laughs) + '회'; } },
+    { id: 'night', emoji: '🦉', title: '새벽의 지배자', score: function (u) { return u.nightShare; }, ok: function (u) { return u.total >= 8 && u.night >= 3; }, value: function (u) { return '새벽 메시지 ' + Math.round(u.nightShare * 100) + '%'; } },
+    { id: 'fast', emoji: '⚡', title: '칼답의 화신', score: function (u) { return -u.replyMedianMs; }, ok: function (u) { return u.replyCount >= 2 && u.replyMedianMs != null; }, value: function (u) { return '답장 중앙값 ' + fmtLatency(u.replyMedianMs); } },
+    { id: 'long', emoji: '📜', title: '장문 작가', score: function (u) { return u.avgLen; }, ok: function (u) { return u.textMsgs >= 3 && u.avgLen >= 12; }, value: function (u) { return '평균 ' + Math.round(u.avgLen) + '자'; } },
+    { id: 'starter', emoji: '🔌', title: '대화 시동걸이', score: function (u) { return u.starts; }, ok: function (u) { return u.starts >= 2; }, value: function (u) { return u.starts + '번 시동'; } },
+    { id: 'emoji', emoji: '💥', title: '이모지 폭격기', score: function (u) { return u.emoji; }, ok: function (u) { return u.emoji >= 3; }, value: function (u) { return '이모지 ' + fmtInt(u.emoji) + '개'; } },
+    { id: 'slow', emoji: '🐢', title: '읽씹 수호자', score: function (u) { return u.replyMedianMs == null ? -1 : u.replyMedianMs; }, ok: function (u) { return u.replyCount >= 2 && u.replyMedianMs != null; }, value: function (u) { return '답장 중앙값 ' + fmtLatency(u.replyMedianMs); } },
+    { id: 'chatter', emoji: '💬', title: '수다 엔진', score: function (u) { return u.total; }, ok: function (u) { return u.total >= 1; }, value: function (u) { return fmtInt(u.total) + '개'; } },
+    { id: 'flood', emoji: '🌊', title: '도배 요정', score: function (u) { return u.singleDayMax; }, ok: function (u) { return u.singleDayMax >= 3; }, value: function (u) { return '하루 최다 ' + u.singleDayMax + '개'; } },
+    { id: 'question', emoji: '❓', title: '질문봇', score: function (u) { return u.questions; }, ok: function (u) { return u.questions >= 3; }, value: function (u) { return '물음표 ' + u.questions + '개'; } },
+    { id: 'link', emoji: '🔗', title: '링크 수집가', score: function (u) { return u.links; }, ok: function (u) { return u.links >= 1; }, value: function (u) { return '링크 ' + u.links + '개'; } },
+    { id: 'quiet', emoji: '🤫', title: '조용한 관찰자', score: function (u) { return -u.total; }, ok: function (u, all) { return all.length >= 2; }, value: function (u) { return fmtInt(u.total) + '개'; } }
+  ];
+
+  function pickWinner(def, users, exclude) {
+    var best = null, bestScore = -Infinity;
+    for (var i = 0; i < users.length; i++) {
+      var u = users[i];
+      if (exclude && exclude[u.name]) continue;
+      if (!def.ok(u, users)) continue;
+      var s = def.score(u);
+      if (s > bestScore) { bestScore = s; best = u; }   // 동점이면 메시지 많은 쪽(앞쪽) 유지 → 결정적
+    }
+    return best;
+  }
+
+  function buildAwards(users) {
+    var winners = {};
+    var excludeSlow = {};
+    for (var i = 0; i < AWARD_DEFS.length; i++) {
+      var def = AWARD_DEFS[i];
+      var w = pickWinner(def, users, def.id === 'slow' ? excludeSlow : null);
+      if (!w) continue;
+      winners[def.id] = w;
+      if (def.id === 'fast') excludeSlow[w.name] = true;   // 칼답과 읽씹이 같은 사람이면 읽씹은 비운다
+    }
+
+    var list = [];
+    var primary = {};    // name -> {id, emoji, title, value}
+    var secondary = {};  // name -> [{id, emoji, title, value}]
+
+    for (var j = 0; j < AWARD_DEFS.length; j++) {
+      var d2 = AWARD_DEFS[j];
+      var w2 = winners[d2.id];
+      if (!w2) continue;
+      var item = { id: d2.id, emoji: d2.emoji, title: d2.title, winner: w2.name, value: d2.value(w2) };
+      list.push(item);
+      if (!primary[w2.name]) {
+        primary[w2.name] = { id: item.id, emoji: item.emoji, title: item.title, value: item.value };
+      } else if (!secondary[w2.name]) {
+        secondary[w2.name] = [{ id: item.id, emoji: item.emoji, title: item.title, value: item.value }];
+      } else if (secondary[w2.name].length < 4) {
+        secondary[w2.name].push({ id: item.id, emoji: item.emoji, title: item.title, value: item.value });
+      }
+    }
+
+    /* 1차에서 배지 못 받은 참여자: 아직 아무도 대표로 쓰지 않은 배지 중 자격 되는 첫 배지 */
+    var used = {};
+    for (var k in primary) if (Object.prototype.hasOwnProperty.call(primary, k)) used[primary[k].id] = true;
+    for (var u = 0; u < users.length; u++) {
+      var usr = users[u];
+      if (primary[usr.name]) continue;
+      var pick = null;
+      for (var p = 0; p < AWARD_DEFS.length; p++) {
+        var dd = AWARD_DEFS[p];
+        if (used[dd.id]) continue;
+        if (!dd.ok(usr, users)) continue;
+        pick = dd; break;
+      }
+      if (pick) {
+        used[pick.id] = true;
+        primary[usr.name] = { id: pick.id, emoji: pick.emoji, title: pick.title, value: pick.value(usr) };
+      } else {
+        primary[usr.name] = { id: 'regular', emoji: '🤝', title: '올해의 단골', value: fmtInt(usr.total) + '개' };
+      }
+    }
+    return { list: list, primary: primary, secondary: secondary };
+  }
+
+  /* ---- 결산 분석 ------------------------------------------------------ */
+  function analyze(messages) {
+    var msgs = messages.slice().sort(function (a, b) { return (a.ts - b.ts) || (a.seq - b.seq); });
+    var n = msgs.length;
+    if (!n) return null;
+
+    var hourHist = new Array(24).fill(0);
+    var monthHist = new Array(12).fill(0);
+    var dayCounts = new Map();
+    var userMap = new Map();
+    var totalLaughs = 0, totalEmoji = 0, totalMedia = 0, totalText = 0;
+    var quoteLaugh = null, quoteLong = null;
+
+    function getUser(name) {
+      var u = userMap.get(name);
+      if (!u) {
+        u = {
+          name: name, total: 0, textMsgs: 0, media: 0, mediaByType: {},
+          laughs: 0, kLaughs: 0, hLaughs: 0, emoji: 0,
+          lenSum: 0, lenMax: 0, questions: 0, links: 0, night: 0,
+          days: new Map(), starts: 0, replyCount: 0, replyMedianMs: null,
+          share: 0, nightShare: 0, avgLen: 0, singleDayMax: 0,
+          firstTs: Infinity, lastTs: -Infinity
+        };
+        userMap.set(name, u);
+      }
+      return u;
+    }
+
+    for (var i = 0; i < n; i++) {
+      var m = msgs[i];
+      hourHist[m.h]++;
+      monthHist[m.mo - 1]++;
+      var dk = dayKey(m.y, m.mo, m.d);
+      dayCounts.set(dk, (dayCounts.get(dk) || 0) + 1);
+
+      var u = getUser(m.name);
+      u.total++;
+      u.days.set(dk, (u.days.get(dk) || 0) + 1);
+      if (m.ts < u.firstTs) u.firstTs = m.ts;
+      if (m.ts > u.lastTs) u.lastTs = m.ts;
+      if (m.h < 6) u.night++;
+
+      if (m.isMedia) {
+        u.media++;
+        u.mediaByType[m.mediaType] = (u.mediaByType[m.mediaType] || 0) + 1;
+        totalMedia++;
+      } else {
+        var t = m.text;
+        var len = Array.from(t).length;
+        u.textMsgs++;
+        u.lenSum += len;
+        if (len > u.lenMax) u.lenMax = len;
+        var em = countEmoji(t);
+        u.emoji += em; totalEmoji += em;
+        u.questions += countChar(t, '?') + countChar(t, '？');
+        var links = t.match(/https?:\/\/|www\./g);
+        u.links += links ? links.length : 0;
+        var lc = countLaugh(t);
+        u.laughs += lc.total; u.kLaughs += lc.k; u.hLaughs += lc.h; totalLaughs += lc.total;
+        totalText++;
+
+        if (lc.total >= 2 && (!quoteLaugh || lc.total > quoteLaugh.laughs)) {
+          quoteLaugh = { name: m.name, text: t, laughs: lc.total, y: m.y, mo: m.mo, d: m.d, h: m.h, mi: m.mi };
+        }
+        if (!quoteLong || len > quoteLong.len) {
+          quoteLong = { name: m.name, text: t, len: len, y: m.y, mo: m.mo, d: m.d, h: m.h, mi: m.mi };
+        }
+      }
+    }
+
+    /* 대화 시동: 6시간 이상 조용하다가 처음 말한 사람 */
+    for (i = 0; i < n; i++) {
+      if (i === 0 || msgs[i].ts - msgs[i - 1].ts >= SIX_HOURS) {
+        getUser(msgs[i].name).starts++;
+      }
+    }
+
+    /* 답장 속도: 말덩이(같은 사람 연속)가 끝난 뒤 다음 사람이 첫마디까지 걸린 시간 */
+    var replies = new Map();
+    var r = 0;
+    while (r < n) {
+      var e = r;
+      while (e + 1 < n && msgs[e + 1].name === msgs[r].name) e++;
+      if (e + 1 < n) {
+        var dt = msgs[e + 1].ts - msgs[e].ts;
+        if (dt >= 0 && dt <= SIX_HOURS) {
+          var arr = replies.get(msgs[e + 1].name);
+          if (!arr) { arr = []; replies.set(msgs[e + 1].name, arr); }
+          arr.push(dt);
+        }
+      }
+      r = e + 1;
+    }
+
+    /* 참여자 정리 */
+    var users = [];
+    userMap.forEach(function (u) {
+      u.share = u.total / n;
+      u.nightShare = u.total ? u.night / u.total : 0;
+      u.avgLen = u.textMsgs ? u.lenSum / u.textMsgs : 0;
+      var sd = 0;
+      u.days.forEach(function (c) { if (c > sd) sd = c; });
+      u.singleDayMax = sd;
+      var rl = replies.get(u.name);
+      u.replyCount = rl ? rl.length : 0;
+      u.replyMedianMs = rl ? median(rl) : null;
+      users.push(u);
+    });
+    users.sort(function (a, b) {
+      if (b.total !== a.total) return b.total - a.total;
+      return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+    });
+
+    /* 활동일 · 연속 기록 · 최다 활동일 */
+    var dayKeys = Array.from(dayCounts.keys()).sort(function (a, b) { return a - b; });
+    var activeDays = dayKeys.length;
+    var longestStreak = 1, run = 1, streakEndKey = dayKeys[0], bestEndKey = dayKeys[0];
+    for (i = 0; i < dayKeys.length; i++) {
+      if (i === 0) { run = 1; } else {
+        var pk = unpackDayKey(dayKeys[i - 1]), ck = unpackDayKey(dayKeys[i]);
+        if (dayNumber(ck.y, ck.mo, ck.d) - dayNumber(pk.y, pk.mo, pk.d) === 1) run++;
+        else run = 1;
+      }
+      if (run > longestStreak) { longestStreak = run; streakEndKey = dayKeys[i]; }
+    }
+    var streakEnd = unpackDayKey(streakEndKey);
+
+    var busiestKey = dayKeys[0], busiestCount = -1;
+    dayKeys.forEach(function (k) {
+      var c = dayCounts.get(k);
+      if (c > busiestCount) { busiestCount = c; busiestKey = k; }
+    });
+    var bd = unpackDayKey(busiestKey);
+    var busiestDay = { y: bd.y, mo: bd.mo, d: bd.d, count: busiestCount };
+
+    var topHour = 0, topHourCount = -1;
+    for (i = 0; i < 24; i++) if (hourHist[i] > topHourCount) { topHourCount = hourHist[i]; topHour = i; }
+
+    var topMonthIdx = 0, topMonthCount = -1;
+    for (i = 0; i < 12; i++) if (monthHist[i] > topMonthCount) { topMonthCount = monthHist[i]; topMonthIdx = i; }
+
+    var firstDay = unpackDayKey(dayKeys[0]);
+    var lastDay = unpackDayKey(dayKeys[dayKeys.length - 1]);
+
+    var badges = buildAwards(users);
+
+    return {
+      total: n,
+      textTotal: totalText,
+      mediaTotal: totalMedia,
+      laughTotal: totalLaughs,
+      emojiTotal: totalEmoji,
+      activeDays: activeDays,
+      longestStreak: longestStreak,
+      streakEnd: streakEnd,
+      topHour: topHour,
+      topHourCount: topHourCount,
+      hourHist: hourHist,
+      monthHist: monthHist,
+      topMonth: { mo: topMonthIdx + 1, count: topMonthCount },
+      busiestDay: busiestDay,
+      firstDay: firstDay,
+      lastDay: lastDay,
+      users: users,
+      awards: badges.list,
+      primary: badges.primary,
+      secondary: badges.secondary,
+      quoteLaugh: quoteLaugh,
+      quoteLong: quoteLong
+    };
+  }
+
+  var KTW = {
+    SIX_HOURS: SIX_HOURS,
+    parseKakaoText: parseKakaoText,
+    getYears: getYears,
+    filterYear: filterYear,
+    analyze: analyze,
+    countLaugh: countLaugh,
+    countEmoji: countEmoji,
+    median: median,
+    fmtInt: fmtInt,
+    fmtLatency: fmtLatency,
+    hourLabel: hourLabel,
+    dateLabel: dateLabel,
+    weekdayOf: weekdayOf,
+    buildAwards: buildAwards
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = KTW;
+  root.KTW = KTW;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script id="ktw-sample" type="text/plain">
+2025년 12월 30일 오후 9:10, 이영희 : 다들 내년 계획 세웠어? 🤔
+2025년 12월 30일 오후 9:14, 박민수 : ㅋㅋㅋㅋㅋ 계획은 무슨
+2025년 12월 30일 오후 9:16, 김철수 : 운동한다고 했는데 벌써 12월 30일
+2025년 12월 30일 오후 9:20, 이영희 : 그럼 올해 운동 몇 번 했는데 ㅋㅋ
+2025년 12월 30일 오후 9:21, 김철수 : 헬스장 등록은 했어
+2025년 12월 30일 오후 9:23, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ 등록만
+2026년 1월 1일 오전 12:03, 이영희 : 새해 복 많이 받아!!!! 🎉🎉🎉
+2026년 1월 1일 오전 12:04, 박민수 : ㅋㅋㅋㅋ 새해 복 많이 받아!!
+2026년 1월 1일 오전 12:05, 김철수 : 새해다 ㅋㅋ 다들 복 많이 받고
+2026년 1월 1일 오전 12:07, 이영희 : 올해도 우리 4인방 수다 지겹지 않게 열심히 하자 ㅋㅋ ✨
+2026년 1월 1일 오전 12:09, 박민수 : ㅋㅋㅋㅋㅋㅋ 오케이
+2026년 1월 1일 오전 12:10, 이영희 : 올해 목표 공유해보자! 나는 12시 전에 자는 거! 😤
+2026년 1월 1일 오전 12:11, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ 지금 12시 넘었는데
+2026년 1월 1일 오전 12:12, 김철수 : ㅋㅋㅋㅋㅋ 팩트 폭격
+2026년 1월 1일 오전 1:47, 최지우 : 아이고 자다 일어났어요. 새해 복 많이 받으세요. 올해는 모두 건강하고 하고 싶은 거 다 이루는 한 해였으면 좋겠습니다. 작년에는 다들 고생 많았고요!
+2026년 1월 1일 오전 1:50, 김철수 : 지우야 자다 일어났구나 ㅋㅋ
+2026년 1월 1일 오전 1:51, 박민수 : ㅋㅋㅋㅋㅋㅋ 녹음 해야겠다 그 글
+2026년 1월 1일 오전 1:53, 이영희 : ㅋㅋㅋㅋㅋ 지우 글은 언제 봐도 국어 교과서야 📖
+2026년 1월 5일 오전 8:12, 이영희 : 다들 월요일 화이팅!! ☕
+2026년 1월 5일 오전 8:20, 박민수 : ㅋㅋㅋㅋㅋ 월요일이 제일 싫어
+2026년 1월 5일 오전 8:21, 이영희 : 민수는 언제나 진심이야 ㅋㅋ
+2026년 1월 5일 오전 8:22, 박민수 : ㅋㅋㅋㅋㅋㅋ
+2026년 1월 5일 오후 1:05, 이영희 : 점심 뭐 먹지? 🍜
+2026년 1월 5일 오후 1:21, 박민수 : ㅋㅋㅋㅋ 나는 이미 먹음
+2026년 1월 5일 오후 1:22, 이영희 : 따끈한 국물이 땡기는데...
+2026년 1월 5일 오후 2:30, 최지우 : 오늘 점심은 회사 앞 국밥집에 갔는데 국물이 아주 깔끔하더라고요. 다들 월요일 오후 잘 버티고 계신가요?
+2026년 1월 5일 오후 2:41, 김철수 : ㅋㅋㅋ 어느 나라 말이야 그거
+2026년 1월 5일 오후 11:12, 박민수 : ㅋㅋㅋㅋ 나 이제야 퇴근
+2026년 1월 5일 오후 11:14, 이영희 : 고생했어 민수야 ㅠㅠ
+2026년 1월 5일 오후 11:16, 박민수 : ㅋㅋㅋ 괜찮아 내일 또 하지 뭐
+2026년 1월 18일 오후 11:02, 김철수 : 다들 뭐 해
+2026년 1월 18일 오후 11:04, 박민수 : ㅋㅋㅋㅋ 게임 중
+2026년 1월 18일 오후 11:05, 김철수 : 나도 ㅋㅋ 한 판만 더 하고 자야지
+2026년 1월 18일 오후 11:06, 이영희 : '한 판'이 벌써 몇 번째인지 모르는 사람 🤨
+2026년 1월 18일 오후 11:08, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 1월 19일 오전 12:40, 김철수 : 아 진거야 긴거야
+2026년 1월 19일 오전 12:42, 이영희 : ㅋㅋㅋㅋ 그게 무슨 소리야
+2026년 1월 19일 오전 12:45, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 2월 7일 오전 12:40, 김철수 : 다들 자나
+2026년 2월 7일 오전 12:41, 김철수 : 나만 깨어있는 거 아니지
+2026년 2월 7일 오전 12:43, 이영희 : 나 아직 안 잤어 ㅋㅋ
+2026년 2월 7일 오전 12:45, 김철수 : 역시 영희는 안 자는구나 ㅋㅋ
+2026년 2월 7일 오전 12:46, 이영희 : 내일 주말이니까 ㅋㅋ
+2026년 2월 7일 오전 12:50, 김철수 : 나는 게임 한 판 더 하고 잘 거야
+2026년 2월 7일 오전 1:20, 김철수 : 아 또 이겼다
+2026년 2월 7일 오전 1:21, 이영희 : ㅋㅋㅋㅋㅋㅋ 몇 판째야!!
+2026년 2월 7일 오전 1:25, 김철수 : 세 판? 다섯 판?
+2026년 2월 7일 오전 1:27, 이영희 : 그만 자!! 😤
+2026년 2월 14일 오전 10:02, 이영희 : 오늘 발렌타인데이인데 다들 뭐 받았어? 🍫
+2026년 2월 14일 오전 10:09, 박민수 : ㅋㅋㅋㅋㅋ 나는 아무것도
+2026년 2월 14일 오전 10:10, 이영희 : 역시 ㅋㅋㅋ
+2026년 2월 14일 오전 10:12, 박민수 : 초콜릿 사다 놓을게 드실 분 ㅋㅋㅋ
+2026년 2월 14일 오전 10:13, 이영희 : 나 한 개!! 🙋‍♀️
+2026년 2월 14일 오전 11:50, 김철수 : 나도 한 개
+2026년 2월 14일 오후 12:40, 최지우 : 저는 발렌타인데이보다 내일 설날 메뉴가 더 궁금하네요. 지난해 설에는 전을 너무 많이 부쳐서 어깨가 아팠어요 ㅋㅋ
+2026년 2월 17일 오전 9:03, 이영희 : 설날부터 다들 뭐 해? 🥟 설날 복 많이 받아!!
+2026년 2월 17일 오전 9:10, 박민수 : ㅋㅋㅋㅋㅋ 복 많이 받아!! 나 지금 떡국 두 그릇째
+2026년 2월 17일 오전 9:11, 이영희 : 두 그릇이요? ㅋㅋㅋ
+2026년 2월 17일 오전 9:12, 박민수 : ㅋㅋㅋㅋㅋㅋ 부침개가 계속 나와
+2026년 2월 17일 오전 9:15, 이영희 : 나는 세뱃돈 받는 나이가 아니라서 슬퍼 😭
+2026년 2월 17일 오전 9:17, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 2월 17일 오후 1:20, 김철수 : 설날인데 다들 명절 요리 돕는 중?
+2026년 2월 17일 오후 1:22, 이영희 : 난 이미 전 다 부쳤음 ㅋㅋ
+2026년 2월 17일 오후 1:24, 김철수 : 역시 대장
+2026년 2월 17일 오후 6:40, 최지우 : 다들 설날 잘 보내고 계세요? 저는 친척 어르신들 오셔서 지금까지 꼬치꼬치 질문 세례 받고 돌아왔습니다. 취업은 언제 하냐고 세 번 들었어요 ㅋㅋ
+2026년 2월 17일 오후 6:44, 이영희 : 아고 ㅠㅠ 지우야 힘내 💪
+2026년 2월 17일 오후 6:45, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ 세 번은 너무하시다
+2026년 2월 17일 오후 11:40, 김철수 : 나는 윷놀이 하다가 다 졌다
+2026년 2월 17일 오후 11:42, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ 윷놀이까지 지네
+2026년 2월 28일 오후 10:30, 이영희 : 2월이 벌써 끝나가네? 시간 빠르다 ⏰
+2026년 2월 28일 오후 10:33, 박민수 : ㅋㅋㅋㅋ 3월 오면 또 벚꽃이지
+2026년 2월 28일 오후 10:34, 이영희 : 벚꽃 보러 가자 이번엔 꼭!! 🌸
+2026년 2월 28일 오후 10:36, 박민수 : ㅋㅋㅋㅋㅋ 작년에도 그랬음
+2026년 2월 28일 오후 10:40, 김철수 : 이번엔 진짜 가자
+2026년 2월 28일 오후 11:52, 최지우 : 벚꽃 좋죠. 전 작년에 한강 공원 다녀왔는데 사람이 정말 많더라고요. 가실 거면 평일에 가시는 걸 추천합니다.
+2026년 3월 14일 오후 12:10, 이영희 : 오늘 날씨 미쳤다 ☀️ 점심에 산책 꼭 하기!
+2026년 3월 14일 오후 12:13, 박민수 : ㅋㅋㅋㅋㅋ 산책 좋지
+2026년 3월 14일 오후 12:14, 이영희 : 점심 뭐 먹을지 투표하자 🗳️ 짜장 vs 짬뽕
+2026년 3월 14일 오후 12:15, 이영희 : 나는 무조건 짬뽕 🔥
+2026년 3월 14일 오후 12:17, 박민수 : ㅋㅋㅋㅋㅋㅋ 짜장
+2026년 3월 14일 오후 12:20, 김철수 : 짬뽕
+2026년 3월 14일 오후 12:21, 이영희 : 2:1 짬뽕 승!! 🎉
+2026년 3월 14일 오후 12:22, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ 반칙 아님?
+2026년 3월 14일 오후 12:25, 이영희 : 민수는 소수파 멤버 🫡
+2026년 3월 14일 오후 12:26, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 3월 14일 오후 2:35, 최지우 : 저도 짬뽕에 한 표였는데 이미 끝났네요. 저는 오늘 출근길에 벚꽃 봉우리 맺힌 걸 봤어요. 이제 정말 봄이네요!
+2026년 3월 14일 오후 9:30, 김철수 : 다들 퇴근 후 뭐 해?
+2026년 3월 14일 오후 9:32, 박민수 : ㅋㅋㅋㅋㅋ 아무것도 안 함
+2026년 3월 21일 오후 8:05, 이영희 : 다들 주말에 뭐 해? 나는 대청소 끝났다 ✨
+2026년 3월 21일 오후 8:09, 박민수 : ㅋㅋㅋㅋㅋ 주말에 대청소라니 대단한데
+2026년 3월 21일 오후 8:10, 이영희 : 칭찬으로 받을게 ㅋㅋ
+2026년 3월 21일 오후 8:12, 박민수 : ㅋㅋㅋㅋㅋㅋ
+2026년 3월 21일 오후 8:15, 김철수 : 나는 방 정리하려다가 옛날 사진 발견하고 멈춤
+2026년 3월 21일 오후 8:17, 이영희 : 사진 공유해!! 📸
+2026년 3월 21일 오후 8:18, 김철수 : 안 돼
+2026년 3월 21일 오후 10:01, 최지우 : 옛날 사진은 시간을 순식간에 도둑질하죠. 저도 작년 사진 정리하다가 다 못 하고 그대로 뒀어요 ㅋㅋ
+2026년 3월 21일 오후 10:03, 박민수 : ㅋㅋㅋㅋㅋ 내 방도 그대로임
+2026년 4월 4일 오후 11:12, 이영희 : 벌써 4월?! 시간 어디 갔어 😱
+2026년 4월 4일 오후 11:14, 박민수 : ㅋㅋㅋㅋㅋ 4월 되면 나이도 한 살 더 먹지
+2026년 4월 4일 오후 11:15, 이영희 : ㅋㅋㅋㅋㅋㅋ
+2026년 4월 4일 오후 11:20, 김철수 : 나도 벌써 4월인 거 실감 안 나
+2026년 4월 4일 오후 11:22, 이영희 : 다들 4월 계획?
+2026년 4월 4일 오후 11:23, 김철수 : 진짜 운동 시작
+2026년 4월 4일 오후 11:24, 이영희 : 그건 매달 시작 중이잖아 ㅋㅋ
+2026년 4월 4일 오후 11:25, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 4월 4일 오후 11:40, 최지우 : 삭제된 메시지입니다.
+2026년 4월 4일 오후 11:41, 이영희 : 지우 방금 뭐라고 썼다 지운 거야 ㅋㅋ
+2026년 4월 4일 오후 11:43, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 4월 19일 오후 2:02, 이영희 : 날씨 진짜 좋다 🌷 다들 어디 있어?
+2026년 4월 19일 오후 2:10, 박민수 : ㅋㅋㅋ 집
+2026년 4월 19일 오후 2:11, 이영희 : 집에만 있으면 몸에 나쁨! 나가!!
+2026년 4월 19일 오후 2:13, 박민수 : ㅋㅋㅋㅋㅋㅋ 나가기 귀찮음
+2026년 4월 19일 오후 2:40, 김철수 : 나는 카페 왔는데 자리가 없어
+2026년 4월 19일 오후 2:42, 이영희 : 인기 많아서 그럼 ㅋㅋ 빨리 앉아!
+2026년 4월 19일 오후 5:15, 최지우 : 저는 오늘 도서관 갔다가 밀린 책 두 권이나 사버렸어요. 날이 좋아서 그런지 사람도 많더라고요.
+2026년 4월 19일 오후 5:20, 박민수 : ㅋㅋㅋㅋㅋ 책 두 권 사면 다 읽어? ㅋㅋㅋ
+2026년 5월 1일 오후 6:10, 이영희 : 드디어 연휴 시작!!! 🎉🎉 다들 뭐 해?
+2026년 5월 1일 오후 6:12, 박민수 : ㅋㅋㅋㅋㅋㅋ 집에서 뒹굴거림
+2026년 5월 1일 오후 6:13, 이영희 : 5일 내내 뒹굴거릴 거야? ㅋㅋ
+2026년 5월 1일 오후 6:14, 박민수 : ㅋㅋㅋㅋㅋ 계획 세우는 것도 귀찮음
+2026년 5월 1일 오후 6:20, 김철수 : 나는 게임 패치날이라 밤새 할듯
+2026년 5월 1일 오후 6:21, 이영희 : 너는 연휴도 주말도 없구나 😂
+2026년 5월 1일 오후 6:23, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 5월 1일 오후 7:30, 최지우 : 저는 내일 친구 결혼식이라 일찍 자야 해요. 다들 연휴 맛있게 보내세요!
+2026년 5월 1일 오후 11:40, 이영희 : 다들 잘 자!! 내일 소식 전해줘 💤
+2026년 5월 1일 오후 11:42, 박민수 : ㅋㅋㅋㅋ 굿나잇
+2026년 5월 2일 오전 10:02, 이영희 : 굿모닝 ☀️ 오늘 어디 갈 거야?
+2026년 5월 2일 오전 10:20, 박민수 : ㅋㅋㅋㅋ 늦잠 자다 일어남
+2026년 5월 2일 오전 10:21, 이영희 : 역시 예상대로 ㅋㅋ
+2026년 5월 2일 오전 10:25, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ
+2026년 5월 2일 오후 3:10, 김철수 : 나 아직 침대에 있는 거 비밀
+2026년 5월 2일 오후 3:12, 이영희 : ㅋㅋㅋㅋㅋ 오후 3시에?? 😳
+2026년 5월 3일 오후 12:30, 이영희 : 오늘 날씨 미쳤다 진짜 🌤️
+2026년 5월 3일 오후 12:33, 박민수 : ㅋㅋㅋㅋ 나가기 좋은 날
+2026년 5월 3일 오후 12:34, 이영희 : 어제 못 나간 사람들 오늘은 나가자!
+2026년 5월 3일 오후 12:36, 김철수 : 방금 일어남
+2026년 5월 3일 오후 12:37, 이영희 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 5월 3일 오후 2:05, 박민수 : ㅋㅋㅋㅋ 나 지금 편의점 삼각김밥 사 왔음
+2026년 5월 3일 오후 2:06, 이영희 : 연휴에 삼각김밥?! 😂
+2026년 5월 3일 오후 7:40, 최지우 : 다들 연휴 잘 보내고 계신가요? 저는 어제 결혼식 다녀와서 오늘은 집에서 푹 쉬었어요.
+2026년 5월 4일 오후 1:02, 이영희 : 오늘 어린이날 전날인데 다들 뭐 해? ㅋㅋ
+2026년 5월 4일 오후 1:15, 박민수 : ㅋㅋㅋㅋ 어린이가 아니라서 아무것도 안 함
+2026년 5월 4일 오후 1:16, 이영희 : 민수는 마음이 어린이잖아 😆
+2026년 5월 4일 오후 1:18, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 5월 4일 오후 9:30, 김철수 : 다들 내일 뭐 해
+2026년 5월 4일 오후 9:33, 이영희 : 나는 소풍 갈 거야! 🧺
+2026년 5월 5일 오전 10:10, 이영희 : 어린이날이다!! 다들 어린이처럼 신나게 놀자 🎈
+2026년 5월 5일 오전 10:20, 박민수 : ㅋㅋㅋㅋㅋ 좋아
+2026년 5월 5일 오전 11:02, 김철수 : 안 그래도 어린이 같다고 어제 들었는데 ㅋㅋ
+2026년 5월 5일 오전 11:03, 이영희 : ㅋㅋㅋㅋㅋㅋ
+2026년 5월 5일 오후 1:30, 이영희 : 사진
+2026년 5월 5일 오후 1:31, 박민수 : ㅋㅋㅋㅋㅋ 어디야 여기
+2026년 5월 5일 오후 1:32, 이영희 : 한강! 사람 엄청 많아
+2026년 5월 5일 오후 1:33, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ 나중에 갈게
+2026년 5월 5일 오후 8:05, 최지우 : 사진이 정말 예쁘네요! 저도 오늘 조카랑 놀이공원 다녀왔어요.
+2026년 5월 5일 오후 8:07, 이영희 : 지우 고생했겠다 ㅋㅋ
+2026년 5월 6일 오후 2:00, 이영희 : 연휴도 이제 이틀 남았다... 현실 도피 중 😇
+2026년 5월 6일 오후 2:10, 박민수 : ㅋㅋㅋㅋㅋ 도피 금지
+2026년 5월 6일 오후 2:11, 이영희 : 민수는 연휴 내내 집에 있었으면서 ㅋㅋ
+2026년 5월 6일 오후 2:12, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 5월 6일 오후 9:20, 김철수 : 나는 오늘 일찍 잘 거야 (진짜)
+2026년 5월 6일 오후 9:21, 이영희 : 거짓말 ㅋㅋ
+2026년 5월 7일 오전 8:02, 이영희 : 연휴 마지막 날!! 다들 내일 출근 준비 🫠
+2026년 5월 7일 오전 8:15, 박민수 : ㅋㅋㅋㅋ 말하지 마
+2026년 5월 7일 오후 12:20, 김철수 : 어제 일찍 잤는데도 피곤하다
+2026년 5월 7일 오후 12:21, 이영희 : ㅋㅋㅋㅋ 그건 너무 많이 자서 그래
+2026년 5월 7일 오후 9:40, 박민수 : ㅋㅋㅋㅋㅋ 내일 출근하기 싫다
+2026년 5월 7일 오후 9:42, 이영희 : 다들 내일 출근 화이팅! 아자아자 💪
+2026년 5월 7일 오후 9:44, 김철수 : 화이팅
+2026년 6월 3일 오후 11:32, 이영희 : 6월!! 여름 시작 ☀️🍉
+2026년 6월 3일 오후 11:35, 박민수 : ㅋㅋㅋㅋ 벌써 덥다
+2026년 6월 3일 오후 11:36, 이영희 : 내일 점심 뭐 먹어?
+2026년 6월 3일 오후 11:40, 박민수 : ㅋㅋㅋㅋ 냉면
+2026년 6월 3일 오후 11:41, 이영희 : 나도 냉면!! 🧊
+2026년 6월 3일 오후 11:43, 김철수 : 나도
+2026년 6월 3일 오후 11:44, 이영희 : 3인 냉면단 결성 🍜
+2026년 6월 3일 오후 11:45, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 6월 4일 오전 12:30, 최지우 : 저는 오늘 점심에 냉면 먹었는데 양이 좀 적어서 아쉬웠어요. 밥도 함께 먹었어야 했나봐요 ㅋㅋ
+2026년 6월 4일 오전 12:32, 이영희 : ㅋㅋㅋㅋ 지우는 탄수화물 필수
+2026년 6월 4일 오전 12:35, 김철수 : 다들 안 자?
+2026년 6월 14일 오전 1:10, 김철수 : 새벽 감성 ㅋㅋ
+2026년 6월 14일 오전 1:14, 박민수 : ㅋㅋㅋㅋㅋ 또 시작이네
+2026년 6월 14일 오전 1:15, 김철수 : 민수 아직 안 잤네 ㅋㅋ
+2026년 6월 14일 오전 1:16, 박민수 : ㅋㅋㅋㅋㅋ 자려다 폰 봤지
+2026년 6월 14일 오전 1:20, 김철수 : 다들 새벽에 하나 둘 나타난다
+2026년 6월 14일 오전 1:24, 이영희 : 나도 안 잤다!! ㅋㅋ
+2026년 6월 14일 오전 1:26, 김철수 : 이 시간만 되면 다들 모여 ㅋㅋ
+2026년 6월 14일 오전 1:30, 박민수 : ㅋㅋㅋㅋㅋㅋ 새벽의 지배자 철수
+2026년 6월 14일 오전 1:32, 이영희 : 진짜 새벽마다 여기 있네 ㅋㅋ
+2026년 6월 14일 오전 1:41, 김철수 : ㅋㅋㅋㅋ 나는 이제 자야지
+2026년 6월 20일 오후 6:58, 박민수 님이 김영훈 님을 초대했습니다.
+2026년 6월 20일 오후 7:01, 김영훈 님이 나갔습니다.
+2026년 6월 20일 오후 7:05, 이영희 : 내일 장마 시작이라던데 우산 챙겨!! ☔
+2026년 6월 20일 오후 7:09, 박민수 : ㅋㅋㅋㅋㅋ 알겠어
+2026년 6월 20일 오후 7:10, 이영희 : 민수는 우산 잘 안 챙기잖아 ㅋㅋ
+2026년 6월 20일 오후 7:12, 박민수 : ㅋㅋㅋㅋㅋㅋ 들켰다
+2026년 6월 20일 오후 7:14, 김철수 : 집 신발장에 우산 3개 있는 사람 나
+2026년 6월 20일 오후 7:15, 이영희 : ㅋㅋㅋㅋㅋ 근데 왜 안 챙겨
+2026년 6월 20일 오후 9:40, 최지우 : 비 오는 날은 책 읽기 딱 좋더라고요. 다들 우산 꼭 챙기세요.
+2026년 6월 20일 오후 9:41, 박민수 : ㅋㅋㅋㅋㅋ 지우는 매번 결론이 어른스럽다
+2026년 7월 11일 오후 2:10, 이영희 : 폭염 시작… 다들 물 마셔 💧
+2026년 7월 11일 오후 2:12, 박민수 : ㅋㅋㅋㅋㅋ 나 지금 에어컨 앞
+2026년 7월 11일 오후 2:13, 이영희 : 에어컨 앞 민수 🧊
+2026년 7월 11일 오후 2:15, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ
+2026년 7월 11일 오후 2:40, 김철수 : 난 밖인데 죽을 것 같다
+2026년 7월 11일 오후 2:41, 이영희 : 어디야?
+2026년 7월 11일 오후 2:42, 김철수 : 편의점
+2026년 7월 11일 오후 6:30, 최지우 : 이 더위에 밖에 계셨어요? 얼른 실내로 들어가세요!
+2026년 7월 11일 오후 6:33, 이영희 : 지우 엄마 같다 ㅋㅋㅋ
+2026년 7월 25일 오후 8:01, 이영희 : 다들 여름휴가 계획 있어? 🏖️
+2026년 7월 25일 오후 8:05, 박민수 : ㅋㅋㅋㅋㅋ 없음
+2026년 7월 25일 오후 8:06, 이영희 : 역시 민수 ㅋㅋ
+2026년 7월 25일 오후 8:08, 김철수 : 나도 없음
+2026년 7월 25일 오후 8:09, 이영희 : 둘 다 뭐 하냐 ㅋㅋㅋ
+2026년 7월 25일 오후 8:11, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ 집에서 에어컨
+2026년 7월 25일 오후 8:14, 이영희 : 나는 8월에 바다 간다!! 🌊
+2026년 7월 25일 오후 8:15, 김철수 : 부럽다
+2026년 7월 25일 오후 8:16, 박민수 : ㅋㅋㅋㅋ 사진 많이 찍어 와
+2026년 7월 25일 오후 11:30, 김철수 : 나 이제 게임 켰다
+2026년 7월 25일 오후 11:31, 이영희 : 새벽까지 하지 말고 좀 자!! 😤
+2026년 7월 25일 오후 11:33, 박민수 : ㅋㅋㅋㅋㅋㅋ 말은 심한데 정답임
+2026년 7월 30일 오후 9:10, 이영희 : 휴가 D-2 🎒 준비물 뭐 챙겨?
+2026년 7월 30일 오후 9:12, 박민수 : ㅋㅋㅋㅋㅋ 선크림
+2026년 7월 30일 오후 9:13, 이영희 : 당연하지 ㅋㅋ
+2026년 7월 30일 오후 9:20, 김철수 : 수영복
+2026년 7월 30일 오후 9:21, 이영희 : 둘 다 정답인데 왜 나는 아직 짐도 안 쌌지 😱
+2026년 7월 30일 오후 11:50, 최지우 : 바다는 모자와 선크림이 필수예요. 시원하게 잘 다녀오세요!
+2026년 8월 8일 오후 3:02, 이영희 : 바다 왔다!!! 🌊☀️
+2026년 8월 8일 오후 3:03, 이영희 : 사진
+2026년 8월 8일 오후 3:05, 박민수 : ㅋㅋㅋㅋㅋ 와 부럽다
+2026년 8월 8일 오후 3:06, 이영희 : 물이 너무 좋아 🏄‍♀️
+2026년 8월 8일 오후 3:08, 김철수 : 거기 날씨 어때
+2026년 8월 8일 오후 3:09, 이영희 : 완전 맑음!! 30도!!
+2026년 8월 8일 오후 3:10, 박민수 : ㅋㅋㅋㅋㅋ 나도 가고 싶다
+2026년 8월 8일 오후 3:11, 이영희 : 다음엔 같이 가자 진짜! 🎉
+2026년 8월 8일 오후 3:15, 김철수 : 물놀이 할 때는 꼭 튜브 챙겨
+2026년 8월 8일 오후 3:16, 이영희 : 알겠습니다 ㅋㅋ
+2026년 8월 15일 오후 1:20, 이영희 : 다들 오늘 뭐 하면서 보내? ㅋㅋ
+2026년 8월 15일 오후 1:23, 박민수 : ㅋㅋㅋㅋ 집에 있음
+2026년 8월 15일 오후 1:24, 이영희 : 민수는 집이 제일 좋은가보다 ㅋㅋ
+2026년 8월 15일 오후 1:26, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ 세상 편하니까
+2026년 8월 15일 오후 1:30, 김철수 : 나는 오늘 동네 산책
+2026년 8월 15일 오후 1:31, 이영희 : 오 좋아! 사진 찍어와 📷
+2026년 8월 15일 오후 1:32, 김철수 : ㅋㅋㅋ 알겠어
+2026년 8월 15일 오후 7:45, 최지우 : 광복절인데 다들 의미 있게 보내셨나요? 저는 집에서 영화를 봤어요.
+2026년 8월 15일 오후 7:47, 이영희 : 지우 추천 영화 있음? 🎬
+2026년 8월 22일 오후 9:05, 김철수 : 여름이 벌써 끝나가네
+2026년 8월 22일 오후 9:10, 이영희 : 아직 8월이야!! 🍧
+2026년 8월 22일 오후 9:11, 박민수 : ㅋㅋㅋㅋㅋ 곧 추석
+2026년 8월 22일 오후 9:12, 이영희 : 말 하지 마 ㅋㅋㅋ 일찍 간다
+2026년 8월 22일 오후 9:15, 김철수 : 추석엔 전 부쳐야 하는데
+2026년 8월 22일 오후 9:16, 이영희 : 철수는 전 부칠 줄 알지?
+2026년 8월 22일 오후 9:17, 김철수 : 계란 후라이까지는 가능
+2026년 8월 22일 오후 9:18, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 9월 12일 오전 10:02, 이영희 : 짜잔!! 오늘은 우리 민수 생일이다 🎉🎂 생일 축하해!!!
+2026년 9월 12일 오전 10:03, 이영희 : 사진
+2026년 9월 12일 오전 10:10, 박민수 : ㅋㅋㅋㅋㅋㅋ 어 이거 뭔데
+2026년 9월 12일 오전 10:11, 이영희 : 생일 케이크 찾아봤어 ㅋㅋ
+2026년 9월 12일 오전 10:12, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ 고마워!!
+2026년 9월 12일 오전 10:15, 김철수 : 민수 생일이었어?? 생일 축하해 ㅋㅋㅋ
+2026년 9월 12일 오전 10:16, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ 고마워 친구들
+2026년 9월 12일 오전 10:20, 이영희 : 저녁에 다 같이 모이자!! 🍖
+2026년 9월 12일 오전 10:22, 박민수 : ㅋㅋㅋㅋㅋ 좋아 좋아!!
+2026년 9월 12일 오전 10:25, 김철수 : 나도 갈게!! 어디서?
+2026년 9월 12일 오전 10:26, 이영희 : 7시에 맛집! 삼겹살 어때? 🥓
+2026년 9월 12일 오전 10:27, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ 삼겹살 좋지!!
+2026년 9월 12일 오전 10:30, 김철수 : ㅇㅋ
+2026년 9월 12일 오전 11:30, 최지우 : 민수님 생일 진심으로 축하드려요! 시간이 맞으면 저도 저녁 자리에 꼭 가고 싶습니다.
+2026년 9월 12일 오전 11:31, 이영희 : 당연히 와야지!! 🎉
+2026년 9월 12일 오후 12:10, 박민수 : ㅋㅋㅋㅋㅋㅋ 지우님도 오세요!!
+2026년 9월 12일 오후 6:50, 이영희 : 다들 뭐 입고 와? 나 지금 준비 중 ㅋㅋ
+2026년 9월 12일 오후 7:02, 김철수 : 나도 지금 출발!
+2026년 9월 12일 오후 7:05, 이영희 : 나도 출발! ㅋㅋ
+2026년 9월 12일 오후 7:33, 박민수 : ㅋㅋㅋㅋㅋ 나 먼저 도착함
+2026년 9월 12일 오후 7:35, 이영희 : 역시 생일자는 먼저!
+2026년 9월 12일 오후 7:40, 김철수 : 나 도착
+2026년 9월 12일 오후 7:45, 최지우 : 저는 조금 늦을 것 같아요. 먼저 드시고 계세요!
+2026년 9월 12일 오후 8:10, 박민수 : ㅋㅋㅋㅋㅋ 삼겹살 맛있다
+2026년 9월 12일 오후 8:11, 이영희 : 민수 생일 축하해 다시 한번 🥳
+2026년 9월 12일 오후 8:12, 김철수 : ㅋㅋㅋ 생일자 한 잔 받아!
+2026년 9월 12일 오후 8:15, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ 감사합니다!!
+2026년 9월 12일 오후 8:20, 이영희 : 케익 나왔다!! 사진
+2026년 9월 12일 오후 8:21, 박민수 : ㅋㅋㅋㅋㅋㅋ 너무 맛있어
+2026년 9월 12일 오후 8:22, 김철수 : ㅋㅋㅋ 초가 어찌 그리 많냐
+2026년 9월 12일 오후 10:50, 최지우 : 다들 즐거워 보여서 좋네요. 합류가 늦어서 죄송해요!
+2026년 9월 12일 오후 11:42, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ 얼굴 빨간 거 봐
+2026년 9월 12일 오후 11:44, 이영희 : 민수 얼굴 사과 같다 🍎
+2026년 9월 12일 오후 11:46, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 9월 12일 오후 11:50, 김철수 : 오늘 진짜 재밌었다 ㅋㅋ
+2026년 9월 12일 오후 11:52, 이영희 : 다음 주에 또 모이자 ㅋㅋ
+2026년 9월 27일 오후 11:10, 이영희 : 추석 지나고 나니 몸무게가…. 😱
+2026년 9월 27일 오후 11:12, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 9월 27일 오후 11:14, 김철수 : 나도 전을 너무 많이 먹었어
+2026년 9월 27일 오후 11:15, 이영희 : 우리 내일부터 다시 관리하자 ㅋㅋ
+2026년 9월 27일 오후 11:16, 박민수 : ㅋㅋㅋㅋㅋ 내일부터
+2026년 9월 27일 오후 11:17, 이영희 : 어제도 그렇게 말했음 ㅋㅋ
+2026년 9월 27일 오후 11:50, 최지우 : 저는 추석에 가족들과 오랜만에 함께 시간을 보내서 좋았어요.
+2026년 10월 3일 오전 9:02, 이영희 : 개천절이다!! 다들 쉬는 날 뭐 해? ㅋㅋ
+2026년 10월 3일 오전 9:05, 박민수 : ㅋㅋㅋㅋㅋ 낮잠 예정
+2026년 10월 3일 오전 9:06, 이영희 : 아침 9시에 낮잠 예정이라니 ㅋㅋ
+2026년 10월 3일 오전 9:07, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ 계획은 중요함
+2026년 10월 3일 오전 9:20, 김철수 : 나 어제 밤새서 지금 잠
+2026년 10월 3일 오전 9:21, 이영희 : 자는 사람에게 말하지 말자 ㅋㅋ
+2026년 10월 3일 오후 1:20, 김철수 : 방금 일어남
+2026년 10월 3일 오후 1:21, 이영희 : ㅋㅋㅋㅋㅋㅋㅋㅋ 왜 12시에 못 일어나!
+2026년 10월 3일 오후 1:22, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 10월 3일 오후 5:40, 최지우 : 가을이 깊어지고 있네요. 환절기 감기 조심하세요!
+2026년 10월 9일 오전 8:40, 이영희 : 한글날이다!! 📖 우리 말 우리 글 사랑하자 ㅋㅋ
+2026년 10월 9일 오전 8:45, 박민수 : ㅋㅋㅋㅋㅋ 갑자기 애국자
+2026년 10월 9일 오전 8:46, 이영희 : 민수는 어제도 ㅋㅋ만 10개 썼잖아 ㅋㅋ
+2026년 10월 9일 오전 8:47, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 10월 9일 오전 8:50, 김철수 : 어제 ㅋㅋ 쓴 게 몇 개야 ㅋㅋ
+2026년 10월 9일 오전 8:52, 이영희 : 스무 개 넘음
+2026년 10월 9일 오전 10:20, 최지우 : 한글날이라니, 맞춤법 검사기를 한 번 켜 보는 것도 좋겠네요.
+2026년 10월 9일 오전 10:22, 이영희 : 지우도 가끔은 ㅋㅋ 써 봐 ㅋㅋ
+2026년 10월 9일 오전 10:23, 최지우 : ㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 10월 18일 오전 12:30, 김철수 : 다들 뭐 해 ㅋㅋ
+2026년 10월 18일 오전 12:33, 박민수 : ㅋㅋㅋㅋ 유튜브 보는 중
+2026년 10월 18일 오전 12:35, 김철수 : 나는 게임 켰다 ㅋㅋ
+2026년 10월 18일 오전 12:40, 이영희 : 너 오늘도 새벽까지 할 거야? 😤
+2026년 10월 18일 오전 12:42, 김철수 : 한 판만 더
+2026년 10월 18일 오전 1:30, 김철수 : 아 졌다
+2026년 10월 18일 오전 1:31, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 10월 18일 오전 1:33, 김철수 : 한 판만 더
+2026년 10월 18일 오전 1:35, 이영희 : 그거 몇 번째 한 판이야 ㅋㅋ
+2026년 10월 18일 오전 2:05, 김철수 : 아 이제 진짜 잘 거야
+2026년 10월 24일 오후 6:02, 이영희 : 너무 추워졌다 🧣 다들 감기 조심!
+2026년 10월 24일 오후 6:10, 박민수 : ㅋㅋㅋㅋ 이제 패딩 꺼낼 때
+2026년 10월 24일 오후 6:11, 이영희 : 벌써?! 아직 10월이야 😱
+2026년 10월 24일 오후 6:13, 박민수 : ㅋㅋㅋㅋㅋ 찬바람 맛집이야
+2026년 10월 24일 오후 6:20, 김철수 : 나는 오늘 밤에 핫초코 사 왔다
+2026년 10월 24일 오후 6:21, 이영희 : 분위기 있게 ㅋㅋ
+2026년 10월 24일 오후 9:50, 최지우 : 감기 조심하세요. 저도 따뜻한 차 한 잔 마시고 일찍 잘게요.
+2026년 11월 7일 오후 1:03, 이영희 : 다들 11월인 거 실감 나? 😨
+2026년 11월 7일 오후 1:05, 박민수 : ㅋㅋㅋㅋㅋ 아니
+2026년 11월 7일 오후 1:06, 이영희 : 나는 연말 계획 세우고 있어 ㅋㅋ
+2026년 11월 7일 오후 1:08, 김철수 : 연말 계획? 뭐뭐
+2026년 11월 7일 오후 1:09, 이영희 : 1. 연말 정산 2. 다이어트 3. 여행
+2026년 11월 7일 오후 1:10, 김철수 : 3번 빼고 다 매년 하던 거네
+2026년 11월 7일 오후 1:11, 이영희 : ㅋㅋㅋㅋㅋㅋ 팩트로 때리지 마!!
+2026년 11월 7일 오후 1:12, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 11월 7일 오후 4:30, 최지우 : 연말 정산은 정말 이맘때부터 준비해야 하더라고요.
+2026년 11월 22일 오후 8:02, 이영희 : 오늘 첫눈 왔대!! 🌨️
+2026년 11월 22일 오후 8:05, 박민수 : ㅋㅋㅋㅋㅋ 어디서??
+2026년 11월 22일 오후 8:06, 이영희 : 저녁 뉴스에 나온다고 ㅋㅋ
+2026년 11월 22일 오후 8:10, 김철수 : 나 방금 창밖 봤는데 진짜 오고 있다
+2026년 11월 22일 오후 8:11, 이영희 : ㅋㅋㅋㅋㅋㅋ 오 와!!
+2026년 11월 22일 오후 8:13, 박민수 : ㅋㅋㅋㅋㅋ 아 진짜?
+2026년 11월 22일 오후 8:14, 이영희 : 민수는 바깥구경도 안 하는구나 ㅋㅋ
+2026년 11월 22일 오후 8:15, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 11월 22일 오후 8:20, 김철수 : 첫눈 사진 찍었는데
+2026년 11월 22일 오후 8:21, 김철수 : 사진
+2026년 11월 22일 오후 9:50, 최지우 : 첫눈 사진 잘 봤어요! 올해도 어김없이 첫눈이 오네요.
+2026년 12월 24일 오후 6:02, 이영희 : 내일이 크리스마스!! 🎄🎁 다들 뭐 해?
+2026년 12월 24일 오후 6:05, 박민수 : ㅋㅋㅋㅋㅋ 집에서 영화
+2026년 12월 24일 오후 6:06, 이영희 : 민수는 정말 매년 똑같다 ㅋㅋ
+2026년 12월 24일 오후 6:07, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋ 일관성이 미덕
+2026년 12월 24일 오후 6:10, 김철수 : 나는 치킨 시켜 먹을 것 같다
+2026년 12월 24일 오후 6:11, 이영희 : 크리스마스에 치킨 ㅋㅋㅋㅋ
+2026년 12월 24일 오후 6:13, 김철수 : 크리스마스니까 더 맛있어
+2026년 12월 24일 오후 6:40, 최지우 : 내일은 눈이 올 수도 있다고 하더라고요. 다들 따뜻하게 입고 다니세요!
+2026년 12월 24일 오후 8:20, 이영희 : 나는 케이크 예약함!! 🍰
+2026년 12월 24일 오후 8:22, 박민수 : ㅋㅋㅋㅋㅋ 누구 거?
+2026년 12월 24일 오후 8:23, 이영희 : 내가 먹을 거 ㅋㅋ
+2026년 12월 24일 오후 8:25, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ
+2026년 12월 25일 오전 9:02, 이영희 : 메리 크리스마스!! 🎄✨
+2026년 12월 25일 오전 9:10, 박민수 : ㅋㅋㅋㅋ 메리 크리스마스!!
+2026년 12월 25일 오전 9:12, 김철수 : 메리 크리스마스 ㅋㅋ
+2026년 12월 25일 오전 9:13, 이영희 : 다들 선물 받았어? 🎁
+2026년 12월 25일 오전 9:15, 박민수 : ㅋㅋㅋㅋ 아무도 안 줌
+2026년 12월 25일 오전 9:16, 이영희 : 내가 마음으로 선물 줄게 ㅋㅋ
+2026년 12월 25일 오전 9:17, 박민수 : ㅋㅋㅋㅋㅋㅋㅋㅋ 감사합니다
+2026년 12월 25일 오후 12:30, 김철수 : 나는 아까 치킨 먹었다
+2026년 12월 25일 오후 12:31, 이영희 : 아침부터 치킨?! ㅋㅋㅋ
+2026년 12월 25일 오후 12:33, 김철수 : 크리스마스니까
+2026년 12월 25일 오후 1:20, 최지우 : 저는 가족들과 오붓하게 점심을 먹었어요. 모두 따뜻한 성탄절 보내세요!
+2026년 12월 25일 오후 7:02, 이영희 : 오늘 케이크 너무 맛있었음 🍰 사진
+2026년 12월 25일 오후 7:05, 박민수 : ㅋㅋㅋㅋㅋ 사진 보여줘
+2026년 12월 25일 오후 7:06, 이영희 : 사진
+2026년 12월 25일 오후 7:08, 김철수 : ㅋㅋㅋㅋ 진짜 크다
+2026년 12월 25일 오후 7:10, 박민수 : ㅋㅋㅋㅋㅋㅋㅋ 침 고인다
+2026년 12월 25일 오후 11:20, 김철수 : 2026년도 이제 며칠 안 남았네
+2026년 12월 25일 오후 11:22, 이영희 : 내년 결산은 더 재미있겠지? ㅋㅋ
+2026년 12월 25일 오후 11:24, 박민수 : ㅋㅋㅋㅋㅋㅋ 우리 꼭 다시 오자
+</script>
+<script id="ktw-app">
+/* ==========================================================================
+   kakaotalk-wrapped · 화면 그리기 · 공유 카드 캔버스 · 이벤트
+   모든 분석은 이 기기 안에서만. 네트워크 요청은 하나도 보내지 않는다.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var KTW = window.KTW;
+  if (!KTW) return;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  var els = {
+    home: $('#view-home'), loading: $('#view-loading'), result: $('#view-result'),
+    fileInput: $('#fileInput'), demoBtn: $('#demoBtn'), homeError: $('#homeError'),
+    loadingText: $('#loadingText'),
+    backBtn: $('#backBtn'), yearChips: $('#yearChips'),
+    rTag: $('#rTag'), rFile: $('#rFile'), rTitle: $('#rTitle'), rSummary: $('#rSummary'),
+    totalLabel: $('#totalLabel'), totalNum: $('#totalNum'), statGrid: $('#statGrid'),
+    hourPeak: $('#hourPeak'), hourBars: $('#hourBars'),
+    monthPeak: $('#monthPeak'), monthBars: $('#monthBars'), monthAxis: $('#monthAxis'),
+    rNote: $('#rNote'),
+    boardSection: $('#boardSection'), board: $('#board'),
+    awardsSection: $('#awardsSection'), awards: $('#awards'),
+    quotesSection: $('#quotesSection'), quotes: $('#quotes'),
+    shareCanvas: $('#shareCanvas'), saveLink: $('#saveLink'), shareBtn: $('#shareBtn'), shareHint: $('#shareHint'),
+    againBtn: $('#againBtn'), toast: $('#toast')
+  };
+
+  var state = {
+    all: [], parsedStats: null, years: [], year: null, analysis: null,
+    fileName: '', isDemo: false,
+    cardUrl: null, cardFile: null, numRaf: 0
+  };
+  var sampleText = null;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ------------------------------------------------------------ 기본 도우미 */
+  function showView(name) {
+    els.home.hidden = name !== 'home';
+    els.loading.hidden = name !== 'loading';
+    els.result.hidden = name !== 'result';
+  }
+  function showError(msg) { els.homeError.textContent = msg; els.homeError.hidden = false; }
+  function clearError() { els.homeError.hidden = true; els.homeError.textContent = ''; }
+
+  var toastTimer = 0;
+  function toast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { els.toast.classList.remove('show'); }, 2400);
+  }
+
+  /* ---------------------------------------------------------------- 불러오기 */
+  function decodeChatBuffer(buf) {
+    var utf8 = '';
+    try { utf8 = new TextDecoder('utf-8').decode(buf); } catch (e) { utf8 = ''; }
+    var bad = (utf8.match(/\uFFFD/g) || []).length;
+    if (bad > 3) {
+      try {
+        var alt = new TextDecoder('euc-kr').decode(buf);
+        var altBad = (alt.match(/\uFFFD/g) || []).length;
+        if (altBad < bad) return alt;
+      } catch (e2) { /* TextDecoder가 euc-kr을 모르면 그냥 utf-8 */ }
+    }
+    return utf8;
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    clearError();
+    if (file.size > 60 * 1024 * 1024) {
+      showError('파일이 60MB보다 커요. 카톡에서 기간을 나눠 내보내서 올려 주세요.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = decodeChatBuffer(reader.result);
+      loadText(text, file.name || '카톡 대화.txt', false);
+    };
+    reader.onerror = function () { showError('파일을 읽지 못했어요. 다시 한 번 골라 주세요.'); };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function loadText(text, fileName, isDemo) {
+    clearError();
+    if (isDemo) { finishLoad(text, fileName, isDemo); return; }   // 예시는 바로 결과로
+    els.loadingText.textContent = '카톡 영수증 뽑는 중…';
+    showView('loading');
+    window.scrollTo(0, 0);
+    setTimeout(function () { finishLoad(text, fileName, isDemo); }, 300);
+  }
+
+  function finishLoad(text, fileName, isDemo) {
+    var parsed = null;
+    try { parsed = KTW.parseKakaoText(text); } catch (e) { parsed = null; }
+    if (!parsed || !parsed.messages.length) {
+      showView('home');
+      showError('이 파일에서는 카톡 대화를 찾지 못했어요. 카톡방 → 설정 → 대화 내용 내보내기 → "텍스트 메시지만 보내기"로 저장한 .txt 파일인지 확인해 주세요.');
+      return;
+    }
+    state.parsedStats = parsed.stats;
+    state.all = parsed.messages;
+    state.years = KTW.getYears(parsed.messages);
+    state.year = state.years.indexOf(2026) !== -1 ? 2026 : null;
+    state.fileName = fileName || '카톡 대화';
+    state.isDemo = !!isDemo;
+    renderResult(true);
+    showView('result');
+    window.scrollTo(0, 0);
+  }
+
+  function goHome() {
+    showView('home');
+    clearError();
+    els.fileInput.value = '';
+    window.scrollTo(0, 0);
+  }
+
+  /* ------------------------------------------------------------------ 결과 */
+  function renderResult(animate) {
+    var msgs = KTW.filterYear(state.all, state.year);
+    var a = KTW.analyze(msgs);
+    if (!a) { showView('home'); showError('선택한 기간에는 대화가 없어요.'); return; }
+    state.analysis = a;
+
+    renderChips();
+    renderReceipt(a, animate);
+    renderBoard(a);
+    renderAwards(a);
+    renderQuotes(a);
+    drawCard(a);
+    exportCardBlob(a);
+    revealSections(!!animate);
+  }
+
+  function revealSections(animate) {
+    $$('.rise-target', els.result).forEach(function (node) {
+      node.classList.remove('rise');
+      node.style.animationDelay = '';
+    });
+    if (!animate || reduceMotion) return;
+    void els.result.offsetWidth;
+    $$('.rise-target', els.result).forEach(function (node, i) {
+      node.style.animationDelay = (40 + i * 80) + 'ms';
+      node.classList.add('rise');
+    });
+  }
+
+  function renderChips() {
+    var box = els.yearChips;
+    box.textContent = '';
+    var years = state.years.slice(0, 4);   // 연도가 아주 많으면 최근 4개만
+    years.forEach(function (y) {
+      var b = el('button', 'chip', y + '년');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', state.year === y ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        if (state.year === y) return;
+        state.year = y;
+        renderResult(false);
+      });
+      box.appendChild(b);
+    });
+    if (state.years.length > 4) {
+      var more = el('span', 'chip-more', '+' + (state.years.length - 4) + '개년');
+      more.style.cssText = 'align-self:center;font-size:11px;color:var(--ink-3);font-weight:700';
+      more.title = '오래된 연도는 "전체 기간"으로 볼 수 있어요';
+      box.appendChild(more);
+    }
+    var allBtn = el('button', 'chip', '전체 기간');
+    allBtn.type = 'button';
+    allBtn.setAttribute('aria-pressed', state.year === null ? 'true' : 'false');
+    allBtn.addEventListener('click', function () {
+      if (state.year === null) return;
+      state.year = null;
+      renderResult(false);
+    });
+    box.appendChild(allBtn);
+  }
+
+  function animateNumber(node, to, animate) {
+    if (state.numRaf) { cancelAnimationFrame(state.numRaf); state.numRaf = 0; }
+    if (!animate || reduceMotion || to <= 0) { node.textContent = KTW.fmtInt(to); return; }
+    var start = null, dur = 900;
+    node.textContent = '0';
+    function tick(ts) {
+      if (start == null) start = ts;
+      var p = Math.min(1, (ts - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      node.textContent = KTW.fmtInt(Math.round(to * eased));
+      if (p < 1) state.numRaf = requestAnimationFrame(tick);
+      else state.numRaf = 0;
+    }
+    state.numRaf = requestAnimationFrame(tick);
+  }
+
+  function renderReceipt(a, animate) {
+    var isYear = state.year != null;
+    var yearLabel = isYear ? state.year + '년' : '전체 기간';
+
+    els.rTag.textContent = yearLabel + ' 결산 영수증';
+    els.rTitle.textContent = yearLabel + ' 우리 카톡방 결산';
+    els.rFile.textContent = state.isDemo ? '예시 대화 · 4인 단톡방' : state.fileName;
+    els.rFile.title = els.rFile.textContent;
+    els.totalLabel.textContent = yearLabel + ' 오간 메시지';
+
+    var bd = a.busiestDay;
+    var dayStr = KTW.dateLabel(bd.y, bd.mo, bd.d);
+    var sum = yearLabel + ', 우리 방에서 ' + KTW.fmtInt(a.total) + '개의 메시지가 오갔어요. '
+      + dayStr + '이 가장 떠들썩했고(' + KTW.fmtInt(bd.count) + '개), '
+      + KTW.hourLabel(a.topHour) + '에 다들 몰려왔어요.';
+    if (a.longestStreak >= 2) sum += ' 최장 ' + a.longestStreak + '일 연속 대화 기록!';
+    els.rSummary.textContent = sum;
+
+    animateNumber(els.totalNum, a.total, !!animate);
+
+    /* 핵심 4칸 */
+    var grid = els.statGrid;
+    grid.textContent = '';
+    var fd = a.firstDay, ld = a.lastDay;
+    var tiles = [
+      { label: '대화한 날', value: a.activeDays + '일', sub: fd.mo + '월 ' + fd.d + '일 ~ ' + ld.mo + '월 ' + ld.d + '일', cls: '' },
+      { label: '최장 연속 대화', value: a.longestStreak + '일', sub: a.streakEnd.mo + '월 ' + a.streakEnd.d + '일까지 연속', cls: 's-amber' },
+      { label: '피크 시간', value: KTW.hourLabel(a.topHour), sub: KTW.fmtInt(a.topHourCount) + '개 메시지', cls: 's-coral' },
+      { label: '최다 활동일', value: dayStr, sub: KTW.fmtInt(bd.count) + '개 메시지', cls: 's-mint' }
+    ];
+    tiles.forEach(function (t) {
+      var d = el('div', 'stat ' + t.cls);
+      d.appendChild(el('span', 'stat-label', t.label));
+      d.appendChild(el('span', 'stat-value', t.value));
+      d.appendChild(el('span', 'stat-sub', t.sub));
+      grid.appendChild(d);
+    });
+
+    /* 24시간 막대 */
+    renderBars(els.hourBars, a.hourHist, a.topHour, animate, 14);
+    els.hourPeak.textContent = KTW.hourLabel(a.topHour) + ' · ' + KTW.fmtInt(a.topHourCount) + '개';
+
+    /* 12달 막대 */
+    renderBars(els.monthBars, a.monthHist, a.topMonth.mo - 1, animate, 34);
+    els.monthPeak.textContent = a.topMonth.mo + '월 · ' + KTW.fmtInt(a.topMonth.count) + '개';
+    var axis = els.monthAxis;
+    axis.textContent = '';
+    for (var m = 0; m < 12; m++) {
+      axis.appendChild(el('span', m === a.topMonth.mo - 1 ? 'on' : '', String(m + 1)));
+    }
+
+    /* 각주 */
+    var note = [];
+    if (a.mediaTotal > 0) note.push('사진·동영상·이모티콘 등 미디어 메시지 ' + KTW.fmtInt(a.mediaTotal) + '개 포함');
+    if (state.parsedStats && state.parsedStats.deleted > 0) note.push('삭제된 메시지 ' + state.parsedStats.deleted + '개 제외');
+    if (state.parsedStats && state.parsedStats.systemLines > 0) note.push('초대·나가기 알림 ' + state.parsedStats.systemLines + '줄 제외');
+    els.rNote.textContent = note.length ? note.join(' · ') : '카톡 대화 파일에서 읽은 메시지만 정직하게 셌어요.';
+  }
+
+  function renderBars(container, hist, peakIdx, animate, stagger) {
+    container.textContent = '';
+    var max = 0, i;
+    for (i = 0; i < hist.length; i++) if (hist[i] > max) max = hist[i];
+    var bars = [];
+    for (i = 0; i < hist.length; i++) {
+      var col = el('div', 'bar-col');
+      var bar = el('i', 'bar' + (i === peakIdx && hist[i] > 0 ? ' is-peak' : ''));
+      col.appendChild(bar);
+      container.appendChild(col);
+      bars.push(bar);
+    }
+    function apply() {
+      for (var k = 0; k < hist.length; k++) {
+        var pct = max > 0 ? (hist[k] / max) * 100 : 0;
+        bars[k].style.transitionDelay = (animate && !reduceMotion) ? (k * stagger) + 'ms' : '';
+        bars[k].style.height = pct > 0 ? Math.max(3, pct).toFixed(1) + '%' : '0%';
+      }
+    }
+    if (animate && !reduceMotion) {
+      requestAnimationFrame(function () { requestAnimationFrame(apply); });
+    } else {
+      apply();
+    }
+  }
+
+  /* ------------------------------------------------------------- 참여자 순위 */
+  function addMiniStat(parent, label, value, title) {
+    var d = el('div');
+    d.appendChild(el('span', '', label));
+    d.appendChild(el('b', '', value));
+    if (title) d.title = title;
+    parent.appendChild(d);
+  }
+
+  function renderBoard(a) {
+    var box = els.board;
+    box.textContent = '';
+    var fills = [];
+
+    a.users.slice(0, 15).forEach(function (u, idx) {
+      var card = el('article', 'player rank-' + (idx + 1));
+
+      var head = el('div', 'p-head');
+      head.appendChild(el('span', 'p-rank', String(idx + 1)));
+
+      var idBox = el('div', 'p-id');
+      var nameRow = el('div', 'p-name-row');
+      var nameEl = el('h3', 'p-name', u.name);
+      nameEl.title = u.name;
+      nameRow.appendChild(nameEl);
+      var pb = a.primary[u.name];
+      if (pb) {
+        var badge = el('span', 'p-badge', pb.emoji + ' ' + pb.title);
+        badge.title = pb.title + (pb.value ? ' · ' + pb.value : '');
+        nameRow.appendChild(badge);
+      }
+      idBox.appendChild(nameRow);
+
+      var meta = el('div', 'p-meta');
+      meta.appendChild(el('b', '', KTW.fmtInt(u.total) + '개'));
+      meta.appendChild(document.createTextNode(' · ' + (u.share * 100).toFixed(1) + '%'
+        + (u.media > 0 ? ' · 미디어 ' + u.media + '개' : '')));
+      idBox.appendChild(meta);
+      head.appendChild(idBox);
+      card.appendChild(head);
+
+      var barWrap = el('div', 'p-bar');
+      var fill = el('i');
+      barWrap.appendChild(fill);
+      card.appendChild(barWrap);
+      fills.push({ node: fill, pct: Math.max(2, u.share * 100) });
+
+      var sg = el('div', 'p-stats');
+      addMiniStat(sg, '답장 속도',
+        u.replyMedianMs == null ? '—' : KTW.fmtLatency(u.replyMedianMs).replace(/ /g, ''),
+        u.replyMedianMs == null ? '답장 표본이 적어 측정하지 못했어요' : '답장 중앙값 ' + KTW.fmtLatency(u.replyMedianMs));
+      addMiniStat(sg, 'ㅋ·ㅎ 웃음', KTW.fmtInt(u.laughs), 'ㅋ과 ㅎ 글자 수 합계');
+      addMiniStat(sg, '이모지', KTW.fmtInt(u.emoji), '메시지 속 이모지 개수');
+      addMiniStat(sg, '대화 시동', u.starts + '번', '6시간 이상 조용하다가 연 사람');
+      card.appendChild(sg);
+
+      var sec = a.secondary[u.name] || [];
+      if (sec.length) {
+        var extra = el('div', 'p-extra');
+        extra.appendChild(el('span', 'p-extra-cap', '+ 추가 배지'));
+        sec.forEach(function (s2) {
+          var chip = el('span', 'mini', s2.emoji + ' ' + s2.title);
+          chip.title = s2.value;
+          extra.appendChild(chip);
+        });
+        card.appendChild(extra);
+      }
+
+      box.appendChild(card);
+    });
+
+    if (a.users.length > 15) {
+      box.appendChild(el('p', 'board-more', '외 ' + (a.users.length - 15) + '명의 참여자가 더 있어요'));
+    }
+
+    function grow() { fills.forEach(function (f) { f.node.style.width = f.pct.toFixed(1) + '%'; }); }
+    if (reduceMotion) grow();
+    else requestAnimationFrame(function () { requestAnimationFrame(grow); });
+  }
+
+  /* ---------------------------------------------------------------- 명예의 전당 */
+  function renderAwards(a) {
+    var box = els.awards;
+    box.textContent = '';
+    var list = a.awards || [];
+    els.awardsSection.hidden = list.length === 0;
+    list.forEach(function (aw) {
+      var d = el('div', 'award');
+      d.appendChild(el('span', 'award-emoji', aw.emoji));
+      d.appendChild(el('span', 'award-title', aw.title));
+      d.appendChild(el('span', 'award-winner', aw.winner));
+      d.appendChild(el('span', 'award-value', aw.value));
+      box.appendChild(d);
+    });
+  }
+
+  /* -------------------------------------------------------------- 올해의 한 마디 */
+  function renderQuotes(a) {
+    var box = els.quotes;
+    box.textContent = '';
+    var items = [];
+    if (a.quoteLaugh && a.quoteLaugh.laughs >= 2) {
+      var ql = a.quoteLaugh;
+      items.push({
+        cap: '😂 가장 ㅋㅋ 터진 한 마디',
+        text: ql.text,
+        by: ql.name + ' · ' + KTW.dateLabel(ql.y, ql.mo, ql.d) + ' ' + KTW.hourLabel(ql.h) + ' ' + ql.mi + '분 · ㅋㅋ ' + ql.laughs + '연타'
+      });
+    }
+    if (a.quoteLong && a.quoteLong.len >= 20) {
+      var qg = a.quoteLong;
+      items.push({
+        cap: '📜 가장 긴 한 마디',
+        text: qg.text,
+        by: qg.name + ' · ' + KTW.dateLabel(qg.y, qg.mo, qg.d) + ' · ' + KTW.fmtInt(qg.len) + '자'
+      });
+    }
+    els.quotesSection.hidden = items.length === 0;
+    items.forEach(function (it) {
+      var fig = el('figure', 'quote');
+      fig.appendChild(el('div', 'q-cap', it.cap));
+      var raw = it.text;
+      var shown = raw.length > 420 ? raw.slice(0, 420) + '…' : raw;
+      fig.appendChild(el('blockquote', 'q-text', shown));
+      fig.appendChild(el('div', 'q-by', it.by));
+      box.appendChild(fig);
+    });
+  }
+
+  /* ================================================================ 공유 카드 */
+  var FONT_DISPLAY = '"Black Han Sans", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  var FONT_BODY = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
+  var FONT_MONO = '"JetBrains Mono", "Pretendard", ui-monospace, monospace';
+
+  function rr(ctx, x, y, w, h, r) {
+    var rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function setFont(ctx, weight, px, family) {
+    ctx.font = weight + ' ' + px + 'px ' + family;
+  }
+
+  function fitFont(ctx, text, weight, family, startPx, maxWidth, minPx) {
+    var px = startPx;
+    while (px > minPx) {
+      ctx.font = weight + ' ' + px + 'px ' + family;
+      if (ctx.measureText(text).width <= maxWidth) break;
+      px -= 2;
+    }
+    ctx.font = weight + ' ' + px + 'px ' + family;
+    return px;
+  }
+
+  function truncateToWidth(ctx, text, maxWidth) {
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    var t = text;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxWidth) t = t.slice(0, -1);
+    return t + '…';
+  }
+
+  function drawCard(a) {
+    var canvas = els.shareCanvas;
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var W = 1080, H = 1080;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    /* 바탕: 짙은 차콜 + 코랄 조명 + 민트·앰버 잔광 */
+    ctx.fillStyle = '#14110D';
+    ctx.fillRect(0, 0, W, H);
+    var g = ctx.createRadialGradient(930, -60, 0, 930, -60, 820);
+    g.addColorStop(0, 'rgba(255,107,74,0.42)');
+    g.addColorStop(0.5, 'rgba(255,107,74,0.10)');
+    g.addColorStop(1, 'rgba(255,107,74,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    g = ctx.createRadialGradient(-60, 1150, 0, -60, 1150, 780);
+    g.addColorStop(0, 'rgba(95,227,181,0.20)');
+    g.addColorStop(1, 'rgba(95,227,181,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    g = ctx.createRadialGradient(540, 1200, 0, 540, 1200, 660);
+    g.addColorStop(0, 'rgba(255,194,75,0.10)');
+    g.addColorStop(1, 'rgba(255,194,75,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    /* 점 그리드 */
+    ctx.fillStyle = 'rgba(255,240,220,0.05)';
+    for (var yy = 26; yy < H; yy += 38) {
+      for (var xx = 26; xx < W; xx += 38) {
+        ctx.beginPath(); ctx.arc(xx, yy, 1.7, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    /* 카드 프레임 */
+    rr(ctx, 44, 44, W - 88, H - 88, 54);
+    ctx.fillStyle = 'rgba(29,23,17,0.93)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255,236,214,0.16)';
+    ctx.stroke();
+
+    var L = 100, R = W - 100;
+
+    /* 대화창 점 3개 */
+    var dots = ['#FF6B4A', '#FFC24B', '#5FE3B5'];
+    for (var di = 0; di < 3; di++) {
+      ctx.beginPath(); ctx.arc(L + 12 + di * 34, 118, 10, 0, Math.PI * 2);
+      ctx.fillStyle = dots[di]; ctx.fill();
+    }
+
+    /* 오른쪽 위: 폰 안에서만 분석 배지 */
+    setFont(ctx, 700, 25, FONT_BODY);
+    var pillText = '폰 안에서만 분석 · 서버 업로드 0%';
+    var pillW = ctx.measureText(pillText).width + 48;
+    rr(ctx, R - pillW, 91, pillW, 54, 27);
+    ctx.fillStyle = 'rgba(95,227,181,0.14)'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(95,227,181,0.42)'; ctx.stroke();
+    ctx.fillStyle = '#7BEFC8';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(pillText, R - pillW + 24, 119);
+
+    /* 제목 */
+    var yearLabel = state.year == null ? '전체 기간' : String(state.year);
+    var title = yearLabel + ' 우리 카톡방 결산';
+    ctx.textBaseline = 'alphabetic';
+    fitFont(ctx, title, 400, FONT_DISPLAY, 84, R - L, 44);
+    ctx.fillStyle = '#FFF4E4';
+    ctx.fillText(title, L, 252);
+
+    /* 기간 줄 */
+    var fd = a.firstDay, ld = a.lastDay;
+    var sub;
+    if (fd.y === ld.y) {
+      sub = fd.y + '.' + pad2(fd.mo) + '.' + pad2(fd.d) + ' – ' + pad2(ld.mo) + '.' + pad2(ld.d) + ' · ' + a.activeDays + '일 대화';
+    } else {
+      sub = fd.y + '.' + pad2(fd.mo) + '.' + pad2(fd.d) + ' – ' + ld.y + '.' + pad2(ld.mo) + '.' + pad2(ld.d) + ' · ' + a.activeDays + '일 대화';
+    }
+    setFont(ctx, 500, 25, FONT_MONO);
+    ctx.fillStyle = '#B7A590';
+    ctx.fillText(sub, L, 300);
+
+    /* 큰 숫자 */
+    setFont(ctx, 600, 29, FONT_BODY);
+    ctx.fillStyle = '#B7A590';
+    ctx.fillText(yearLabel + ' 오간 메시지', L, 358);
+
+    var numStr = KTW.fmtInt(a.total);
+    var unitStr = '개';
+    setFont(ctx, 400, 60, FONT_DISPLAY);
+    var unitW = ctx.measureText(unitStr).width + 16;
+    var numPx = fitFont(ctx, numStr, 400, FONT_DISPLAY, 186, R - L - unitW, 76);
+    var numW = ctx.measureText(numStr).width;
+    var ng = ctx.createLinearGradient(L, 522 - numPx * 0.84, L + Math.max(numW, 120), 522);
+    ng.addColorStop(0, '#FFD67F'); ng.addColorStop(0.52, '#FF9A5F'); ng.addColorStop(1, '#FF6B4A');
+    ctx.fillStyle = ng;
+    ctx.fillText(numStr, L, 522);
+    setFont(ctx, 400, 54, FONT_DISPLAY);
+    ctx.fillStyle = '#FF8A63';
+    ctx.fillText(unitStr, L + numW + 14, 518);
+
+    /* 4칸 지표 */
+    var bd = a.busiestDay;
+    var stats = [
+      { k: '대화한 날', v: a.activeDays + '일', c: '#FFC24B' },
+      { k: '최장 연속 대화', v: a.longestStreak + '일', c: '#5FE3B5' },
+      { k: '피크 시간', v: KTW.hourLabel(a.topHour), c: '#FF8A63' },
+      { k: '최다 활동일', v: KTW.dateLabel(bd.y, bd.mo, bd.d), c: '#FFF4E4' }
+    ];
+    var colW = (R - L - 36) / 2;
+    for (var si = 0; si < 4; si++) {
+      var sx = L + (si % 2) * (colW + 36);
+      var sy = si < 2 ? 566 : 676;
+      setFont(ctx, 600, 24, FONT_BODY);
+      ctx.fillStyle = '#A3927E';
+      ctx.fillText(stats[si].k, sx, sy + 24);
+      fitFont(ctx, stats[si].v, 400, FONT_DISPLAY, 48, colW, 28);
+      ctx.fillStyle = stats[si].c;
+      ctx.fillText(stats[si].v, sx, sy + 80);
+    }
+
+    /* 절취선 */
+    ctx.save();
+    ctx.setLineDash([10, 12]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255,236,214,0.2)';
+    ctx.beginPath(); ctx.moveTo(L, 788); ctx.lineTo(R, 788); ctx.stroke();
+    ctx.restore();
+
+    /* 참여자 TOP 3 */
+    var rows = a.users.slice(0, 3);
+    var medals = ['#FFC24B', '#E2D6C4', '#E8A26B'];
+    for (var ri = 0; ri < rows.length; ri++) {
+      var u = rows[ri];
+      var cy = 824 + ri * 59;
+
+      ctx.beginPath(); ctx.arc(L + 21, cy, 21, 0, Math.PI * 2);
+      ctx.fillStyle = medals[ri] || '#3B3327'; ctx.fill();
+      setFont(ctx, 400, 26, FONT_DISPLAY);
+      ctx.fillStyle = '#231708'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(ri + 1), L + 21, cy + 2);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+      setFont(ctx, 800, 33, FONT_BODY);
+      ctx.fillStyle = '#FFF4E4';
+      var nameX = L + 58;
+      var nameT = truncateToWidth(ctx, u.name, 236);
+      ctx.fillText(nameT, nameX, cy + 11);
+      var nameW = ctx.measureText(nameT).width;
+
+      var rightTxt = KTW.fmtInt(u.total) + '개 · ' + Math.round(u.share * 100) + '%';
+      setFont(ctx, 600, 26, FONT_MONO);
+      var rw = ctx.measureText(rightTxt).width;
+      ctx.fillStyle = '#CDBBA6'; ctx.textAlign = 'right';
+      ctx.fillText(rightTxt, R, cy + 9);
+      ctx.textAlign = 'left';
+
+      var pb = a.primary[u.name] || { emoji: '💬', title: '수다꾼' };
+      var pillStr = pb.emoji + ' ' + pb.title;
+      var pillX = nameX + nameW + 14;
+      var maxPillW = R - rw - 18 - pillX;
+      if (maxPillW >= 90) {
+        setFont(ctx, 700, 24, FONT_BODY);
+        var pTxt = truncateToWidth(ctx, pillStr, maxPillW - 28);
+        var pW = ctx.measureText(pTxt).width + 28;
+        rr(ctx, pillX, cy - 20, pW, 40, 20);
+        ctx.fillStyle = 'rgba(255,107,74,0.16)'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,107,74,0.4)'; ctx.stroke();
+        ctx.fillStyle = '#FFB9A6'; ctx.textBaseline = 'middle';
+        ctx.fillText(pTxt, pillX + 14, cy + 1);
+        ctx.textBaseline = 'alphabetic';
+      }
+    }
+
+    /* 바닥 줄 */
+    setFont(ctx, 600, 22, FONT_BODY);
+    ctx.fillStyle = '#7BEFC8';
+    ctx.fillText('폰 안에서만 분석 · 서버 업로드 0%', L, 1016);
+    ctx.textAlign = 'right';
+    setFont(ctx, 700, 25, FONT_BODY);
+    ctx.fillStyle = '#FFF4E4';
+    ctx.fillText('제작: 도도넥스트', R, 1016);
+    ctx.textAlign = 'left';
+  }
+
+  function exportCardBlob(a) {
+    var canvas = els.shareCanvas;
+    var fname = (state.year == null ? '전체-기간' : state.year + '년') + '-우리-카톡방-결산.png';
+    els.saveLink.setAttribute('download', fname);
+    els.saveLink.removeAttribute('href');
+    els.saveLink.setAttribute('aria-disabled', 'true');
+    els.shareBtn.hidden = true;
+    state.cardFile = null;
+
+    function finish(blob) {
+      var url = null, file = null;
+      if (blob) {
+        if (state.cardUrl) { try { URL.revokeObjectURL(state.cardUrl); } catch (e) {} }
+        url = URL.createObjectURL(blob);
+        state.cardUrl = url;
+        try { file = new File([blob], fname, { type: 'image/png' }); } catch (e) { file = null; }
+      } else {
+        try { url = canvas.toDataURL('image/png'); } catch (e) { url = null; }
+      }
+      if (url) {
+        els.saveLink.href = url;
+        els.saveLink.removeAttribute('aria-disabled');
+      } else {
+        els.shareHint.textContent = '이 브라우저에서는 이미지 저장을 지원하지 않아요.';
+      }
+      state.cardFile = file;
+      if (file && navigator.canShare) {
+        try { if (navigator.canShare({ files: [file] })) els.shareBtn.hidden = false; } catch (e) {}
+      }
+    }
+
+    try {
+      if (canvas.toBlob) canvas.toBlob(function (b) { finish(b); }, 'image/png');
+      else finish(null);
+    } catch (e) { finish(null); }
+  }
+
+  /* ------------------------------------------------------------------ 이벤트 */
+  els.fileInput.addEventListener('change', function () {
+    var f = els.fileInput.files && els.fileInput.files[0];
+    if (!f) return;
+    handleFile(f);
+    els.fileInput.value = '';
+  });
+
+  els.demoBtn.addEventListener('click', function () {
+    if (sampleText == null) {
+      var node = document.getElementById('ktw-sample');
+      sampleText = node ? node.textContent : '';
+    }
+    loadText(sampleText, '예시 대화 · 4인 단톡방', true);
+  });
+
+  els.backBtn.addEventListener('click', goHome);
+  els.againBtn.addEventListener('click', goHome);
+
+  els.saveLink.addEventListener('click', function (ev) {
+    if (els.saveLink.getAttribute('aria-disabled') === 'true') {
+      ev.preventDefault();
+      toast('이미지 준비 중이에요. 잠깐만 기다려 주세요!');
+      return;
+    }
+    toast('결산 카드를 저장했어요!');
+  });
+
+  els.shareBtn.addEventListener('click', function () {
+    if (!state.cardFile || !navigator.share) return;
+    try {
+      navigator.share({
+        files: [state.cardFile],
+        title: '우리 카톡방 결산',
+        text: '올해 우리 카톡방 결산 나왔어요!'
+      }).catch(function () {});
+    } catch (e) { /* 공유 취소 등은 조용히 */ }
+  });
+
+  /* PC에서 파일을 홈 화면에 끌어다 놓기 */
+  document.addEventListener('dragover', function (e) {
+    if (!els.home.hidden) e.preventDefault();
+  });
+  document.addEventListener('drop', function (e) {
+    if (els.home.hidden) return;
+    e.preventDefault();
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+})();
+
+</script>
+</body>
+</html>
