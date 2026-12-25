@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLAY_EXPERIMENTS, PLAY_STATUSES, PLAY_TAGLINE } from '../src/lib/play';
 import { NAV_LINKS } from '../src/lib/site';
@@ -7,12 +7,12 @@ import { NAV_LINKS } from '../src/lib/site';
 const ROOT = process.cwd();
 
 describe('Play · 실험실 데이터', () => {
-  it('실험은 4개이고 표시 번호가 01부터 이어진다', () => {
-    expect(PLAY_EXPERIMENTS).toHaveLength(4);
-    expect(PLAY_EXPERIMENTS.map((p) => p.no)).toEqual(['01', '02', '03', '04']);
+  it('실험은 5개이고 표시 번호가 01부터 이어진다', () => {
+    expect(PLAY_EXPERIMENTS).toHaveLength(5);
+    expect(PLAY_EXPERIMENTS.map((p) => p.no)).toEqual(['01', '02', '03', '04', '05']);
   });
 
-  it('모든 실험에 이모지·이름·상태·한 줄 소개·설명·태그가 있다', () => {
+  it('모든 실험에 이모지·이름·상태·한 줄 소개·설명·태그·스크린샷이 있다', () => {
     for (const p of PLAY_EXPERIMENTS) {
       expect(p.emoji.trim().length, `${p.name} emoji`).toBeGreaterThan(0);
       expect(p.name.trim().length, `${p.name} name`).toBeGreaterThan(2);
@@ -20,6 +20,17 @@ describe('Play · 실험실 데이터', () => {
       expect(p.pitch.trim().length, `${p.name} pitch`).toBeGreaterThan(5);
       expect(p.description.trim().length, `${p.name} description`).toBeGreaterThan(30);
       expect(p.tags.length, `${p.name} tags`).toBeGreaterThan(0);
+      expect(p.image, `${p.name} image`).toMatch(/^\/images\/play\/[a-z0-9-]+\.webp$/);
+      expect(p.imageAlt.trim().length, `${p.name} imageAlt`).toBeGreaterThan(10);
+    }
+  });
+
+  it('모든 실험의 스크린샷 webp 가 public 에 실제로 있고 가볍다(150KB 미만)', () => {
+    for (const p of PLAY_EXPERIMENTS) {
+      const file = join(ROOT, 'public', p.image);
+      expect(existsSync(file), `${p.image} 파일`).toBe(true);
+      const kb = statSync(file).size / 1024;
+      expect(kb, `${p.image} 용량 ${kb.toFixed(1)}KB`).toBeLessThan(150);
     }
   });
 
@@ -30,8 +41,8 @@ describe('Play · 실험실 데이터', () => {
     expect(second.description).toContain('3턴 자동 대결');
   });
 
-  it('01 성향 월드컵·02 괴물 연구소·03 60초 기록 배틀·04 우리만의 암구호가 모두 열려 있고 각 주소로 연결한다', () => {
-    const [first, second, third, fourth] = PLAY_EXPERIMENTS;
+  it('01 성향 월드컵·02 괴물 연구소·03 60초 기록 배틀·04 우리만의 암구호·05 로봇청소기 구조대가 모두 열려 있고 각 주소로 연결한다', () => {
+    const [first, second, third, fourth, fifth] = PLAY_EXPERIMENTS;
     expect(first.no).toBe('01');
     expect(first.name).toBe('우리 단톡방 성향 월드컵');
     expect(first.status).toBe('열림');
@@ -48,11 +59,15 @@ describe('Play · 실험실 데이터', () => {
     expect(fourth.name).toBe('우리만의 암구호');
     expect(fourth.status).toBe('열림');
     expect(fourth.href).toBe('/play/codeword/');
+    expect(fifth.no).toBe('05');
+    expect(fifth.name).toBe('로봇청소기 구조대');
+    expect(fifth.status).toBe('열림');
+    expect(fifth.href).toBe('/play/robovac/');
   });
 
-  it('실험 네 가지 모두 링크가 있고 상태는 열림이다', () => {
+  it('실험 다섯 가지 모두 링크가 있고 상태는 열림이다', () => {
     const linked = PLAY_EXPERIMENTS.filter((p) => 'href' in p);
-    expect(linked.map((p) => p.no)).toEqual(['01', '02', '03', '04']);
+    expect(linked.map((p) => p.no)).toEqual(['01', '02', '03', '04', '05']);
     expect(linked.every((p) => p.status === '열림')).toBe(true);
   });
 
@@ -98,9 +113,17 @@ describe('/play 페이지', () => {
     expect(page).not.toMatch(/href="\/play\/worldcup\/"/); // 주소는 play.ts 데이터 한 곳에서만 관리
   });
 
+  it('카드 위쪽에 가로형(16:10) 스크린샷을 크게 깐다', () => {
+    expect(page).toContain('aspect-[16/10]');
+    expect(page).toContain('object-cover');
+    expect(page).toContain('src={item.image}');
+    expect(page).toContain('alt={item.imageAlt}');
+    expect(page).toContain('item.image');
+  });
+
   it('열린 실험은 준비 중이라고 쓰지 않는다', () => {
     expect(page).toContain('실험실 라인업');
-    expect(page).toContain('지금은 「우리 단톡방 성향 월드컵」, 「AI 괴물 연구소」, 「오늘의 60초 기록 배틀」, 「우리만의 암구호」가 열려 있어요.');
+    expect(page).toContain("PLAY_EXPERIMENTS.map((item) => `「${item.name}」`).join(', ')");
     expect(page).not.toContain('지금은 아직 누를 수 있는 게임이 없어요');
     expect(page).not.toContain('준비 중인 실험');
   });

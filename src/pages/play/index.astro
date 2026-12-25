@@ -43,24 +43,32 @@ const jsonLd = [
         </h2>
       </div>
       <p class="max-w-sm text-sm leading-relaxed text-muted">
-        네 가지 실험이 모두 열렸어요. 새 실험이 열리면 이 페이지와 블로그에서 가장 먼저 알려 드립니다.
+        {PLAY_EXPERIMENTS.length}가지 실험이 모두 열렸어요. 카드 위 스크린샷을 보고 끌리는 대로 눌러 보세요. 새 실험이 열리면 이 페이지와 블로그에서 가장 먼저 알려 드립니다.
       </p>
     </div>
 
-    <ul class="mt-6 grid gap-4 md:grid-cols-2">
+    <!-- 아케이드 진열대: 카드마다 실제 플레이 스크린샷을 크게 얹어, 글이 아니라 그림으로 먼저 알아보게 한다. -->
+    <ul class="mt-7 grid gap-5 sm:gap-6 md:grid-cols-2">
       {
         PLAY_EXPERIMENTS.map((item) => (
-          <li class="flex flex-col rounded-2xl border border-line bg-white p-5">
-            <div class="flex items-start justify-between gap-3">
-              <span
-                class="grid size-11 shrink-0 place-items-center rounded-xl bg-spark-soft text-2xl ring-1 ring-spark/45"
-                aria-hidden="true"
-              >
-                {item.emoji}
+          <li class="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgba(10,23,48,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-navy/35 hover:shadow-[0_18px_40px_-24px_rgba(10,23,48,0.5)]">
+            <div class="relative aspect-[16/10] overflow-hidden bg-surface">
+              <img
+                src={item.image}
+                alt={item.imageAlt}
+                width="800"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
+              />
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-navy-deep/85 px-2.5 py-1 text-[0.7rem] font-extrabold tracking-[0.1em] text-white">
+                <span aria-hidden="true">{item.emoji}</span>
+                {item.no}
               </span>
               <span
                 class:list={[
-                  'shrink-0 rounded-full px-2.5 py-1 text-[0.72rem] font-bold',
+                  'absolute top-3 right-3 shrink-0 rounded-full px-2.5 py-1 text-[0.72rem] font-bold shadow-sm',
                   item.status === '열림'
                     ? 'bg-spark text-navy-deep'
                     : item.status === '제작 중'
@@ -72,21 +80,22 @@ const jsonLd = [
               </span>
             </div>
 
-            <p class="mt-4 text-[0.68rem] font-bold tracking-[0.12em] text-muted">{item.no}</p>
-            <h3 class="mt-0.5 text-lg font-extrabold tracking-tight text-ink">{item.name}</h3>
-            <p class="mt-1.5 text-sm font-bold leading-snug text-navy">{item.pitch}</p>
-            <p class="mt-2 text-[0.84rem] leading-relaxed text-ink-soft">{item.description}</p>
+            <div class="flex flex-1 flex-col p-5 sm:p-6">
+              <h3 class="text-lg font-extrabold tracking-tight text-ink sm:text-xl">{item.name}</h3>
+              <p class="mt-1.5 text-sm font-bold leading-snug text-navy sm:text-[0.95rem]">{item.pitch}</p>
+              <p class="mt-2.5 line-clamp-3 text-[0.86rem] leading-relaxed text-ink-soft">{item.description}</p>
 
-            {item.href ? (
-              <a href={item.href} class="btn btn-primary mt-4 w-full">
-                플레이하기 <span aria-hidden="true">→</span>
-              </a>
-            ) : null}
+              {item.href ? (
+                <a href={item.href} class="btn btn-primary mt-5 w-full" aria-label={`${item.name} 플레이하기`}>
+                  플레이하기 <span aria-hidden="true">→</span>
+                </a>
+              ) : null}
 
-            <div class="mt-auto flex flex-wrap gap-1.5 pt-4">
-              {item.tags.map((tag) => (
-                <span class="chip">{tag}</span>
-              ))}
+              <div class="mt-auto flex flex-wrap gap-1.5 pt-4">
+                {item.tags.map((tag) => (
+                  <span class="chip">{tag}</span>
+                ))}
+              </div>
             </div>
           </li>
         ))
@@ -94,7 +103,7 @@ const jsonLd = [
     </ul>
 
     <p class="mt-4 rounded-xl border border-dashed border-line bg-white px-4 py-3 text-xs leading-relaxed text-muted">
-      실험마다 준비가 끝나면 이 페이지에 바로 열리는 링크를 붙입니다. 지금은 「우리 단톡방 성향 월드컵」, 「AI 괴물 연구소」, 「오늘의 60초 기록 배틀」, 「우리만의 암구호」가 열려 있어요.
+      실험마다 준비가 끝나면 이 페이지에 바로 열리는 링크를 붙입니다. 지금은 {PLAY_EXPERIMENTS.map((item) => `「${item.name}」`).join(', ')}가 열려 있어요.
     </p>
   </section>
 
