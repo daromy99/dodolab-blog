@@ -48,10 +48,14 @@ const jsonLd = [
     </div>
 
     <!-- 아케이드 진열대: 카드마다 실제 플레이 스크린샷을 크게 얹어, 글이 아니라 그림으로 먼저 알아보게 한다. -->
-    <ul class="mt-7 grid gap-5 sm:gap-6 md:grid-cols-2">
+    <!-- PC(md~)는 한 줄에 2장(8종이면 4×2), 폰은 1열 유지. 순서는 기본 추천 순으로 먼저 그리고, 인기 피드가 오면 소터가 다시 줄 세운다. -->
+    <ul data-play-grid class="mt-7 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
       {
         PLAY_EXPERIMENTS.map((item) => (
-          <li class="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgba(10,23,48,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-navy/35 hover:shadow-[0_18px_40px_-24px_rgba(10,23,48,0.5)]">
+          <li
+            data-play-id={item.id}
+            class="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgba(10,23,48,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-navy/35 hover:shadow-[0_18px_40px_-24px_rgba(10,23,48,0.5)]"
+          >
             <div class="relative aspect-[16/10] overflow-hidden bg-surface">
               <img
                 src={item.image}
@@ -62,10 +66,11 @@ const jsonLd = [
                 decoding="async"
                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
               />
-              <span class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-navy-deep/85 px-2.5 py-1 text-[0.7rem] font-extrabold tracking-[0.1em] text-white">
-                <span aria-hidden="true">{item.emoji}</span>
-                {item.no}
-              </span>
+              {item.badge ? (
+                <span class="absolute top-3 left-3 inline-flex items-center rounded-full bg-navy-deep/85 px-2.5 py-1 text-[0.72rem] font-extrabold tracking-[0.06em] text-white">
+                  {item.badge}
+                </span>
+              ) : null}
               <span
                 class:list={[
                   'absolute top-3 right-3 shrink-0 rounded-full px-2.5 py-1 text-[0.72rem] font-bold shadow-sm',
@@ -81,12 +86,19 @@ const jsonLd = [
             </div>
 
             <div class="flex flex-1 flex-col p-5 sm:p-6">
-              <h3 class="text-lg font-extrabold tracking-tight text-ink sm:text-xl">{item.name}</h3>
+              <h3 class="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+                <span aria-hidden="true" class="mr-1">{item.emoji}</span>{item.name}
+              </h3>
               <p class="mt-1.5 text-sm font-bold leading-snug text-navy sm:text-[0.95rem]">{item.pitch}</p>
               <p class="mt-2.5 line-clamp-3 text-[0.86rem] leading-relaxed text-ink-soft">{item.description}</p>
 
               {item.href ? (
-                <a href={item.href} class="btn btn-primary mt-5 w-full" aria-label={`${item.name} 플레이하기`}>
+                <a
+                  href={item.href}
+                  data-play-link
+                  class="btn btn-primary mt-5 w-full"
+                  aria-label={`${item.name} 플레이하기`}
+                >
                   플레이하기 <span aria-hidden="true">→</span>
                 </a>
               ) : null}
@@ -106,6 +118,103 @@ const jsonLd = [
       실험마다 준비가 끝나면 이 페이지에 바로 열리는 링크를 붙입니다. 지금은 {PLAY_EXPERIMENTS.map((item) => `「${item.name}」`).join(', ')}가 열려 있어요.
     </p>
   </section>
+
+  <!--
+    인기 자동 정렬 — 지금 그려 둔 기본 추천 순을 기준으로, 인기 피드(/play/rank.json)의 실측 counts 가
+    오면 많은 순으로 카드 DOM 순서를 다시 맞춘다. 피드가 없거나 느리거나(1.5초) 형식이 틀리거나
+    실측 0회뿐이면 기본 순 그대로 둔다 — 지어낸 숫자는 쓰지 않는다. 자세한 규칙은 src/lib/play-rank.ts.
+  -->
+  <script>
+    import {
+      PLAY_RANK_URL,
+      PLAY_RANK_TIMEOUT_MS,
+      PLAY_RANK_CACHE_KEY,
+      parsePlayRankFeed,
+      rankPlayIds,
+      readPlayRankCache,
+      serializePlayRankCache,
+      type PlayRankFeed,
+    } from '../../lib/play-rank';
+
+    const grid = document.querySelector<HTMLElement>('ul[data-play-grid]');
+    if (grid) {
+      const cards = Array.from(grid.children).filter(
+        (el): el is HTMLElement => el instanceof HTMLElement && Boolean(el.dataset.playId),
+      );
+      // SSR 에서 그린 순서 = 기본 추천 순. 정렬이 다시 돌아도 이 순서를 기준으로 동점을 가른다.
+      const defaultOrder = cards.map((el) => el.dataset.playId as string);
+      const byId = new Map(cards.map((el) => [el.dataset.playId as string, el]));
+      let collectUrl: string | null = null;
+
+      const applyFeed = (feed: PlayRankFeed) => {
+        collectUrl = feed.collect;
+        const next = rankPlayIds(defaultOrder, feed.counts);
+        const current = Array.from(grid.children).map((el) => (el as HTMLElement).dataset.playId ?? '');
+        if (next.length === current.length && next.every((id, i) => id === current[i])) return;
+        for (const id of next) {
+          const el = byId.get(id);
+          if (el) grid.appendChild(el);
+        }
+      };
+
+      const readCache = (): PlayRankFeed | null => {
+        try {
+          return readPlayRankCache(window.localStorage.getItem(PLAY_RANK_CACHE_KEY), Date.now());
+        } catch {
+          return null;
+        }
+      };
+
+      const writeCache = (feed: PlayRankFeed) => {
+        try {
+          window.localStorage.setItem(PLAY_RANK_CACHE_KEY, serializePlayRankCache(feed, Date.now()));
+        } catch {
+          // 저장을 못 하는 브라우저도 있다 — 캐시는 없어도 정렬은 된다.
+        }
+      };
+
+      // 카드 클릭 집계 — 피드가 collect 주소를 알려 준 경우에만, id 하나만 보낸다(개인정보 없음).
+      grid.addEventListener('click', (event) => {
+        if (!collectUrl) return;
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const card = target.closest('a[data-play-link]')?.closest<HTMLElement>('li[data-play-id]');
+        const id = card?.dataset.playId;
+        if (!id) return;
+        try {
+          const body = JSON.stringify({ id });
+          if (navigator.sendBeacon && navigator.sendBeacon(collectUrl, new Blob([body], { type: 'application/json' }))) return;
+          void fetch(collectUrl, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body,
+            keepalive: true,
+          }).catch(() => {});
+        } catch {
+          // 집계 실패가 플레이 이동을 막지 않는다.
+        }
+      });
+
+      // 지난번에 받아 둔 피드를 먼저 적용해 깜빡임을 줄이고, 새 피드를 받으면 다시 맞춘다.
+      const cached = readCache();
+      if (cached) applyFeed(cached);
+
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), PLAY_RANK_TIMEOUT_MS);
+      fetch(PLAY_RANK_URL, { cache: 'no-cache', headers: { accept: 'application/json' }, signal: controller.signal })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          const feed = parsePlayRankFeed(data);
+          if (!feed) return;
+          applyFeed(feed);
+          writeCache(feed);
+        })
+        .catch(() => {
+          // 피드 없음·지연·오류 → 지금 순서(기본 추천 순) 그대로.
+        })
+        .finally(() => window.clearTimeout(timer));
+    }
+  </script>
 
   <!-- 실험실 원칙: 가볍게 만든다는 것이 무엇을 뜻하는지 세 줄로. -->
   <section class="border-t border-line bg-white py-12 sm:py-16" aria-labelledby="rules-heading">
