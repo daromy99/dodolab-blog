@@ -111,10 +111,10 @@ describe('우리 가족 암구호 — 수칙 카드', () => {
 });
 
 describe('/play/family-code 페이지', () => {
-  it('예전 주소(/play/family-code)를 그대로 쓰고, 허브 카드 04 는 새 /play/codeword/ 로 연결한다', () => {
+  it('예전 주소(/play/family-code)를 그대로 쓰고, 허브의 「우리만의 암구호」 카드는 새 /play/codeword/ 로 연결한다', () => {
     expect(FAMILY_CODE_PATH).toBe('/play/family-code');
     expect(PLAY_EXPERIMENTS.some((p) => p.href === FAMILY_CODE_PATH)).toBe(false);
-    expect(PLAY_EXPERIMENTS.find((p) => p.no === '04')?.href).toBe('/play/codeword/');
+    expect(PLAY_EXPERIMENTS.find((p) => p.id === 'codeword')?.href).toBe('/play/codeword/');
   });
 
   it('전송·저장 코드가 없고 입력칸이 주소로 새지 않는다', () => {

@@ -225,12 +225,14 @@ canvas { display: block; }
 }
 .path-row { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
 .path-cap { flex: none; font-size: 10.5px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.02em; }
+.path-cap.cap-method { font-size: 11px; font-weight: 800; color: var(--ink); letter-spacing: 0; }
 .path-val {
   min-width: 0; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55;
   color: var(--amber); overflow-wrap: anywhere;
 }
 .path-val .or { font-family: var(--font-body); font-size: 11px; color: var(--ink-3); margin: 0 2px; }
 .os-note { font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+.os-note b { color: var(--ink-2); font-weight: 700; }
 .guide-note { padding: 12px 18px 16px; font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
 .home-foot { margin-top: 26px; font-size: 12.5px; color: var(--ink-3); letter-spacing: 0.02em; }
 
@@ -615,13 +617,16 @@ canvas { display: block; }
       <summary>카톡 대화 내보내기 · 저장 위치</summary>
       <div class="guide-body">
         <section class="os-card">
-          <div class="os-head"><span class="os-pill p-android">Android</span><span class="os-title">내 파일에서 찾기</span></div>
-          <p class="os-line">대화방 <b>≡ 메뉴</b> → 우측 상단 <b>톱니바퀴(설정)</b> → <b>대화 내용 내보내기</b> → <b>텍스트 메시지만 보내기</b></p>
+          <div class="os-head"><span class="os-pill p-android">Android</span><span class="os-title">내보내기 방법 2가지</span></div>
+          <p class="os-line">대화방 <b>≡ 메뉴</b> → 우측 상단 <b>톱니바퀴(설정)</b> → <b>대화 내용 내보내기</b></p>
           <div class="path-box">
-            <p class="path-row"><span class="path-cap">저장 위치</span><span class="path-val">내 파일 → 내장 메모리 → Documents → KakaoTalk → Chats <span class="or">또는</span> Download</span></p>
-            <p class="path-row"><span class="path-cap">파일명</span><span class="path-val">KakaoTalkChats.txt</span></p>
+            <p class="path-row"><span class="path-cap cap-method">① 추천 · 가벼움</span><span class="path-val">텍스트 메시지만 보내기 → 공유 창에서 Google Drive·이메일·파일 앱 등 선택 → 저장/받은 .txt 파일 선택</span></p>
+            <p class="os-note"><b>외부 앱으로만 보내져요.</b> 받은 .txt를 파일 앱·내려받기 폴더에서 골라요.</p>
           </div>
-          <p class="os-note">이메일·드라이브·파일 저장으로 보냈다면 그 폴더에서 골라요.</p>
+          <div class="path-box">
+            <p class="path-row"><span class="path-cap cap-method">② 기기 저장</span><span class="path-val">모든 메시지 내부 저장소에 저장 → 내 파일 → 내장 메모리 → Documents → KakaoTalk → Chats → KakaoTalkChats.txt</span></p>
+            <p class="os-note">기기 안에 .txt로 바로 저장돼요.</p>
+          </div>
         </section>
         <section class="os-card">
           <div class="os-head"><span class="os-pill p-ios">iPhone</span><span class="os-title">파일 앱에 저장</span></div>
@@ -1824,7 +1829,7 @@ canvas { display: block; }
     try { parsed = KTW.parseKakaoText(text); } catch (e) { parsed = null; }
     if (!parsed || !parsed.messages.length) {
       showView('home');
-      showError('이 파일에서는 카톡 대화를 찾지 못했어요. 카톡방 → 설정 → 대화 내용 내보내기 → "텍스트 메시지만 보내기"로 저장한 .txt 파일인지 확인해 주세요.');
+      showError('이 파일에서는 카톡 대화를 찾지 못했어요. 카톡방 → 설정 → 대화 내용 내보내기 → "텍스트 메시지만 보내기"로 내보낸 .txt 파일인지 확인해 주세요.');
       return;
     }
     state.parsedStats = parsed.stats;
