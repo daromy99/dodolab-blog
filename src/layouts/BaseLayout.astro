@@ -12,7 +12,6 @@ import {
   SITE_TAGLINE,
   SITE_TAGLINE_EN,
   absoluteUrl,
-  CF_ANALYTICS_TOKEN,
 } from '../lib/site';
 import { ANALYTICS_GATE_JS } from '../lib/analytics';
 
@@ -105,6 +104,14 @@ const ldItems = [websiteLd(), ...jsonLd].filter(Boolean);
     />
 
     {ldItems.map((ld) => <script type="application/ld+json" is:inline set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />)}
+
+    {/*
+      Cloudflare Web Analytics 게이트 — 동기 인라인 스크립트라, 존이 HTML 끝에 붙이는 module 비콘보다 먼저 실행된다.
+        · 주소에 ?analytics=off 를 한 번 붙이면 이 브라우저는 30일 동안 집계에서 빠지고, ?analytics=on 으로 되돌린다.
+        · navigator.webdriver 가 true 인 자동화 브라우저는 항상 빠진다.
+      비콘은 여기서 넣지 않는다. 존 자동 주입 비콘 하나만 쓰고, 제외할 방문에서만 window.__cfBeacon 을 미리 채워 막는다.
+    */}
+    <script is:inline id="cf-analytics" set:html={ANALYTICS_GATE_JS} />
   </head>
   <body class="flex min-h-screen flex-col">
     <a class="skip-link" href="#main">{isEn ? 'Skip to content' : '본문 바로가기'}</a>
@@ -113,14 +120,5 @@ const ldItems = [websiteLd(), ...jsonLd].filter(Boolean);
       <slot />
     </div>
     <Footer lang={lang} />
-    {/*
-      Cloudflare Web Analytics — 쿠키를 쓰지 않는 방문 통계.
-        · 주소에 ?analytics=off 를 한 번 붙이면 이 브라우저는 30일 동안 집계에서 빠지고, ?analytics=on 으로 되돌린다.
-        · navigator.webdriver 가 true 인 자동화 브라우저는 항상 빠진다.
-      토큰(PUBLIC_CF_ANALYTICS_TOKEN)이 없으면 스크립트도 비콘도 넣지 않는다.
-    */}
-    {CF_ANALYTICS_TOKEN && (
-      <script is:inline id="cf-analytics" data-cf-token={CF_ANALYTICS_TOKEN} set:html={ANALYTICS_GATE_JS} />
-    )}
   </body>
 </html>

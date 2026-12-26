@@ -58,7 +58,6 @@ GitHub Actions(`.github/workflows/deploy.yml`)가 `main` push 마다
 | Secret | `CLOUDFLARE_API_TOKEN` | Workers 편집 권한 토큰 |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | 법인 Cloudflare 계정 ID |
 | Variable | `PUBLIC_SITE_URL` | `https://dodonext.com` (실제 도메인) |
-| Variable | `PUBLIC_CF_ANALYTICS_TOKEN` | (선택) Cloudflare Web Analytics 토큰. 비우면 통계 비콘을 싣지 않는다 |
 | Variable | `PUBLIC_CONTACT_EMAIL` | (선택) 문의 주소. 기본 `dodoinc.kr@gmail.com` |
 
 `PUBLIC_SITE_URL` 이 없으면 프리뷰 모드(전체 noindex)로 빌드만 하고 배포는 건너뛴다.
@@ -74,14 +73,20 @@ GitHub Actions(`.github/workflows/deploy.yml`)가 `main` push 마다
 
 ## 방문 통계
 
-`PUBLIC_CF_ANALYTICS_TOKEN` 이 있으면 공개 페이지가 Cloudflare Web Analytics 비콘을 싣는다.
-스니펫을 그대로 박지 않고 `src/lib/analytics.ts` 의 인라인 게이트가 한 번 판단한 뒤 넣는다.
+dodonext.com 존의 Cloudflare Web Analytics 자동 주입(Automatic setup)이 HTML 끝에 비콘을 붙인다.
+`src/lib/analytics.ts` 의 인라인 게이트가 `<head>` 에서 그 비콘보다 먼저 실행되어 집계에서 뺄 방문을 거른다.
 
 - `?analytics=off` — 이 브라우저를 **30일** 동안 집계에서 뺀다(만료 시각을 localStorage 에 적는다).
-- `?analytics=on` — 제외를 지우고 비콘을 다시 싣는다.
+- `?analytics=on` — 제외를 지우고 다시 집계한다.
 - `navigator.webdriver` 가 true 인 자동화 브라우저(Playwright·Selenium 등)는 저장과 무관하게 늘 빠진다.
 
-토큰이 비어 있으면 게이트 스크립트도 비콘도 렌더하지 않는다 — 토큰 없는 빌드는 아무것도 세지 않는다.
+게이트는 비콘을 따로 넣지 않는다. 존 자동 주입 비콘 하나만 쓰고, 제외할 방문에서만 `window.__cfBeacon` 을 미리 채워
+비콘이 아무것도 보내지 못하게 막는다 — 중복 집계가 없고, 토큰 변수(`PUBLIC_CF_ANALYTICS_TOKEN`)도 필요 없다.
+제외된 방문도 존이 붙인 비콘 스크립트 자체는 내려받지만 RUM 은 한 건도 보내지 않는다.
+존 자동 주입을 끄면 이 사이트는 아무것도 집계하지 않는다.
+
+`public/play/413`·`10s`·`wrapped` 의 독립 게임 페이지는 BaseLayout 을 쓰지 않아 같은 게이트를 각 HTML 의 `<head>` 에
+직접 넣었다(내용이 `ANALYTICS_GATE_JS` 와 같은지 `tests/analytics.test.ts` 가 검사한다).
 
 ## 콘텐츠 안전 규칙
 
