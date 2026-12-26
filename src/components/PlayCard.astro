@@ -1,0 +1,139 @@
+---
+// /play 진열대 카드 한 장 — 「오늘의 픽」 가로 와이드 히어로(hero)와 기본 그리드 카드(grid) 두 모습.
+// 카드에 검색·분류·최근 기록이 쓰는 data 속성(data-play-*)을 함께 단다.
+import type { PlayExperiment } from '../lib/play';
+import { playSearchText } from '../lib/play-filter';
+
+interface Props {
+  item: PlayExperiment;
+  /** hero = 맨 위 「오늘의 픽」 가로 와이드 카드, grid = 진열대 기본 카드 */
+  variant?: 'hero' | 'grid';
+}
+
+const { item, variant = 'grid' } = Astro.props;
+const isHero = variant === 'hero';
+---
+
+<li
+  data-play-id={item.id}
+  data-play-card
+  data-play-cat={item.category}
+  data-play-q={playSearchText(item)}
+  data-play-name={item.name}
+  data-play-emoji={item.emoji}
+  data-play-href={item.href}
+  data-play-hero={isHero ? '' : undefined}
+  data-play-archived={item.archived ? 'true' : undefined}
+  class:list={[
+    'group overflow-hidden bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-navy/35',
+    isHero
+      ? 'flex flex-col rounded-[1.75rem] border border-navy/15 shadow-[0_22px_55px_-34px_rgba(10,23,48,0.6)] md:grid md:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]'
+      : 'flex flex-col rounded-3xl border border-line shadow-[0_1px_2px_rgba(10,23,48,0.04)] hover:shadow-[0_18px_40px_-24px_rgba(10,23,48,0.5)]',
+  ]}
+>
+  {
+    isHero ? (
+      <>
+        <div class="relative aspect-[16/10] overflow-hidden bg-surface md:aspect-auto md:min-h-[19rem]">
+          <img
+            src={item.image}
+            alt={item.imageAlt}
+            width="800"
+            height="500"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="absolute inset-0 h-full w-full object-cover object-left transition-transform duration-500 group-hover:scale-[1.025]"
+          />
+          <span class="absolute top-3 right-3 shrink-0 rounded-full bg-spark px-2.5 py-1 text-[0.72rem] font-bold text-navy-deep shadow-sm">
+            {item.status}
+          </span>
+        </div>
+
+        <div class="flex flex-1 flex-col justify-center p-5 sm:p-6 md:p-8">
+          <p>
+            <span class="inline-flex items-center gap-1 rounded-full bg-spark px-2.5 py-1 text-[0.7rem] font-extrabold tracking-[0.04em] text-navy-deep">
+              <span aria-hidden="true">★</span> 오늘의 픽
+            </span>
+          </p>
+          <div class="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h3 class="text-[1.55rem] leading-tight font-extrabold tracking-tight text-ink sm:text-[1.85rem]">
+              <span aria-hidden="true" class="mr-1.5">{item.emoji}</span>{item.name}
+            </h3>
+            {item.badge ? (
+              <span class="inline-flex items-center rounded-full bg-navy-deep/90 px-2.5 py-0.5 text-[0.68rem] font-extrabold tracking-[0.06em] text-white">
+                {item.badge}
+              </span>
+            ) : null}
+          </div>
+          <p class="mt-2 text-[0.98rem] leading-snug font-bold text-navy sm:text-lg">{item.pitch}</p>
+          <p class="mt-3 text-[0.88rem] leading-relaxed text-ink-soft">{item.description}</p>
+
+          {item.href ? (
+            <a
+              href={item.href}
+              data-play-link
+              class="btn btn-primary mt-5 w-full sm:w-auto sm:min-w-56 sm:self-start"
+              aria-label={`${item.name} 플레이하기`}
+            >
+              플레이하기 <span aria-hidden="true">→</span>
+            </a>
+          ) : null}
+
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {item.tags.map((tag) => <span class="chip">{tag}</span>)}
+          </div>
+        </div>
+      </>
+    ) : (
+      <>
+        <div class="relative aspect-[16/10] overflow-hidden bg-surface">
+          <img
+            src={item.image}
+            alt={item.imageAlt}
+            width="800"
+            height="500"
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
+          />
+          {item.badge ? (
+            <span class="absolute top-3 left-3 inline-flex items-center rounded-full bg-navy-deep/85 px-2.5 py-1 text-[0.72rem] font-extrabold tracking-[0.06em] text-white">
+              {item.badge}
+            </span>
+          ) : null}
+          <span
+            class:list={[
+              'absolute top-3 right-3 shrink-0 rounded-full px-2.5 py-1 text-[0.72rem] font-bold shadow-sm',
+              item.status === '열림'
+                ? 'bg-spark text-navy-deep'
+                : item.status === '제작 중'
+                  ? 'bg-ink text-white'
+                  : 'bg-surface text-ink-soft',
+            ]}
+          >
+            {item.status}
+          </span>
+        </div>
+
+        <div class="flex flex-1 flex-col p-5 sm:p-6">
+          <h3 class="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+            <span aria-hidden="true" class="mr-1">{item.emoji}</span>{item.name}
+          </h3>
+          <p class="mt-1.5 text-sm leading-snug font-bold text-navy sm:text-[0.95rem]">{item.pitch}</p>
+          <p class="mt-2.5 line-clamp-3 text-[0.86rem] leading-relaxed text-ink-soft">{item.description}</p>
+
+          {item.href ? (
+            <a href={item.href} data-play-link class="btn btn-primary mt-5 w-full" aria-label={`${item.name} 플레이하기`}>
+              플레이하기 <span aria-hidden="true">→</span>
+            </a>
+          ) : null}
+
+          <div class="mt-auto flex flex-wrap gap-1.5 pt-4">
+            {item.tags.map((tag) => <span class="chip">{tag}</span>)}
+          </div>
+        </div>
+      </>
+    )
+  }
+</li>

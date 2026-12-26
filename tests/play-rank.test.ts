@@ -26,18 +26,25 @@ describe('rankPlayIds — 인기순 자동 정렬', () => {
 
   it('counts 가 큰 id 부터 앞으로 온다', () => {
     const out = rankPlayIds(ORDER, { codeword: 9, mood: 4, wrapped: 12 });
-    expect(out).toEqual(['wrapped', 'codeword', 'mood', '10s', 'robovac', 'worldcup', 'battle60', 'monster']);
+    expect(out).toEqual(['wrapped', 'codeword', 'mood', 'rare', '10s', 'robovac', 'worldcup', 'battle60', 'monster']);
+  });
+
+  it('오늘의 픽(rare)을 뺀 그리드 8종 기본 순서에서도 같은 규칙으로 정렬한다', () => {
+    const grid = PLAY_EXPERIMENTS.filter((p) => !p.featured).map((p) => p.id);
+    expect(grid).toHaveLength(8);
+    expect(rankPlayIds(grid, {})).toEqual(grid);
+    expect(rankPlayIds(grid, { mood: 3 }).slice(0, 2)).toEqual(['mood', 'wrapped']);
   });
 
   it('동점이면 기본 추천 순이 자리를 가른다(안정 tie-breaker)', () => {
     const out = rankPlayIds(ORDER, { monster: 5, worldcup: 5, '10s': 5 });
     expect(out.slice(0, 3)).toEqual(['10s', 'worldcup', 'monster']);
-    expect(out.slice(3)).toEqual(['wrapped', 'robovac', 'mood', 'battle60', 'codeword']);
+    expect(out.slice(3)).toEqual(['rare', 'wrapped', 'robovac', 'mood', 'battle60', 'codeword']);
   });
 
   it('0회 항목은 양수 항목 뒤에서 기본 순을 지킨다 — 0끼리 순서가 뒤섞이지 않는다', () => {
     const out = rankPlayIds(ORDER, { battle60: 3, codeword: 1, wrapped: 0, robovac: 0 });
-    expect(out).toEqual(['battle60', 'codeword', 'wrapped', '10s', 'robovac', 'worldcup', 'mood', 'monster']);
+    expect(out).toEqual(['battle60', 'codeword', 'rare', 'wrapped', '10s', 'robovac', 'worldcup', 'mood', 'monster']);
   });
 
   it('음수·NaN·Infinity·문자열·null 은 0회로 본다', () => {
@@ -54,7 +61,7 @@ describe('rankPlayIds — 인기순 자동 정렬', () => {
   it('기본 목록에 없는 id 와 모르는 id 는 무시하고, 입력 배열은 바꾸지 않는다', () => {
     const base = [...ORDER];
     const out = rankPlayIds(base, { ghost: 999, mood: 2, wrapped: 1 });
-    expect(out).toHaveLength(8);
+    expect(out).toHaveLength(9);
     expect(out.slice(0, 2)).toEqual(['mood', 'wrapped']);
     expect(out).not.toContain('ghost');
     expect(base).toEqual(ORDER);

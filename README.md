@@ -5,8 +5,9 @@
 
 - 홈 `/` — 도도넥스트 소개, 운영 중인 도구 5개(혜택레이더·오토레시피·AI 명함·하루리드·포켓코리아), 최신 글 3편
 - 블로그 `/blog`, `/blog/[category]`, `/blog/[category]/[slug]` — 카테고리 4개
-- Play · 실험실 `/play` — 가벼운 웹 실험 8종 소개(「2026 우리 카톡방 결산」 → `/play/wrapped/`, 「정확히 10.000초」 → `/play/10s/`, 「로봇청소기 구조대」 → `/play/robovac/`, 「우리 단톡방 성향 월드컵」 → `/play/worldcup/`, 「감정카드」 → `/play/mood/`, 「오늘의 60초 기록 배틀」 → `/play/battle60/`, 「AI 괴물 연구소」 → `/play/monster/`, 「우리만의 암구호」 → `/play/codeword/` 모두 열림, 기존 `/play/family-code` 유지). 카드마다 실제 플레이 스크린샷(`public/images/play/*.webp`, 800×500)을 크게 얹은 진열대(PC 2열 · 폰 1열), 홈 아래쪽에 작은 배너
-- `/play` 인기 자동 정렬 — 위 목록 순서가 기본 추천 순이고, 페이지가 켜질 때 같은 출처 `GET /play/rank.json` 피드를 읽어 실측 counts 가 큰 순으로 카드를 다시 줄 세운다(동점·0회·피드 실패·1.5초 지연은 기본 순 유지 — `src/lib/play-rank.ts`). `public/play/rank.json` 은 지금 빈 counts 플레이스홀더이며, 같은 경로에 실제 집계(허브 클릭 수 등)를 채우면 페이지를 다시 배포하지 않아도 순서가 바뀐다
+- Play · 실험실 `/play` — 가벼운 웹 실험 9종 소개(맨 위 「오늘의 픽」 `나만 아는 정답` → `/play/rare/`, 아래 그리드에 「2026 우리 카톡방 결산」 → `/play/wrapped/`, 「정확히 10.000초」 → `/play/10s/`, 「로봇청소기 구조대」 → `/play/robovac/`, 「우리 단톡방 성향 월드컵」 → `/play/worldcup/`, 「감정카드」 → `/play/mood/`, 「오늘의 60초 기록 배틀」 → `/play/battle60/`, 「AI 괴물 연구소」 → `/play/monster/`, 「우리만의 암구호」 → `/play/codeword/` 모두 열림, 기존 `/play/family-code` 유지). 카드마다 실제 플레이 스크린샷(`public/images/play/*.webp`, 800×500)을 크게 얹은 진열대(오늘의 픽 가로 와이드 히어로 + PC 2열 4×2 · 폰 1열 그리드 — `src/components/PlayCard.astro`), 홈 아래쪽에 작은 배너
+- `/play` 탐색 UX — 분류 필터 칩 4개(`전체`·`게임·퀴즈`·`테스트·공유`·`기록·유틸`), 한 줄 검색(제목·설명·태그, 결과 0건이면 빈 상태 안내), 「최근 한 거」(카드를 누르면 `localStorage` 에 최신순 최대 3개 기억, 재방문 때 상단에 작게 표시 — 기록 없으면 숨김), `archived` 실험을 접어 두는 「지난 실험 더 보기」 자리(`season` 필드 포함, 지금은 0종이라 버튼이 그려지지 않는다). 모두 클라이언트 JS 라 서버 비용 없음 — `src/lib/play-filter.ts`
+- `/play` 인기 자동 정렬 — 위 목록 순서가 기본 추천 순이고, 페이지가 켜질 때 같은 출처 `GET /play/rank.json` 피드를 읽어 실측 counts 가 큰 순으로 오늘의 픽 아래 그리드 카드를 다시 줄 세운다(동점·0회·피드 실패·1.5초 지연은 기본 순 유지 — `src/lib/play-rank.ts`). `public/play/rank.json` 은 지금 빈 counts 플레이스홀더이며, 같은 경로에 실제 집계(허브 클릭 수 등)를 채우면 페이지를 다시 배포하지 않아도 순서가 바뀐다
 - SEO — 사이트맵, RSS(`/rss.xml`), JSON-LD(WebSite·Organization·Blog·BlogPosting·BreadcrumbList), canonical, OG/Twitter 카드, 모바일 우선 레이아웃
 - 안전 검사 — 금지어·개인정보·frontmatter·분량을 빌드 전에 확인
 

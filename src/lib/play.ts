@@ -4,9 +4,25 @@
 // 이 배열의 순서가 "기본 추천 순"이다. /play 페이지는 이 순서로 먼저 그려지고,
 // 인기 피드(/play/rank.json — src/lib/play-rank.ts)에 실측 counts 가 들어오면
 // 클라이언트 소터가 많은 순으로 다시 줄 세운다. 피드가 없거나 0회·동점이면 이 기본 순을 지킨다.
+//
+// /play 진열대 구조(splitPlayExperiments):
+//   · featured: true 인 실험 하나가 맨 위 「오늘의 픽」 가로 와이드 히어로 카드 — 인기 순위와 상관없이 고정
+//   · archived: true 인 실험은 「지난 실험 더 보기」 버튼 뒤로 접힌다 (지금은 0종)
+//   · 나머지는 기본 추천 순 2열 그리드 (PC 2열 · 폰 1열)
 
 export const PLAY_STATUSES = ['열림', '제작 중', '기획 중'] as const;
 export type PlayStatus = (typeof PLAY_STATUSES)[number];
+
+/** /play 분류 필터 칩 — 첫 번째(all)는 분류가 아니라 "다 보기" */
+export const PLAY_CATEGORIES = [
+  { id: 'all', label: '전체' },
+  { id: 'quiz', label: '게임·퀴즈' },
+  { id: 'share', label: '테스트·공유' },
+  { id: 'util', label: '기록·유틸' },
+] as const;
+export type PlayFilterId = (typeof PLAY_CATEGORIES)[number]['id'];
+/** 실험 하나가 속한 분류 (all 제외) */
+export type PlayCategory = Exclude<PlayFilterId, 'all'>;
 
 export interface PlayExperiment {
   /** 인기 피드의 counts·카드 DOM(data-play-id)이 맞추는 안정 키 — 바꾸면 피드도 같이 바꿔야 한다 */
@@ -29,19 +45,44 @@ export interface PlayExperiment {
   tags: string[];
   /** 카드 왼쪽 위에 다는 짧은 배지(시즌·인기·NEW 등). 없으면 배지를 그리지 않는다 */
   badge?: string;
+  /** 분류 필터 칩이 쓰는 분류 — 게임·퀴즈(quiz) · 테스트·공유(share) · 기록·유틸(util) */
+  category: PlayCategory;
+  /** true 면 맨 위 「오늘의 픽」 가로 와이드 히어로 카드로 고정한다 (실험 하나만) */
+  featured?: boolean;
+  /** 시즌 묶음 이름(예: '2026-winter'). 나중에 시즌별로 접거나 골라 볼 때 쓰는 가벼운 표식 */
+  season?: string;
+  /** true 면 기본 화면에서 접어 두고 「지난 실험 더 보기」 버튼 뒤에 둔다 */
+  archived?: boolean;
 }
 
 /** /play 페이지의 한 줄 소개(메타 description·웹페이지 구조화 데이터 공용) */
 export const PLAY_TAGLINE = '일상을 조금 더 재밌게 — 도도넥스트가 만드는 가벼운 웹 실험실';
 export const PLAY_DESCRIPTION =
-  '일상을 조금 더 재밌게 — 도도넥스트가 만드는 가벼운 웹 실험실입니다. 2026 우리 카톡방 결산, 정확히 10.000초, 로봇청소기 구조대, 우리 단톡방 성향 월드컵, 감정카드, 오늘의 60초 기록 배틀, AI 괴물 연구소, 우리만의 암구호 여덟 가지가 지금 열려 있습니다.';
+  '일상을 조금 더 재밌게 — 도도넥스트가 만드는 가벼운 웹 실험실입니다. 나만 아는 정답, 2026 우리 카톡방 결산, 정확히 10.000초, 로봇청소기 구조대, 우리 단톡방 성향 월드컵, 감정카드, 오늘의 60초 기록 배틀, AI 괴물 연구소, 우리만의 암구호 아홉 가지가 지금 열려 있습니다.';
 
 export const PLAY_EXPERIMENTS: PlayExperiment[] = [
+  {
+    id: 'rare',
+    emoji: '💎',
+    name: '나만 아는 정답',
+    badge: 'NEW',
+    featured: true,
+    category: 'quiz',
+    status: '열림',
+    href: '/play/rare/',
+    image: '/images/play/rare.webp',
+    imageAlt: '나만 아는 정답 첫 화면 — 흔함 +10·보통 +40·희귀 +100 점수 안내와 「오늘의 5문제 시작」 버튼',
+    pitch: '남들이 잘 안 떠올리는 답일수록 높은 점수, 15초 퀴즈 다섯 문제.',
+    description:
+      '매일 같은 다섯 문제를 15초 안에 풀어요. 흔한 답은 10점, 보통은 40점, 남들이 잘 안 떠올리는 희귀한 답일수록 100점이라 한 판 만점은 500점이에요. 다 풀고 닉네임을 적으면 오늘의 랭킹에 오르고, 지난 날 문제는 연습 모드(랭킹 미반영)로 다시 풀어 볼 수 있어요. 정답은 한 단어로 적으면 띄어쓰기·존댓말은 알아서 맞춰 줍니다.',
+    tags: ['하루 5문제', '15초 퀴즈', '오늘의 랭킹'],
+  },
   {
     id: 'wrapped',
     emoji: '📊',
     name: '2026 우리 카톡방 결산',
     badge: '시즌',
+    category: 'share',
     status: '열림',
     href: '/play/wrapped/',
     image: '/images/play/wrapped.webp',
@@ -56,6 +97,7 @@ export const PLAY_EXPERIMENTS: PlayExperiment[] = [
     emoji: '⏲️',
     name: '정확히 10.000초',
     badge: '인기',
+    category: 'quiz',
     status: '열림',
     href: '/play/10s/',
     image: '/images/play/exact10s.webp',
@@ -69,6 +111,7 @@ export const PLAY_EXPERIMENTS: PlayExperiment[] = [
     id: 'robovac',
     emoji: '🤖',
     name: '로봇청소기 구조대',
+    category: 'quiz',
     status: '열림',
     href: '/play/robovac/',
     image: '/images/play/robovac.webp',
@@ -82,6 +125,7 @@ export const PLAY_EXPERIMENTS: PlayExperiment[] = [
     id: 'worldcup',
     emoji: '🏆',
     name: '우리 단톡방 성향 월드컵',
+    category: 'share',
     status: '열림',
     href: '/play/worldcup/',
     image: '/images/play/worldcup.webp',
@@ -96,6 +140,7 @@ export const PLAY_EXPERIMENTS: PlayExperiment[] = [
     emoji: '🎴',
     name: '감정카드',
     badge: 'NEW',
+    category: 'util',
     status: '열림',
     href: '/play/mood/',
     image: '/images/play/mood.webp',
@@ -109,6 +154,7 @@ export const PLAY_EXPERIMENTS: PlayExperiment[] = [
     id: 'battle60',
     emoji: '⏱️',
     name: '오늘의 60초 기록 배틀',
+    category: 'quiz',
     status: '열림',
     href: '/play/battle60/',
     image: '/images/play/battle60.webp',
@@ -122,6 +168,7 @@ export const PLAY_EXPERIMENTS: PlayExperiment[] = [
     id: 'monster',
     emoji: '👾',
     name: 'AI 괴물 연구소',
+    category: 'share',
     status: '열림',
     href: '/play/monster/',
     image: '/images/play/monster.webp',
@@ -135,6 +182,7 @@ export const PLAY_EXPERIMENTS: PlayExperiment[] = [
     id: 'codeword',
     emoji: '🔐',
     name: '우리만의 암구호',
+    category: 'share',
     status: '열림',
     href: '/play/codeword/',
     image: '/images/play/codeword.webp',
@@ -145,3 +193,31 @@ export const PLAY_EXPERIMENTS: PlayExperiment[] = [
     tags: ['관계 5종', '링크로 약속 완료', '피싱 방지 가이드'],
   },
 ];
+
+/** 분류 id 를 화면에 보여 줄 이름으로 — 분류 이름(게임·퀴즈 등). all 이면 '전체'. */
+export function playCategoryLabel(id: PlayFilterId): string {
+  return PLAY_CATEGORIES.find((c) => c.id === id)?.label ?? id;
+}
+
+/**
+ * /play 진열대를 세 칸으로 나눈다.
+ * - featured: featured:true 인 실험 하나(「오늘의 픽」 히어로) — 없으면 undefined
+ * - grid: 히어로를 뺀 나머지 열린 실험 (기본 추천 순 그대로)
+ * - archived: archived:true 로 접어 둔 실험 (「지난 실험 더 보기」 뒤)
+ */
+export function splitPlayExperiments(list: readonly PlayExperiment[]): {
+  featured: PlayExperiment | undefined;
+  grid: PlayExperiment[];
+  archived: PlayExperiment[];
+} {
+  const live = list.filter((p) => !p.archived);
+  const featured = live.find((p) => p.featured);
+  const grid = live.filter((p) => p !== featured);
+  const archived = list.filter((p) => p.archived);
+  return { featured, grid, archived };
+}
+
+/** 분류 칩에 붙는 개수 — 'all' 이면 전체, 아니면 그 분류의 실험 수. */
+export function countPlayCategory(list: readonly PlayExperiment[], id: PlayFilterId): number {
+  return id === 'all' ? list.length : list.filter((p) => p.category === id).length;
+}
