@@ -240,6 +240,18 @@ describe('Play · 실험실 데이터', () => {
     expect(home.indexOf('<PlayBanner />')).toBeGreaterThan(home.indexOf('최근에 쓴 글'));
     expect(home.indexOf('<PlayBanner />')).toBeLessThan(home.indexOf('서비스마다 어디까지 무료인가'));
   });
+
+  it('홈 히어로 버튼 묶음에 플레이(/play) 버튼이 같은 ghost 스타일로 나란히 선다', () => {
+    const home = readFileSync(join(ROOT, 'src/pages/index.astro'), 'utf8');
+    const group = home.slice(home.indexOf('<div class="mt-5 flex flex-wrap gap-3">'), home.indexOf('</div>', home.indexOf('<div class="mt-5 flex flex-wrap gap-3">')));
+    expect(group).toContain('<a href="#services" class="btn btn-primary">도구 고르기</a>');
+    expect(group).toContain('<a href="/blog" class="btn btn-ghost">블로그 읽기</a>');
+    expect(group).toContain('<a href="/play" class="btn btn-ghost">플레이</a>');
+    // 링크 순서: 도구 → 블로그 → 플레이
+    expect(group.indexOf('/blog')).toBeLessThan(group.indexOf('/play'));
+    // 상단 메뉴에도 Play(/play) 입구가 이미 있다
+    expect(NAV_LINKS.some((l) => l.href === '/play')).toBe(true);
+  });
 });
 
 describe('/play 인기 피드 자리 (가짜 숫자 없음)', () => {
@@ -286,6 +298,22 @@ describe('/play 페이지', () => {
     expect(page).toContain('PLAY_EXPERIMENTS');
     expect(page).toContain('PLAY_DESCRIPTION');
     expect(page).toContain('splitPlayExperiments');
+  });
+
+  it('히어로 소개는 한 줄로 줄이고, 중복된 LINEUP 섹션 헤더는 sr-only 제목만 남긴다', () => {
+    // 히어로: 「Play · Lab」·제목은 유지하고 설명은 한 문장만.
+    expect(page).toContain('Play · Lab');
+    const heroLine = page.match(/설치·가입 없이 링크 하나로 바로 노는 웹 실험실 \{liveItems\.length\}가지\./);
+    expect(heroLine).not.toBeNull();
+    // 예전 3줄 설명은 페이지에서 뺐다(메타 description 에는 그대로 있다).
+    expect(page).not.toContain('도도넥스트가 만드는 가벼운 웹 실험실입니다.');
+    expect(page).not.toContain('하나씩 선보이고 있어요');
+    // 라인업 헤더: 화면에 보이는 LINEUP 라벨·설명은 없고, 접근성용 sr-only h2 만 남는다.
+    expect(page).not.toContain('>Lineup<');
+    expect(page).not.toContain('실험이 모두 열렸어요');
+    expect(page).toMatch(/<h2 id="lineup-heading" class="sr-only">실험실 라인업 \{PLAY_EXPERIMENTS\.length\}가지<\/h2>/);
+    // 탐색 바는 라인업 섹션의 첫 내용물로 올라왔다.
+    expect(page.indexOf('aria-labelledby="lineup-heading"')).toBeLessThan(page.indexOf('data-play-status'));
   });
 
   it('맨 위 오늘의 픽은 히어로 카드 한 장으로, 나머지 8종은 그리드로 그린다', () => {
