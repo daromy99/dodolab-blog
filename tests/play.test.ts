@@ -165,7 +165,7 @@ describe('Play · 실험실 데이터', () => {
     expect(splitPlayExperiments([{ ...PLAY_EXPERIMENTS[0], archived: true }]).featured).toBeUndefined();
   });
 
-  it('나만 아는 정답 카드는 /play/rare/ 로 연결하고 실제 규칙(15초·500점·오늘의 랭킹·연습 모드)을 소개한다', () => {
+  it('나만 아는 정답 카드는 /play/rare/ 로 연결하고 실제 규칙(15초·6단계 500점·오늘의 랭킹·연습 모드)을 소개한다', () => {
     const rare = PLAY_EXPERIMENTS.find((p) => p.id === 'rare')!;
     expect(rare.name).toBe('나만 아는 정답');
     expect(rare.emoji).toBe('💎');
@@ -178,6 +178,12 @@ describe('Play · 실험실 데이터', () => {
     expect(rare.description).toContain('500점');
     expect(rare.description).toContain('오늘의 랭킹');
     expect(rare.description).toContain('연습 모드');
+    // 6단계 희귀도 점수표 — 국민픽 +5 · 흔함 +15 · 보통 +35 · 신선 +60 · 희귀 +85 · 전설 +100
+    for (const tier of ['국민픽 +5', '흔함 +15', '보통 +35', '신선 +60', '희귀 +85', '전설 +100']) {
+      expect(rare.description, `rare.description ${tier}`).toContain(tier);
+    }
+    expect(rare.description).not.toContain('보통은 40점');
+    expect(rare.imageAlt).toContain('6단계');
   });
 
   it('새 감정카드 카드는 /play/mood/ 로 연결하고 132개 감정 단어를 소개한다', () => {
@@ -303,6 +309,34 @@ describe('/play 페이지', () => {
     expect(card).toContain('src={item.image}');
     expect(card).toContain('alt={item.imageAlt}');
     expect(card).toContain('item.image');
+  });
+
+  it('카드 앞면에는 긴 설명(item.description)을 싣지 않고 한 줄 소개(pitch)까지 가볍게 보여 준다', () => {
+    expect(card).not.toContain('item.description');
+    expect(card).toContain('item.pitch');
+  });
+
+  it('썸네일 위에 배지를 띄운다 — 히어로는 좌상단 ★ 오늘의 픽·우상단 badge, 그리드는 좌상단 badge (제목 옆 중복 배지 없음)', () => {
+    const heroPart = card.slice(card.indexOf('isHero ? (') , card.indexOf(') : ('));
+    expect(heroPart).toContain('★');
+    expect(heroPart).toContain('오늘의 픽');
+    expect(heroPart).toContain('sm:top-3 sm:left-3');
+    expect(heroPart).toContain('sm:top-3 sm:right-3');
+    // item.badge 는 이미지 위 두 곳(히어로·그리드)에만 나온다 — 조건과 표시로 각각 두 번씩
+    expect((card.match(/item\.badge/g) ?? []).length).toBe(4);
+  });
+
+  it('탐색 바(분류 칩·검색·상태 줄)가 히어로 카드보다 위에, 「최근 한 거」는 그 사이에 온다', () => {
+    const statusAt = page.indexOf('data-play-status');
+    const recentAt = page.indexOf('data-play-recent');
+    const heroAt = page.indexOf('data-play-hero-list');
+    const gridAt = page.indexOf('data-play-grid');
+    expect(statusAt).toBeGreaterThan(-1);
+    expect(statusAt).toBeLessThan(recentAt);
+    expect(recentAt).toBeLessThan(heroAt);
+    expect(heroAt).toBeLessThan(gridAt);
+    // 검색창은 탐색 바 안이라 상태 줄 줄보다 위다
+    expect(page.indexOf('data-play-search')).toBeLessThan(statusAt);
   });
 
   it('PC(md~)는 그리드 2열(8종이면 4×2), 폰은 1열 유지', () => {

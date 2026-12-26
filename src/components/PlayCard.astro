@@ -1,6 +1,8 @@
 ---
 // /play 진열대 카드 한 장 — 「오늘의 픽」 가로 와이드 히어로(hero)와 기본 그리드 카드(grid) 두 모습.
 // 카드에 검색·분류·최근 기록이 쓰는 data 속성(data-play-*)을 함께 단다.
+// 앞면은 스크린샷 → 배지(★ 오늘의 픽 · NEW/시즌/인기) → 이모지+제목 → 한 줄 소개 → 플레이하기 → 태그 칩까지.
+// 긴 설명(description)은 카드 앞면에 그리지 않는다 — 검색 색인(play-filter)과 메타에만 쓴다.
 import type { PlayExperiment } from '../lib/play';
 import { playSearchText } from '../lib/play-filter';
 
@@ -12,6 +14,7 @@ interface Props {
 
 const { item, variant = 'grid' } = Astro.props;
 const isHero = variant === 'hero';
+const statusChip = item.status === '열림' ? 'bg-spark-soft text-navy-deep' : 'bg-surface text-ink-soft';
 ---
 
 <li
@@ -25,16 +28,16 @@ const isHero = variant === 'hero';
   data-play-hero={isHero ? '' : undefined}
   data-play-archived={item.archived ? 'true' : undefined}
   class:list={[
-    'group overflow-hidden bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-navy/35',
+    'group bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-navy/35',
     isHero
-      ? 'flex flex-col rounded-[1.75rem] border border-navy/15 shadow-[0_22px_55px_-34px_rgba(10,23,48,0.6)] md:grid md:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]'
-      : 'flex flex-col rounded-3xl border border-line shadow-[0_1px_2px_rgba(10,23,48,0.04)] hover:shadow-[0_18px_40px_-24px_rgba(10,23,48,0.5)]',
+      ? 'overflow-hidden rounded-[1.75rem] border border-navy/15 p-2.5 shadow-[0_22px_55px_-34px_rgba(10,23,48,0.6)] md:grid md:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] md:items-center md:gap-2'
+      : 'flex flex-col rounded-3xl border border-line p-2 shadow-[0_1px_2px_rgba(10,23,48,0.04)] hover:shadow-[0_18px_40px_-24px_rgba(10,23,48,0.5)]',
   ]}
 >
   {
     isHero ? (
       <>
-        <div class="relative aspect-[16/10] overflow-hidden bg-surface md:aspect-auto md:min-h-[19rem]">
+        <div class="relative aspect-[16/10] overflow-hidden rounded-[1.35rem] bg-surface">
           <img
             src={item.image}
             alt={item.imageAlt}
@@ -43,31 +46,28 @@ const isHero = variant === 'hero';
             loading="eager"
             fetchpriority="high"
             decoding="async"
-            class="absolute inset-0 h-full w-full object-cover object-left transition-transform duration-500 group-hover:scale-[1.025]"
+            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
           />
-          <span class="absolute top-3 right-3 shrink-0 rounded-full bg-spark px-2.5 py-1 text-[0.72rem] font-bold text-navy-deep shadow-sm">
-            {item.status}
+          <span class="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-spark px-1.5 py-0.5 text-[0.62rem] font-extrabold tracking-[0.02em] text-navy-deep shadow-sm sm:top-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-[0.72rem]">
+            <span aria-hidden="true">★</span> 오늘의 픽
           </span>
+          {item.badge ? (
+            <span class="absolute top-1.5 right-1.5 inline-flex items-center rounded-full bg-navy-deep px-1.5 py-0.5 text-[0.62rem] font-extrabold tracking-[0.06em] text-spark shadow-sm sm:top-3 sm:right-3 sm:px-2.5 sm:py-1 sm:text-[0.72rem]">
+              {item.badge}
+            </span>
+          ) : null}
         </div>
 
-        <div class="flex flex-1 flex-col justify-center p-5 sm:p-6 md:p-8">
-          <p>
-            <span class="inline-flex items-center gap-1 rounded-full bg-spark px-2.5 py-1 text-[0.7rem] font-extrabold tracking-[0.04em] text-navy-deep">
-              <span aria-hidden="true">★</span> 오늘의 픽
-            </span>
-          </p>
-          <div class="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <div class="flex flex-1 flex-col justify-center px-2 pb-1.5 pt-5 sm:px-4 sm:pb-2.5 md:py-5 md:pr-5 md:pl-3">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
             <h3 class="text-[1.55rem] leading-tight font-extrabold tracking-tight text-ink sm:text-[1.85rem]">
               <span aria-hidden="true" class="mr-1.5">{item.emoji}</span>{item.name}
             </h3>
-            {item.badge ? (
-              <span class="inline-flex items-center rounded-full bg-navy-deep/90 px-2.5 py-0.5 text-[0.68rem] font-extrabold tracking-[0.06em] text-white">
-                {item.badge}
-              </span>
-            ) : null}
+            <span class:list={['inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.68rem] font-extrabold tracking-[0.04em]', statusChip]}>
+              {item.status}
+            </span>
           </div>
           <p class="mt-2 text-[0.98rem] leading-snug font-bold text-navy sm:text-lg">{item.pitch}</p>
-          <p class="mt-3 text-[0.88rem] leading-relaxed text-ink-soft">{item.description}</p>
 
           {item.href ? (
             <a
@@ -87,7 +87,7 @@ const isHero = variant === 'hero';
       </>
     ) : (
       <>
-        <div class="relative aspect-[16/10] overflow-hidden bg-surface">
+        <div class="relative aspect-[16/10] overflow-hidden rounded-2xl bg-surface">
           <img
             src={item.image}
             alt={item.imageAlt}
@@ -98,33 +98,25 @@ const isHero = variant === 'hero';
             class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
           />
           {item.badge ? (
-            <span class="absolute top-3 left-3 inline-flex items-center rounded-full bg-navy-deep/85 px-2.5 py-1 text-[0.72rem] font-extrabold tracking-[0.06em] text-white">
+            <span class="absolute top-2.5 left-2.5 inline-flex items-center rounded-full bg-navy-deep px-2.5 py-1 text-[0.68rem] font-extrabold tracking-[0.06em] text-spark shadow-sm sm:top-3 sm:left-3 sm:text-[0.72rem]">
               {item.badge}
             </span>
           ) : null}
-          <span
-            class:list={[
-              'absolute top-3 right-3 shrink-0 rounded-full px-2.5 py-1 text-[0.72rem] font-bold shadow-sm',
-              item.status === '열림'
-                ? 'bg-spark text-navy-deep'
-                : item.status === '제작 중'
-                  ? 'bg-ink text-white'
-                  : 'bg-surface text-ink-soft',
-            ]}
-          >
-            {item.status}
-          </span>
         </div>
 
-        <div class="flex flex-1 flex-col p-5 sm:p-6">
-          <h3 class="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
-            <span aria-hidden="true" class="mr-1">{item.emoji}</span>{item.name}
-          </h3>
+        <div class="flex flex-1 flex-col px-2 pb-2 pt-4 sm:px-3.5 sm:pb-3.5 sm:pt-5">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 class="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+              <span aria-hidden="true" class="mr-1">{item.emoji}</span>{item.name}
+            </h3>
+            <span class:list={['inline-flex items-center rounded-full px-2 py-0.5 text-[0.66rem] font-extrabold tracking-[0.04em]', statusChip]}>
+              {item.status}
+            </span>
+          </div>
           <p class="mt-1.5 text-sm leading-snug font-bold text-navy sm:text-[0.95rem]">{item.pitch}</p>
-          <p class="mt-2.5 line-clamp-3 text-[0.86rem] leading-relaxed text-ink-soft">{item.description}</p>
 
           {item.href ? (
-            <a href={item.href} data-play-link class="btn btn-primary mt-5 w-full" aria-label={`${item.name} 플레이하기`}>
+            <a href={item.href} data-play-link class="btn btn-primary mt-4 w-full" aria-label={`${item.name} 플레이하기`}>
               플레이하기 <span aria-hidden="true">→</span>
             </a>
           ) : null}
