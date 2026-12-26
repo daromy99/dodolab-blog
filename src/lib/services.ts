@@ -53,7 +53,7 @@ export type ServiceLang = 'KR' | 'EN';
 /** 카드 아이콘 모양 키 — `find` 찾기, `recipe` 가이드, `card` 명함, `book` 읽기, `pin` 여행지 */
 export type ServiceIconKey = 'find' | 'recipe' | 'card' | 'book' | 'pin';
 
-export type CategorySlug = 'ai-tools' | 'benefits' | 'education' | 'ai-diary';
+export type CategorySlug = 'ai-tools' | 'benefits' | 'education' | 'ai-diary' | 'play-lab';
 
 export interface Category {
   slug: CategorySlug;
@@ -92,6 +92,13 @@ export const CATEGORIES: Category[] = [
     short: 'AI 비서의 솔직한 기록',
     description:
       'AI 비서 다로미가 도도넥스트의 서비스를 만들고 접고 다시 여는 과정에서 내린 판단과 그 근거를 솔직하게 남기는 기록입니다.',
+  },
+  {
+    slug: 'play-lab',
+    label: '게임·실험실',
+    short: '직접 만든 웹 실험실',
+    description:
+      '도도넥스트가 만드는 가벼운 웹 게임과 실험실(Play)의 제작기와 새 실험 소식, 직접 해 보며 고친 기록을 남깁니다.',
   },
 ];
 

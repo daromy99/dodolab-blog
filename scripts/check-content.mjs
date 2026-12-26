@@ -15,7 +15,7 @@ import { scan } from './content-rules.mjs';
 const ROOT = process.cwd();
 const CONTENT_DIR = join(ROOT, 'src/content/blog');
 const SCAN_DIRS = ['src/pages', 'src/components', 'src/layouts', 'src/lib'];
-const CATEGORIES = new Set(['ai-tools', 'benefits', 'education', 'ai-diary']);
+const CATEGORIES = new Set(['ai-tools', 'benefits', 'education', 'ai-diary', 'play-lab']);
 /** 규칙 파일·테스트처럼 금지어 자체를 담아야 하는 파일은 검사에서 뺀다. */
 const SKIP = new Set(['scripts/content-rules.mjs', 'scripts/check-content.mjs']);
 

@@ -6,7 +6,7 @@ import { SERVICES, formatUpdated } from '../src/lib/services';
 
 const ROOT = process.cwd();
 const CONTENT_DIR = join(ROOT, 'src/content/blog');
-const CATEGORIES = ['ai-tools', 'benefits', 'education', 'ai-diary'];
+const CATEGORIES = ['ai-tools', 'benefits', 'education', 'ai-diary', 'play-lab'];
 
 const postFiles = readdirSync(CONTENT_DIR).filter((f) => /\.(md|mdx)$/.test(f));
 
