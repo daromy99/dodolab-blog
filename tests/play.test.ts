@@ -1,15 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { PLAY_DESCRIPTION, PLAY_EXPERIMENTS, PLAY_STATUSES, PLAY_TAGLINE } from '../src/lib/play';
+import {
+  PLAY_CATEGORIES,
+  PLAY_DESCRIPTION,
+  PLAY_EXPERIMENTS,
+  PLAY_STATUSES,
+  PLAY_TAGLINE,
+  countPlayCategory,
+  playCategoryLabel,
+  splitPlayExperiments,
+} from '../src/lib/play';
 import { PLAY_RANK_URL, parsePlayRankFeed } from '../src/lib/play-rank';
 import { NAV_LINKS } from '../src/lib/site';
 
 const ROOT = process.cwd();
 
-/** 기본 추천 순서 — 통계가 없거나 동점일 때의 순서이자 카드의 안정 키(id) 목록. */
-const DEFAULT_ORDER = ['wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword'];
+/** 기본 추천 순서 — 통계가 없거나 동점일 때의 순서이자 카드의 안정 키(id) 목록. 맨 앞이 「오늘의 픽」 히어로. */
+const DEFAULT_ORDER = ['rare', 'wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword'];
+/** 오늘의 픽을 뺀 그리드 8종 — 기존 8종 순서를 그대로 둔다. */
+const GRID_ORDER = ['wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword'];
 const NAMES: Record<string, string> = {
+  rare: '나만 아는 정답',
   wrapped: '2026 우리 카톡방 결산',
   '10s': '정확히 10.000초',
   robovac: '로봇청소기 구조대',
@@ -20,6 +32,7 @@ const NAMES: Record<string, string> = {
   codeword: '우리만의 암구호',
 };
 const HREFS: Record<string, string> = {
+  rare: '/play/rare/',
   wrapped: '/play/wrapped/',
   '10s': '/play/10s/',
   robovac: '/play/robovac/',
@@ -30,6 +43,7 @@ const HREFS: Record<string, string> = {
   codeword: '/play/codeword/',
 };
 const IMAGES: Record<string, string> = {
+  rare: '/images/play/rare.webp',
   wrapped: '/images/play/wrapped.webp',
   '10s': '/images/play/exact10s.webp',
   robovac: '/images/play/robovac.webp',
@@ -38,6 +52,17 @@ const IMAGES: Record<string, string> = {
   battle60: '/images/play/battle60.webp',
   monster: '/images/play/monster.webp',
   codeword: '/images/play/codeword.webp',
+};
+const CATEGORIES: Record<string, string> = {
+  rare: 'quiz',
+  wrapped: 'share',
+  '10s': 'quiz',
+  robovac: 'quiz',
+  worldcup: 'share',
+  mood: 'util',
+  battle60: 'quiz',
+  monster: 'share',
+  codeword: 'share',
 };
 
 /** webp 헤더에서 가로·세로 크기를 읽는다(VP8 / VP8L / VP8X). */
@@ -55,20 +80,22 @@ function webpSize(buf: Buffer): { width: number; height: number } | null {
 }
 
 describe('Play · 실험실 데이터', () => {
-  it('실험은 8개이고 기본 추천 순서(id)가 정해져 있다', () => {
-    expect(PLAY_EXPERIMENTS).toHaveLength(8);
+  it('실험은 9개이고 기본 추천 순서(id)가 정해져 있다 — 맨 앞은 오늘의 픽 rare', () => {
+    expect(PLAY_EXPERIMENTS).toHaveLength(9);
     expect(PLAY_EXPERIMENTS.map((p) => p.id)).toEqual(DEFAULT_ORDER);
-    expect(new Set(PLAY_EXPERIMENTS.map((p) => p.id)).size).toBe(8);
+    expect(new Set(PLAY_EXPERIMENTS.map((p) => p.id)).size).toBe(9);
+    expect(PLAY_EXPERIMENTS[0].id).toBe('rare');
   });
 
-  it('고정 번호(01~08) 배지는 없앴고, 짧은 배지만 단다 — 시즌 · 인기 · NEW', () => {
+  it('고정 번호(01~09) 배지는 없앴고, 짧은 배지만 단다 — 시즌 · 인기 · NEW', () => {
     for (const p of PLAY_EXPERIMENTS) expect('no' in p, `${p.name} no 제거`).toBe(false);
     const badges = Object.fromEntries(PLAY_EXPERIMENTS.filter((p) => p.badge).map((p) => [p.id, p.badge]));
-    expect(badges).toEqual({ wrapped: '시즌', '10s': '인기', mood: 'NEW' });
+    expect(badges).toEqual({ rare: 'NEW', wrapped: '시즌', '10s': '인기', mood: 'NEW' });
     for (const p of PLAY_EXPERIMENTS) if (p.badge) expect(p.badge.length, `${p.name} badge 길이`).toBeLessThanOrEqual(4);
   });
 
-  it('모든 실험에 이모지·이름·상태·한 줄 소개·설명·태그·스크린샷이 있다', () => {
+  it('모든 실험에 이모지·이름·상태·한 줄 소개·설명·태그·스크린샷·분류가 있다', () => {
+    const categoryIds = PLAY_CATEGORIES.map((c) => c.id).filter((id) => id !== 'all');
     for (const p of PLAY_EXPERIMENTS) {
       expect(p.emoji.trim().length, `${p.name} emoji`).toBeGreaterThan(0);
       expect(p.name.trim().length, `${p.name} name`).toBeGreaterThan(2);
@@ -78,6 +105,7 @@ describe('Play · 실험실 데이터', () => {
       expect(p.tags.length, `${p.name} tags`).toBeGreaterThan(0);
       expect(p.image, `${p.name} image`).toMatch(/^\/images\/play\/[a-z0-9-]+\.webp$/);
       expect(p.imageAlt.trim().length, `${p.name} imageAlt`).toBeGreaterThan(10);
+      expect(categoryIds, `${p.name} category`).toContain(p.category);
     }
   });
 
@@ -92,13 +120,64 @@ describe('Play · 실험실 데이터', () => {
     }
   });
 
-  it('8종이 모두 열려 있고 이름·주소·이미지가 기본 순서와 맞다', () => {
+  it('9종이 모두 열려 있고 이름·주소·이미지가 기본 순서와 맞다', () => {
     for (const p of PLAY_EXPERIMENTS) {
       expect(p.name, `${p.id} name`).toBe(NAMES[p.id]);
       expect(p.status, `${p.id} status`).toBe('열림');
       expect(p.href, `${p.id} href`).toBe(HREFS[p.id]);
       expect(p.image, `${p.id} image`).toBe(IMAGES[p.id]);
     }
+  });
+
+  it('오늘의 픽(히어로)은 「나만 아는 정답」 하나이고, 그리드 8종은 기존 순서 그대로다', () => {
+    const { featured, grid, archived } = splitPlayExperiments(PLAY_EXPERIMENTS);
+    expect(featured?.id).toBe('rare');
+    expect(featured?.name).toBe('나만 아는 정답');
+    expect(featured?.href).toBe('/play/rare/');
+    expect(featured?.featured).toBe(true);
+    expect(PLAY_EXPERIMENTS.filter((p) => p.featured).map((p) => p.id)).toEqual(['rare']);
+    expect(grid.map((p) => p.id)).toEqual(GRID_ORDER);
+    expect(grid).toHaveLength(8);
+    expect(archived).toEqual([]);
+  });
+
+  it('분류 칩 4개(전체·게임·퀴즈·테스트·공유·기록·유틸)와 9종 분류가 맞다', () => {
+    expect(PLAY_CATEGORIES.map((c) => c.label)).toEqual(['전체', '게임·퀴즈', '테스트·공유', '기록·유틸']);
+    expect(Object.fromEntries(PLAY_EXPERIMENTS.map((p) => [p.id, p.category]))).toEqual(CATEGORIES);
+    expect(countPlayCategory(PLAY_EXPERIMENTS, 'all')).toBe(9);
+    expect(countPlayCategory(PLAY_EXPERIMENTS, 'quiz')).toBe(4);
+    expect(countPlayCategory(PLAY_EXPERIMENTS, 'share')).toBe(4);
+    expect(countPlayCategory(PLAY_EXPERIMENTS, 'util')).toBe(1);
+    expect(playCategoryLabel('quiz')).toBe('게임·퀴즈');
+    expect(playCategoryLabel('all')).toBe('전체');
+  });
+
+  it('archived 실험은 접어 둘 목록으로 빠지고, featured 는 열린 실험 중 하나만 고른다', () => {
+    const sample = [
+      { ...PLAY_EXPERIMENTS[0], id: 'old-featured', archived: true },
+      ...PLAY_EXPERIMENTS.slice(0, 3),
+    ];
+    const split = splitPlayExperiments(sample);
+    expect(split.featured?.id).toBe('rare');
+    expect(split.grid.map((p) => p.id)).toEqual(['wrapped', '10s']);
+    expect(split.archived.map((p) => p.id)).toEqual(['old-featured']);
+    // 열린 실험에 featured 가 없으면 히어로는 비어 있다(그리드만 그린다).
+    expect(splitPlayExperiments([{ ...PLAY_EXPERIMENTS[0], archived: true }]).featured).toBeUndefined();
+  });
+
+  it('나만 아는 정답 카드는 /play/rare/ 로 연결하고 실제 규칙(15초·500점·오늘의 랭킹·연습 모드)을 소개한다', () => {
+    const rare = PLAY_EXPERIMENTS.find((p) => p.id === 'rare')!;
+    expect(rare.name).toBe('나만 아는 정답');
+    expect(rare.emoji).toBe('💎');
+    expect(rare.href).toBe('/play/rare/');
+    expect(rare.image).toBe('/images/play/rare.webp');
+    expect(rare.badge).toBe('NEW');
+    expect(rare.featured).toBe(true);
+    expect(rare.category).toBe('quiz');
+    expect(rare.description).toContain('15초');
+    expect(rare.description).toContain('500점');
+    expect(rare.description).toContain('오늘의 랭킹');
+    expect(rare.description).toContain('연습 모드');
   });
 
   it('새 감정카드 카드는 /play/mood/ 로 연결하고 132개 감정 단어를 소개한다', () => {
@@ -118,7 +197,7 @@ describe('Play · 실험실 데이터', () => {
     expect(monster.description).toContain('3턴 자동 대결');
   });
 
-  it('실험 8종 모두 링크가 있고 상태는 열림이다', () => {
+  it('실험 9종 모두 링크가 있고 상태는 열림이다', () => {
     const linked = PLAY_EXPERIMENTS.filter((p) => 'href' in p);
     expect(linked.map((p) => p.id)).toEqual(DEFAULT_ORDER);
     expect(linked.every((p) => p.status === '열림')).toBe(true);
@@ -136,10 +215,10 @@ describe('Play · 실험실 데이터', () => {
     expect(wrapped).toContain('텍스트 메시지만 보내기');
   });
 
-  it('한 줄 소개와 description 은 실험실 문구·8종 이름을 담는다', () => {
+  it('한 줄 소개와 description 은 실험실 문구·9종 이름을 담는다', () => {
     expect(PLAY_TAGLINE).toContain('가벼운 웹 실험실');
     for (const name of Object.values(NAMES)) expect(PLAY_DESCRIPTION, `${name} in PLAY_DESCRIPTION`).toContain(name);
-    expect(PLAY_DESCRIPTION).toContain('여덟 가지');
+    expect(PLAY_DESCRIPTION).toContain('아홉 가지');
   });
 
   it('상단 메뉴에 Play 입구가 있다', () => {
@@ -177,10 +256,16 @@ describe('/play 인기 피드 자리 (가짜 숫자 없음)', () => {
     expect(feed!.counts).toEqual({});
     expect(Object.values(parsed.counts as Record<string, number>).some((n) => n > 0)).toBe(false);
   });
+
+  it('피드 설명에는 채울 수 있는 id 들(rare 포함)이 적혀 있다', () => {
+    const parsed = JSON.parse(readFileSync(feedFile, 'utf8'));
+    for (const id of DEFAULT_ORDER) expect(parsed.note, `${id} in rank.json note`).toContain(id);
+  });
 });
 
 describe('/play 페이지', () => {
   const page = readFileSync(join(ROOT, 'src/pages/play/index.astro'), 'utf8');
+  const card = readFileSync(join(ROOT, 'src/components/PlayCard.astro'), 'utf8');
 
   it('표(<table>)를 쓰지 않는다', () => {
     expect(page).not.toMatch(/<table\b/);
@@ -194,37 +279,88 @@ describe('/play 페이지', () => {
   it('라인업 데이터를 그대로 그린다', () => {
     expect(page).toContain('PLAY_EXPERIMENTS');
     expect(page).toContain('PLAY_DESCRIPTION');
+    expect(page).toContain('splitPlayExperiments');
+  });
+
+  it('맨 위 오늘의 픽은 히어로 카드 한 장으로, 나머지 8종은 그리드로 그린다', () => {
+    expect(page).toContain('data-play-hero-list');
+    expect(page).toContain('<PlayCard item={featured} variant="hero" />');
+    expect(page).toContain('gridItems.map((item) => <PlayCard item={item} />)');
+    expect(card).toContain("variant = 'grid'");
+    expect(card).toContain("variant?: 'hero' | 'grid'");
+    expect(card).toContain('오늘의 픽');
   });
 
   it('열린 실험 카드에만 플레이 링크를 단다', () => {
-    expect(page).toContain('item.href');
-    expect(page).toContain('플레이하기');
+    expect(card).toContain('item.href');
+    expect(card).toContain('플레이하기');
     expect(page).not.toMatch(/href="\/play\/worldcup\/"/); // 주소는 play.ts 데이터 한 곳에서만 관리
   });
 
   it('카드 위쪽에 가로형(16:10) 스크린샷을 크게 깐다', () => {
-    expect(page).toContain('aspect-[16/10]');
-    expect(page).toContain('object-cover');
-    expect(page).toContain('src={item.image}');
-    expect(page).toContain('alt={item.imageAlt}');
-    expect(page).toContain('item.image');
+    expect(card).toContain('aspect-[16/10]');
+    expect(card).toContain('object-cover');
+    expect(card).toContain('src={item.image}');
+    expect(card).toContain('alt={item.imageAlt}');
+    expect(card).toContain('item.image');
   });
 
-  it('PC(md~)는 2열 그리드, 폰은 1열 유지 — 8종이면 4×2', () => {
+  it('PC(md~)는 그리드 2열(8종이면 4×2), 폰은 1열 유지', () => {
     expect(page).toContain('grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2');
     expect(page).not.toMatch(/\bsm:grid-cols-2\b/);
     expect(page).not.toMatch(/\b(lg|xl):grid-cols-/);
   });
 
   it('고정 번호(item.no)를 그리지 않고, 짧은 배지만 item.badge 로 단다', () => {
-    expect(page).not.toContain('item.no');
-    expect(page).toContain('item.badge');
+    expect(card).not.toContain('item.no');
+    expect(card).toContain('item.badge');
   });
 
-  it('카드마다 id·링크에 소터가 찾을 data 속성을 단다', () => {
+  it('카드마다 id·링크·검색·분류에 소터가 찾을 data 속성을 단다', () => {
     expect(page).toContain('data-play-grid');
-    expect(page).toContain('data-play-id={item.id}');
-    expect(page).toContain('data-play-link');
+    expect(card).toContain('data-play-id={item.id}');
+    expect(card).toContain('data-play-link');
+    expect(card).toContain('data-play-card');
+    expect(card).toContain('data-play-cat={item.category}');
+    expect(card).toContain('data-play-q={playSearchText(item)}');
+    expect(card).toContain('data-play-archived');
+  });
+
+  it('분류 필터 칩 4개와 한 줄 검색창, 결과 상태 줄을 싣는다', () => {
+    expect(page).toContain('PLAY_CATEGORIES');
+    expect(page).toContain('data-play-filter={cat.id}');
+    expect(page).toContain('data-play-label={cat.label}');
+    expect(page).toContain('aria-pressed');
+    expect(page).toContain('data-play-search');
+    expect(page).toContain('type="search"');
+    expect(page).toContain('data-play-status');
+    expect(page).toContain('countPlayCategory(liveItems, cat.id)');
+  });
+
+  it('결과 0건 빈 상태 안내와 초기화 버튼이 있다', () => {
+    expect(page).toContain('data-play-empty');
+    expect(page).toContain('data-play-empty-text');
+    expect(page).toContain('data-play-reset');
+    expect(page).toContain('조건에 맞는 실험이 없어요');
+    expect(page).toContain('전체 실험 보기');
+  });
+
+  it('「최근 한 거」 자리 — 기록이 없으면 숨긴 채로 두고 스크립트가 채운다', () => {
+    expect(page).toContain('data-play-recent');
+    expect(page).toContain('data-play-recent-list');
+    expect(page).toContain('최근 한 거');
+    expect(page).toMatch(/data-play-recent\s+hidden\s+style="display: none"/);
+    expect(page).toContain('PLAY_RECENT_KEY');
+    expect(page).toContain('pushPlayRecent');
+    expect(page).toContain('readPlayRecent');
+  });
+
+  it('archived 실험은 「지난 실험 더 보기」 버튼 뒤로 접어 둔다 — 지금은 0종이라 그리지 않는다', () => {
+    expect(page).toContain('archivedItems.length > 0');
+    expect(page).toContain('data-play-archived');
+    expect(page).toContain('data-play-more');
+    expect(page).toContain('지난 실험 더 보기');
+    expect(splitPlayExperiments(PLAY_EXPERIMENTS).archived).toHaveLength(0);
   });
 
   it('인기 피드를 읽어 자동 재정렬하는 클라이언트 소터를 싣는다', () => {

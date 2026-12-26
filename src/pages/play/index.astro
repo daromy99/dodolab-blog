@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import { PLAY_DESCRIPTION, PLAY_EXPERIMENTS } from '../../lib/play';
+import PlayCard from '../../components/PlayCard.astro';
+import { PLAY_CATEGORIES, PLAY_DESCRIPTION, PLAY_EXPERIMENTS, countPlayCategory, splitPlayExperiments } from '../../lib/play';
 import { breadcrumbLd, webPageLd } from '../../lib/jsonld';
 import { SERVICES } from '../../lib/services';
 
@@ -9,6 +10,10 @@ const jsonLd = [
   webPageLd({ path: '/play', name: 'Play · 실험실', description: PLAY_DESCRIPTION, inLanguage: 'ko-KR' }),
   breadcrumbLd([{ name: 'Play · 실험실', path: '/play' }]),
 ];
+
+// 진열대 구조 — featured(오늘의 픽 히어로) / grid(나머지) / archived(접어 둔 지난 실험)
+const { featured, grid: gridItems, archived: archivedItems } = splitPlayExperiments(PLAY_EXPERIMENTS);
+const liveItems = featured ? [featured, ...gridItems] : gridItems;
 ---
 
 <BaseLayout title="Play · 실험실" description={PLAY_DESCRIPTION} path="/play" jsonLd={jsonLd}>
@@ -34,7 +39,7 @@ const jsonLd = [
   </section>
 
   <!-- 라인업: 열린 실험에는 플레이 링크를 달고, 아직 준비 중인 것은 상태만 보여 준다. -->
-  <section class="wrap py-12 sm:py-16" aria-labelledby="lineup-heading">
+  <section data-play-lineup class="wrap py-12 sm:py-16" aria-labelledby="lineup-heading">
     <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
         <p class="text-xs font-bold tracking-[0.16em] text-muted uppercase">Lineup</p>
@@ -43,76 +48,106 @@ const jsonLd = [
         </h2>
       </div>
       <p class="max-w-sm text-sm leading-relaxed text-muted">
-        {PLAY_EXPERIMENTS.length}가지 실험이 모두 열렸어요. 카드 위 스크린샷을 보고 끌리는 대로 눌러 보세요. 새 실험이 열리면 이 페이지와 블로그에서 가장 먼저 알려 드립니다.
+        {liveItems.length}가지 실험이 모두 열렸어요. 맨 위 오늘의 픽을 먼저 눌러 보거나, 카드 위 스크린샷을 보고 끌리는 대로 골라 보세요. 새 실험이 열리면 이 페이지와 블로그에서 가장 먼저 알려 드립니다.
       </p>
     </div>
 
-    <!-- 아케이드 진열대: 카드마다 실제 플레이 스크린샷을 크게 얹어, 글이 아니라 그림으로 먼저 알아보게 한다. -->
-    <!-- PC(md~)는 한 줄에 2장(8종이면 4×2), 폰은 1열 유지. 순서는 기본 추천 순으로 먼저 그리고, 인기 피드가 오면 소터가 다시 줄 세운다. -->
-    <ul data-play-grid class="mt-7 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
-      {
-        PLAY_EXPERIMENTS.map((item) => (
-          <li
-            data-play-id={item.id}
-            class="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgba(10,23,48,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-navy/35 hover:shadow-[0_18px_40px_-24px_rgba(10,23,48,0.5)]"
-          >
-            <div class="relative aspect-[16/10] overflow-hidden bg-surface">
-              <img
-                src={item.image}
-                alt={item.imageAlt}
-                width="800"
-                height="500"
-                loading="lazy"
-                decoding="async"
-                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
-              />
-              {item.badge ? (
-                <span class="absolute top-3 left-3 inline-flex items-center rounded-full bg-navy-deep/85 px-2.5 py-1 text-[0.72rem] font-extrabold tracking-[0.06em] text-white">
-                  {item.badge}
-                </span>
-              ) : null}
-              <span
-                class:list={[
-                  'absolute top-3 right-3 shrink-0 rounded-full px-2.5 py-1 text-[0.72rem] font-bold shadow-sm',
-                  item.status === '열림'
-                    ? 'bg-spark text-navy-deep'
-                    : item.status === '제작 중'
-                      ? 'bg-ink text-white'
-                      : 'bg-surface text-ink-soft',
-                ]}
+    <!-- 오늘의 픽: featured 실험 하나만 맨 위 가로 와이드 히어로 카드로 단독 배치한다. -->
+    {
+      featured ? (
+        <ul data-play-hero-list class="mt-7">
+          <PlayCard item={featured} variant="hero" />
+        </ul>
+      ) : null
+    }
+
+    <!-- 최근 한 거: 카드를 누른 기록을 이 브라우저에만(최대 3개, 최신순) 기억했다가 재방문 때 보여 준다. 기록이 없으면 숨김. -->
+    <section
+      data-play-recent
+      hidden
+      style="display: none"
+      class="mt-5 rounded-2xl border border-line bg-white px-4 py-3 sm:px-5"
+      aria-labelledby="play-recent-heading"
+    >
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h3 id="play-recent-heading" class="text-[0.7rem] font-bold tracking-[0.14em] text-muted uppercase">최근 한 거</h3>
+        <ul data-play-recent-list class="flex flex-wrap gap-1.5"></ul>
+      </div>
+    </section>
+
+    <!-- 분류 필터 칩 + 한 줄 검색. 둘은 함께 걸린다(예: 「게임·퀴즈」 안에서 '랭킹' 찾기). -->
+    <div class="mt-8 flex flex-col gap-2.5">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="분류로 고르기">
+          {
+            PLAY_CATEGORIES.map((cat) => (
+              <button
+                type="button"
+                data-play-filter={cat.id}
+                data-play-label={cat.label}
+                aria-pressed={cat.id === 'all' ? 'true' : 'false'}
+                class:list={['chip cursor-pointer', cat.id === 'all' ? 'chip-active' : 'hover:border-navy']}
               >
-                {item.status}
-              </span>
-            </div>
+                {cat.label}
+                <span class:list={['text-[0.72rem] font-bold', cat.id === 'all' ? 'text-spark' : 'text-navy']}>
+                  {countPlayCategory(liveItems, cat.id)}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+        <div class="md:w-80">
+          <label for="play-search" class="sr-only">실험 찾기 — 제목·설명·태그</label>
+          <input
+            id="play-search"
+            type="search"
+            data-play-search
+            autocomplete="off"
+            placeholder="제목·설명·태그로 찾기 (예: 랭킹, 감정)"
+            class="w-full rounded-full border border-line bg-white px-4 py-2 text-sm text-ink placeholder:text-muted focus:border-navy"
+          />
+        </div>
+      </div>
+      <p data-play-status aria-live="polite" class="text-xs text-muted">전체 {liveItems.length}가지</p>
+    </div>
 
-            <div class="flex flex-1 flex-col p-5 sm:p-6">
-              <h3 class="text-lg font-extrabold tracking-tight text-ink sm:text-xl">
-                <span aria-hidden="true" class="mr-1">{item.emoji}</span>{item.name}
-              </h3>
-              <p class="mt-1.5 text-sm font-bold leading-snug text-navy sm:text-[0.95rem]">{item.pitch}</p>
-              <p class="mt-2.5 line-clamp-3 text-[0.86rem] leading-relaxed text-ink-soft">{item.description}</p>
-
-              {item.href ? (
-                <a
-                  href={item.href}
-                  data-play-link
-                  class="btn btn-primary mt-5 w-full"
-                  aria-label={`${item.name} 플레이하기`}
-                >
-                  플레이하기 <span aria-hidden="true">→</span>
-                </a>
-              ) : null}
-
-              <div class="mt-auto flex flex-wrap gap-1.5 pt-4">
-                {item.tags.map((tag) => (
-                  <span class="chip">{tag}</span>
-                ))}
-              </div>
-            </div>
-          </li>
-        ))
-      }
+    <!-- 아케이드 진열대: 카드마다 실제 플레이 스크린샷을 크게 얹어, 글이 아니라 그림으로 먼저 알아보게 한다.
+         오늘의 픽(히어로)을 뺀 나머지가 PC(md~) 2열(8종이면 4×2), 폰은 1열. 순서는 기본 추천 순으로 먼저 그리고, 인기 피드가 오면 소터가 다시 줄 세운다. -->
+    <ul data-play-grid class="mt-6 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
+      {gridItems.map((item) => <PlayCard item={item} />)}
     </ul>
+
+    <!-- 검색·분류 결과가 0건일 때 -->
+    <div data-play-empty hidden style="display: none" class="mt-6 rounded-3xl border border-dashed border-line bg-white px-6 py-12 text-center">
+      <p class="text-3xl" aria-hidden="true">🔎</p>
+      <p class="mt-3 text-base font-extrabold text-ink">조건에 맞는 실험이 없어요</p>
+      <p data-play-empty-text class="mt-1.5 text-sm leading-relaxed text-muted">
+        다른 낱말로 찾아보거나, 분류를 「전체」로 바꿔 보세요.
+      </p>
+      <button type="button" data-play-reset class="btn btn-ghost mt-5">전체 실험 보기</button>
+    </div>
+
+    <!-- 지난 실험 접기: archived:true 인 실험은 기본 화면에서 접어 두고, 더 보기 버튼으로 펼친다. (지금은 0종이라 버튼이 그려지지 않는다) -->
+    {
+      archivedItems.length > 0 ? (
+        <>
+          <button
+            type="button"
+            data-play-more
+            aria-expanded="false"
+            aria-controls="play-archived"
+            style="display: none"
+            hidden
+            class="btn btn-ghost mt-6 w-full"
+          >
+            지난 실험 더 보기 ({archivedItems.length})
+          </button>
+          <ul id="play-archived" data-play-archived hidden style="display: none" class="mt-5 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
+            {archivedItems.map((item) => <PlayCard item={item} />)}
+          </ul>
+        </>
+      ) : null
+    }
 
     <p class="mt-4 rounded-xl border border-dashed border-line bg-white px-4 py-3 text-xs leading-relaxed text-muted">
       실험마다 준비가 끝나면 이 페이지에 바로 열리는 링크를 붙입니다. 지금은 {PLAY_EXPERIMENTS.map((item) => `「${item.name}」`).join(', ')}가 열려 있어요.
@@ -120,9 +155,13 @@ const jsonLd = [
   </section>
 
   <!--
-    인기 자동 정렬 — 지금 그려 둔 기본 추천 순을 기준으로, 인기 피드(/play/rank.json)의 실측 counts 가
-    오면 많은 순으로 카드 DOM 순서를 다시 맞춘다. 피드가 없거나 느리거나(1.5초) 형식이 틀리거나
-    실측 0회뿐이면 기본 순 그대로 둔다 — 지어낸 숫자는 쓰지 않는다. 자세한 규칙은 src/lib/play-rank.ts.
+    클라이언트 스크립트 — 전부 브라우저 안에서 끝난다(서버 호출 없음, 인기 피드가 살아 있을 때만 클릭 집계).
+    1) 「최근 한 거」: 카드를 누르면 id 를 localStorage 에 최신순 최대 3개 적어 두고 재방문 때 보여 준다.
+    2) 분류 칩 + 한 줄 검색: data-play-cat 과 data-play-q(제목·설명·태그)로 카드를 걸러 낸다. 결과 0건이면 빈 상태 안내.
+    3) 지난 실험 더 보기: archived 표시로 접어 둔 목록을 펼치고 접는다.
+    4) 인기 자동 정렬: 지금 그려 둔 기본 추천 순을 기준으로, 인기 피드(/play/rank.json)의 실측 counts 가
+       오면 많은 순으로 오늘의 픽 아래 그리드 카드 DOM 순서를 다시 맞춘다. 피드가 없거나 느리거나(1.5초) 형식이 틀리거나
+       실측 0회뿐이면 기본 순 그대로 둔다 — 지어낸 숫자는 쓰지 않는다. 자세한 규칙은 src/lib/play-rank.ts.
   -->
   <script>
     import {
@@ -135,16 +174,205 @@ const jsonLd = [
       serializePlayRankCache,
       type PlayRankFeed,
     } from '../../lib/play-rank';
+    import {
+      PLAY_RECENT_KEY,
+      PLAY_RECENT_MAX,
+      matchesPlayQuery,
+      pushPlayRecent,
+      readPlayRecent,
+      serializePlayRecent,
+    } from '../../lib/play-filter';
+    import type { PlayFilterId } from '../../lib/play';
 
+    const lineup = document.querySelector<HTMLElement>('[data-play-lineup]');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-play-card]'));
+    const cardById = new Map(cards.map((el) => [el.dataset.playId ?? '', el]));
+    const knownIds = cards.map((el) => el.dataset.playId ?? '').filter(Boolean);
+
+    /** 숨길 때는 hidden 속성과 inline display 를 둘 다 챙긴다 — Tailwind 의 grid·flex·inline-flex 가 [hidden] 을 덮을 수 있다. */
+    const setVisible = (el: HTMLElement | null, show: boolean) => {
+      if (!el) return;
+      el.hidden = !show;
+      el.style.display = show ? '' : 'none';
+    };
+
+    /* ---------- 「최근 한 거」 — 이 브라우저에만 남기는 최근 방문 기록(최대 3개, 최신순) ---------- */
+    const recentSection = document.querySelector<HTMLElement>('[data-play-recent]');
+    const recentList = document.querySelector<HTMLElement>('[data-play-recent-list]');
+
+    const readRecentIds = (): string[] => {
+      try {
+        return readPlayRecent(window.localStorage.getItem(PLAY_RECENT_KEY), knownIds, Date.now(), PLAY_RECENT_MAX);
+      } catch {
+        return [];
+      }
+    };
+
+    const renderRecent = (ids: string[]) => {
+      if (recentList) {
+        recentList.replaceChildren(
+          ...ids.map((id) => {
+            const card = cardById.get(id);
+            const li = document.createElement('li');
+            const link = document.createElement('a');
+            link.className = 'chip';
+            link.href = card?.dataset.playHref ?? '#';
+            link.textContent = `${card?.dataset.playEmoji ?? ''} ${card?.dataset.playName ?? id}`.trim();
+            li.appendChild(link);
+            return li;
+          }),
+        );
+      }
+      setVisible(recentSection, ids.length > 0);
+    };
+
+    const rememberRecent = (id: string) => {
+      const next = pushPlayRecent(readRecentIds(), id, PLAY_RECENT_MAX);
+      try {
+        window.localStorage.setItem(PLAY_RECENT_KEY, serializePlayRecent(next, Date.now()));
+      } catch {
+        // 저장을 못 하는 브라우저도 있다 — 최근 목록만 안 쌓일 뿐 플레이는 된다.
+      }
+      renderRecent(next);
+    };
+
+    renderRecent(readRecentIds());
+
+    /* ---------- 분류 칩 + 한 줄 검색 ---------- */
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-play-filter]'));
+    const searchInput = document.querySelector<HTMLInputElement>('[data-play-search]');
+    const statusEl = document.querySelector<HTMLElement>('[data-play-status]');
+    const emptyEl = document.querySelector<HTMLElement>('[data-play-empty]');
+    const emptyTextEl = document.querySelector<HTMLElement>('[data-play-empty-text]');
+    const resetButton = document.querySelector<HTMLButtonElement>('[data-play-reset]');
+    const archiveList = document.querySelector<HTMLElement>('[data-play-archived]');
+    const moreButton = document.querySelector<HTMLButtonElement>('[data-play-more]');
+
+    let activeCategory: PlayFilterId = 'all';
+    let query = '';
+
+    const labelOf = (id: PlayFilterId): string =>
+      filterButtons.find((btn) => btn.dataset.playFilter === id)?.dataset.playLabel ?? id;
+
+    const syncChips = () => {
+      for (const btn of filterButtons) {
+        const on = btn.dataset.playFilter === activeCategory;
+        btn.classList.toggle('chip-active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    };
+
+    const applyFilter = () => {
+      const archiveOpen = Boolean(archiveList && !archiveList.hidden);
+      const q = query.trim();
+      let shown = 0;
+      let archivedMatches = 0;
+
+      for (const card of cards) {
+        const catOk = activeCategory === 'all' || card.dataset.playCat === activeCategory;
+        const textOk = matchesPlayQuery(card.dataset.playQ ?? '', query);
+        const ok = catOk && textOk;
+        card.style.display = ok ? '' : 'none';
+        if (!ok) continue;
+        if (card.dataset.playArchived === 'true') {
+          archivedMatches += 1;
+          if (archiveOpen) shown += 1;
+        } else {
+          shown += 1;
+        }
+      }
+
+      setVisible(emptyEl, shown === 0);
+      if (emptyTextEl) {
+        emptyTextEl.textContent =
+          q && activeCategory !== 'all'
+            ? `「${q}」와 「${labelOf(activeCategory)}」에 함께 맞는 실험이 없어요. 검색어를 지우거나 다른 분류를 골라 보세요.`
+            : q
+              ? `「${q}」에 맞는 실험을 찾지 못했어요. 다른 낱말로 찾아보거나, 태그(예: 랭킹·감정·카톡)로 찾아보세요.`
+              : `「${labelOf(activeCategory)}」 분류에는 아직 열린 실험이 없어요. 다른 분류를 골라 보세요.`;
+      }
+      if (statusEl) {
+        statusEl.textContent = q
+          ? `‘${q}’ 검색 결과 ${shown}가지${activeCategory === 'all' ? '' : ` · ${labelOf(activeCategory)}`}`
+          : activeCategory === 'all'
+            ? `전체 ${shown}가지`
+            : `${labelOf(activeCategory)} ${shown}가지`;
+      }
+      if (moreButton) {
+        setVisible(moreButton, archivedMatches > 0);
+        const open = Boolean(archiveList && !archiveList.hidden);
+        moreButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+        moreButton.textContent = open ? `지난 실험 접기 (${archivedMatches})` : `지난 실험 더 보기 (${archivedMatches})`;
+      }
+    };
+
+    for (const btn of filterButtons) {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.playFilter as PlayFilterId | undefined;
+        if (!id) return;
+        activeCategory = id;
+        syncChips();
+        applyFilter();
+      });
+    }
+
+    searchInput?.addEventListener('input', () => {
+      if (!searchInput) return;
+      query = searchInput.value;
+      applyFilter();
+    });
+
+    resetButton?.addEventListener('click', () => {
+      activeCategory = 'all';
+      query = '';
+      if (searchInput) searchInput.value = '';
+      syncChips();
+      applyFilter();
+      searchInput?.focus();
+    });
+
+    moreButton?.addEventListener('click', () => {
+      if (!archiveList) return;
+      archiveList.hidden = !archiveList.hidden;
+      archiveList.style.display = archiveList.hidden ? 'none' : '';
+      applyFilter();
+    });
+
+    applyFilter();
+
+    /* ---------- 카드 클릭 — 최근 한 거 기록 + (피드가 살아 있으면) 클릭 집계 ---------- */
+    let collectUrl: string | null = null;
+    lineup?.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const card = target.closest('a[data-play-link]')?.closest<HTMLElement>('[data-play-id]');
+      const id = card?.dataset.playId;
+      if (!id) return;
+      rememberRecent(id);
+      if (!collectUrl) return;
+      try {
+        const body = JSON.stringify({ id });
+        if (navigator.sendBeacon && navigator.sendBeacon(collectUrl, new Blob([body], { type: 'application/json' }))) return;
+        void fetch(collectUrl, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body,
+          keepalive: true,
+        }).catch(() => {});
+      } catch {
+        // 집계 실패가 플레이 이동을 막지 않는다.
+      }
+    });
+
+    /* ---------- 인기 자동 정렬 — 오늘의 픽(히어로)은 고정, 아래 그리드 카드만 다시 줄 세운다 ---------- */
     const grid = document.querySelector<HTMLElement>('ul[data-play-grid]');
     if (grid) {
-      const cards = Array.from(grid.children).filter(
+      const gridCards = Array.from(grid.children).filter(
         (el): el is HTMLElement => el instanceof HTMLElement && Boolean(el.dataset.playId),
       );
       // SSR 에서 그린 순서 = 기본 추천 순. 정렬이 다시 돌아도 이 순서를 기준으로 동점을 가른다.
-      const defaultOrder = cards.map((el) => el.dataset.playId as string);
-      const byId = new Map(cards.map((el) => [el.dataset.playId as string, el]));
-      let collectUrl: string | null = null;
+      const defaultOrder = gridCards.map((el) => el.dataset.playId as string);
+      const byId = new Map(gridCards.map((el) => [el.dataset.playId as string, el]));
 
       const applyFeed = (feed: PlayRankFeed) => {
         collectUrl = feed.collect;
@@ -172,28 +400,6 @@ const jsonLd = [
           // 저장을 못 하는 브라우저도 있다 — 캐시는 없어도 정렬은 된다.
         }
       };
-
-      // 카드 클릭 집계 — 피드가 collect 주소를 알려 준 경우에만, id 하나만 보낸다(개인정보 없음).
-      grid.addEventListener('click', (event) => {
-        if (!collectUrl) return;
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        const card = target.closest('a[data-play-link]')?.closest<HTMLElement>('li[data-play-id]');
-        const id = card?.dataset.playId;
-        if (!id) return;
-        try {
-          const body = JSON.stringify({ id });
-          if (navigator.sendBeacon && navigator.sendBeacon(collectUrl, new Blob([body], { type: 'application/json' }))) return;
-          void fetch(collectUrl, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body,
-            keepalive: true,
-          }).catch(() => {});
-        } catch {
-          // 집계 실패가 플레이 이동을 막지 않는다.
-        }
-      });
 
       // 지난번에 받아 둔 피드를 먼저 적용해 깜빡임을 줄이고, 새 피드를 받으면 다시 맞춘다.
       const cached = readCache();
