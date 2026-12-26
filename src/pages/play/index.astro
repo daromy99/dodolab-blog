@@ -52,31 +52,9 @@ const liveItems = featured ? [featured, ...gridItems] : gridItems;
       </p>
     </div>
 
-    <!-- 오늘의 픽: featured 실험 하나만 맨 위 가로 와이드 히어로 카드로 단독 배치한다. -->
-    {
-      featured ? (
-        <ul data-play-hero-list class="mt-7">
-          <PlayCard item={featured} variant="hero" />
-        </ul>
-      ) : null
-    }
-
-    <!-- 최근 한 거: 카드를 누른 기록을 이 브라우저에만(최대 3개, 최신순) 기억했다가 재방문 때 보여 준다. 기록이 없으면 숨김. -->
-    <section
-      data-play-recent
-      hidden
-      style="display: none"
-      class="mt-5 rounded-2xl border border-line bg-white px-4 py-3 sm:px-5"
-      aria-labelledby="play-recent-heading"
-    >
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h3 id="play-recent-heading" class="text-[0.7rem] font-bold tracking-[0.14em] text-muted uppercase">최근 한 거</h3>
-        <ul data-play-recent-list class="flex flex-wrap gap-1.5"></ul>
-      </div>
-    </section>
-
-    <!-- 분류 필터 칩 + 한 줄 검색. 둘은 함께 걸린다(예: 「게임·퀴즈」 안에서 '랭킹' 찾기). -->
-    <div class="mt-8 flex flex-col gap-2.5">
+    <!-- 탐색 바: 분류 필터 칩 + 한 줄 검색. 히어로 카드보다 위에 두어 무엇으로 찾을 수 있는지부터 보이게 한다.
+         둘은 함께 걸린다(예: 「게임·퀴즈」 안에서 '랭킹' 찾기). 걸리는 카드(오늘의 픽 포함)만 남고 나머지는 숨는다. -->
+    <div class="mt-7 flex flex-col gap-2.5">
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div class="flex flex-wrap gap-1.5" role="group" aria-label="분류로 고르기">
           {
@@ -110,6 +88,29 @@ const liveItems = featured ? [featured, ...gridItems] : gridItems;
       </div>
       <p data-play-status aria-live="polite" class="text-xs text-muted">전체 {liveItems.length}가지</p>
     </div>
+
+    <!-- 최근 한 거: 카드를 누른 기록을 이 브라우저에만(최대 3개, 최신순) 기억했다가 재방문 때 보여 준다. 기록이 없으면 숨김. -->
+    <section
+      data-play-recent
+      hidden
+      style="display: none"
+      class="mt-3 rounded-2xl border border-line bg-white px-4 py-3 sm:px-5"
+      aria-labelledby="play-recent-heading"
+    >
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h3 id="play-recent-heading" class="text-[0.7rem] font-bold tracking-[0.14em] text-muted uppercase">최근 한 거</h3>
+        <ul data-play-recent-list class="flex flex-wrap gap-1.5"></ul>
+      </div>
+    </section>
+
+    <!-- 오늘의 픽: featured 실험 하나만 맨 위 가로 와이드 히어로 카드로 단독 배치한다. -->
+    {
+      featured ? (
+        <ul data-play-hero-list class="mt-5">
+          <PlayCard item={featured} variant="hero" />
+        </ul>
+      ) : null
+    }
 
     <!-- 아케이드 진열대: 카드마다 실제 플레이 스크린샷을 크게 얹어, 글이 아니라 그림으로 먼저 알아보게 한다.
          오늘의 픽(히어로)을 뺀 나머지가 PC(md~) 2열(8종이면 4×2), 폰은 1열. 순서는 기본 추천 순으로 먼저 그리고, 인기 피드가 오면 소터가 다시 줄 세운다. -->
