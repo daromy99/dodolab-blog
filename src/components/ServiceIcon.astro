@@ -5,76 +5,91 @@ interface Props {
   /** 서비스를 한눈에 구분하는 모양 키 (lib/services.ts 의 Service.icon) */
   icon: ServiceIconKey;
   size?: number;
+  /**
+   * 'line' — 서비스 카드가 쓰는 낱개 선 아이콘(기본, currentColor).
+   * 'brand' — 도도넥스트 공통 브랜드 아이콘 6종(48×48 스쿼클, 풀컬러).
+   *   FamilyMarquee.astro 가 페이지에 한 번 그리는 공용 <defs> 심볼(dn-brand-ico-*)을 <use> 로 가리킨다.
+   */
+  variant?: 'line' | 'brand';
 }
 
-const { icon, size = 20 } = Astro.props;
+const { icon, size = 20, variant = 'line' } = Astro.props;
+
+/** 브랜드 아이콘 6종 ↔ 공용 <defs> 심볼 ID. 접두사 dn-brand- 로 페이지 안 다른 SVG 와 겹치지 않게 한다. */
+const BRAND_SYMBOL: Record<ServiceIconKey, string> = {
+  find: 'dn-brand-ico-benefit',
+  recipe: 'dn-brand-ico-recipe',
+  card: 'dn-brand-ico-card',
+  book: 'dn-brand-ico-read',
+  pin: 'dn-brand-ico-pocket',
+  play: 'dn-brand-ico-play',
+};
 ---
 
-<svg
-  viewBox="0 0 24 24"
-  width={size}
-  height={size}
-  fill="none"
-  stroke="currentColor"
-  stroke-width="1.7"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  aria-hidden="true"
->
-  {
-    icon === 'find' && (
-      <>
-        <circle cx="10.5" cy="10.5" r="6.5" />
-        <path d="M15.4 15.4 21 21" />
-        <path d="M10.5 8v5" />
-        <path d="M8 10.5h5" />
-      </>
-    )
-  }
-  {
-    icon === 'recipe' && (
-      <>
-        <rect x="4" y="8" width="14" height="12" rx="2.5" />
-        <path d="M7 5.5h13a1 1 0 0 1 1 1V17" />
-        <path d="M8 12.5h6" />
-        <path d="M8 16h4" />
-      </>
-    )
-  }
-  {
-    icon === 'card' && (
-      <>
-        <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
-        <circle cx="9" cy="11" r="1.8" />
-        <path d="M6 16c.6-1.4 1.7-2.1 3-2.1s2.4.7 3 2.1" />
-        <path d="M15 10.5h3.5" />
-        <path d="M15 14h3" />
-      </>
-    )
-  }
-  {
-    icon === 'book' && (
-      <>
-        <path d="M12 7.5C10.4 6.3 8.4 5.8 5.5 6v11.5c2.9-.2 4.9.3 6.5 1.5" />
-        <path d="M12 7.5c1.6-1.2 3.6-1.7 6.5-1.5v11.5c-2.9-.2-4.9.3-6.5 1.5" />
-        <path d="M12 7.5V19" />
-      </>
-    )
-  }
-  {
-    icon === 'pin' && (
-      <>
-        <path d="M12 21s6.4-6.1 6.4-10.4a6.4 6.4 0 1 0-12.8 0C5.6 14.9 12 21 12 21Z" />
-        <circle cx="12" cy="10.3" r="2.4" />
-      </>
-    )
-  }
-  {
-    icon === 'play' && (
-      <>
-        <rect x="3.5" y="5" width="17" height="14" rx="3" />
-        <path d="M10 9.2 14.8 12 10 14.8Z" />
-      </>
-    )
-  }
-</svg>
+{
+  variant === 'brand' && (
+    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" focusable="false">
+      <use href={`#${BRAND_SYMBOL[icon]}`} />
+    </svg>
+  )
+}
+{
+  variant === 'line' && (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      {icon === 'find' && (
+        <>
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="M15.4 15.4 21 21" />
+          <path d="M10.5 8v5" />
+          <path d="M8 10.5h5" />
+        </>
+      )}
+      {icon === 'recipe' && (
+        <>
+          <rect x="4" y="8" width="14" height="12" rx="2.5" />
+          <path d="M7 5.5h13a1 1 0 0 1 1 1V17" />
+          <path d="M8 12.5h6" />
+          <path d="M8 16h4" />
+        </>
+      )}
+      {icon === 'card' && (
+        <>
+          <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+          <circle cx="9" cy="11" r="1.8" />
+          <path d="M6 16c.6-1.4 1.7-2.1 3-2.1s2.4.7 3 2.1" />
+          <path d="M15 10.5h3.5" />
+          <path d="M15 14h3" />
+        </>
+      )}
+      {icon === 'book' && (
+        <>
+          <path d="M12 7.5C10.4 6.3 8.4 5.8 5.5 6v11.5c2.9-.2 4.9.3 6.5 1.5" />
+          <path d="M12 7.5c1.6-1.2 3.6-1.7 6.5-1.5v11.5c-2.9-.2-4.9.3-6.5 1.5" />
+          <path d="M12 7.5V19" />
+        </>
+      )}
+      {icon === 'pin' && (
+        <>
+          <path d="M12 21s6.4-6.1 6.4-10.4a6.4 6.4 0 1 0-12.8 0C5.6 14.9 12 21 12 21Z" />
+          <circle cx="12" cy="10.3" r="2.4" />
+        </>
+      )}
+      {icon === 'play' && (
+        <>
+          <rect x="3.5" y="5" width="17" height="14" rx="3" />
+          <path d="M10 9.2 14.8 12 10 14.8Z" />
+        </>
+      )}
+    </svg>
+  )
+}
