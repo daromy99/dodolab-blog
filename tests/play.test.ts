@@ -17,9 +17,9 @@ import { NAV_LINKS } from '../src/lib/site';
 const ROOT = process.cwd();
 
 /** 기본 추천 순서 — 통계가 없거나 동점일 때의 순서이자 카드의 안정 키(id) 목록. 맨 앞이 「오늘의 픽」 히어로. */
-const DEFAULT_ORDER = ['rare', 'wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword'];
-/** 오늘의 픽을 뺀 그리드 8종 — 기존 8종 순서를 그대로 둔다. */
-const GRID_ORDER = ['wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword'];
+const DEFAULT_ORDER = ['rare', 'wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword', 'derby'];
+/** 오늘의 픽을 뺀 그리드 9종 — 기존 8종 순서를 그대로 두고 새 실험은 맨 뒤에 붙인다. */
+const GRID_ORDER = ['wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword', 'derby'];
 const NAMES: Record<string, string> = {
   rare: '나만 아는 정답',
   wrapped: '2026 우리 카톡방 결산',
@@ -30,6 +30,7 @@ const NAMES: Record<string, string> = {
   battle60: '오늘의 60초 기록 배틀',
   monster: 'AI 괴물 연구소',
   codeword: '우리만의 암구호',
+  derby: 'Deadpan Derby',
 };
 const HREFS: Record<string, string> = {
   rare: '/play/rare/',
@@ -41,6 +42,7 @@ const HREFS: Record<string, string> = {
   battle60: '/play/battle60/',
   monster: '/play/monster/',
   codeword: '/play/codeword/',
+  derby: '/play/derby',
 };
 const IMAGES: Record<string, string> = {
   rare: '/images/play/rare.webp',
@@ -52,6 +54,7 @@ const IMAGES: Record<string, string> = {
   battle60: '/images/play/battle60.webp',
   monster: '/images/play/monster.webp',
   codeword: '/images/play/codeword.webp',
+  derby: '/images/play/derby.webp',
 };
 const CATEGORIES: Record<string, string> = {
   rare: 'quiz',
@@ -63,6 +66,7 @@ const CATEGORIES: Record<string, string> = {
   battle60: 'quiz',
   monster: 'share',
   codeword: 'share',
+  derby: 'quiz',
 };
 
 /** webp 헤더에서 가로·세로 크기를 읽는다(VP8 / VP8L / VP8X). */
@@ -80,14 +84,14 @@ function webpSize(buf: Buffer): { width: number; height: number } | null {
 }
 
 describe('Play · 실험실 데이터', () => {
-  it('실험은 9개이고 기본 추천 순서(id)가 정해져 있다 — 맨 앞은 오늘의 픽 rare', () => {
-    expect(PLAY_EXPERIMENTS).toHaveLength(9);
+  it('실험은 10개이고 기본 추천 순서(id)가 정해져 있다 — 맨 앞은 오늘의 픽 rare', () => {
+    expect(PLAY_EXPERIMENTS).toHaveLength(10);
     expect(PLAY_EXPERIMENTS.map((p) => p.id)).toEqual(DEFAULT_ORDER);
-    expect(new Set(PLAY_EXPERIMENTS.map((p) => p.id)).size).toBe(9);
+    expect(new Set(PLAY_EXPERIMENTS.map((p) => p.id)).size).toBe(10);
     expect(PLAY_EXPERIMENTS[0].id).toBe('rare');
   });
 
-  it('고정 번호(01~09) 배지는 없앴고, 짧은 배지만 단다 — 시즌 · 인기 · NEW', () => {
+  it('고정 번호(01~10) 배지는 없앴고, 짧은 배지만 단다 — 시즌 · 인기 · NEW', () => {
     for (const p of PLAY_EXPERIMENTS) expect('no' in p, `${p.name} no 제거`).toBe(false);
     const badges = Object.fromEntries(PLAY_EXPERIMENTS.filter((p) => p.badge).map((p) => [p.id, p.badge]));
     expect(badges).toEqual({ rare: 'NEW', wrapped: '시즌', '10s': '인기', mood: 'NEW' });
@@ -120,7 +124,7 @@ describe('Play · 실험실 데이터', () => {
     }
   });
 
-  it('9종이 모두 열려 있고 이름·주소·이미지가 기본 순서와 맞다', () => {
+  it('10종이 모두 열려 있고 이름·주소·이미지가 기본 순서와 맞다', () => {
     for (const p of PLAY_EXPERIMENTS) {
       expect(p.name, `${p.id} name`).toBe(NAMES[p.id]);
       expect(p.status, `${p.id} status`).toBe('열림');
@@ -129,7 +133,7 @@ describe('Play · 실험실 데이터', () => {
     }
   });
 
-  it('오늘의 픽(히어로)은 「나만 아는 정답」 하나이고, 그리드 8종은 기존 순서 그대로다', () => {
+  it('오늘의 픽(히어로)은 「나만 아는 정답」 하나이고, 그리드 9종은 기존 8종 순서 뒤에 derby 가 붙는다', () => {
     const { featured, grid, archived } = splitPlayExperiments(PLAY_EXPERIMENTS);
     expect(featured?.id).toBe('rare');
     expect(featured?.name).toBe('나만 아는 정답');
@@ -137,15 +141,15 @@ describe('Play · 실험실 데이터', () => {
     expect(featured?.featured).toBe(true);
     expect(PLAY_EXPERIMENTS.filter((p) => p.featured).map((p) => p.id)).toEqual(['rare']);
     expect(grid.map((p) => p.id)).toEqual(GRID_ORDER);
-    expect(grid).toHaveLength(8);
+    expect(grid).toHaveLength(9);
     expect(archived).toEqual([]);
   });
 
-  it('분류 칩 4개(전체·게임·퀴즈·테스트·공유·기록·유틸)와 9종 분류가 맞다', () => {
+  it('분류 칩 4개(전체·게임·퀴즈·테스트·공유·기록·유틸)와 10종 분류가 맞다', () => {
     expect(PLAY_CATEGORIES.map((c) => c.label)).toEqual(['전체', '게임·퀴즈', '테스트·공유', '기록·유틸']);
     expect(Object.fromEntries(PLAY_EXPERIMENTS.map((p) => [p.id, p.category]))).toEqual(CATEGORIES);
-    expect(countPlayCategory(PLAY_EXPERIMENTS, 'all')).toBe(9);
-    expect(countPlayCategory(PLAY_EXPERIMENTS, 'quiz')).toBe(4);
+    expect(countPlayCategory(PLAY_EXPERIMENTS, 'all')).toBe(10);
+    expect(countPlayCategory(PLAY_EXPERIMENTS, 'quiz')).toBe(5);
     expect(countPlayCategory(PLAY_EXPERIMENTS, 'share')).toBe(4);
     expect(countPlayCategory(PLAY_EXPERIMENTS, 'util')).toBe(1);
     expect(playCategoryLabel('quiz')).toBe('게임·퀴즈');
@@ -196,6 +200,14 @@ describe('Play · 실험실 데이터', () => {
     expect(mood.description).toContain('달력');
   });
 
+  it('Deadpan Derby 카드는 언어를 고정하지 않은 /play/derby 로 연결하고 부제·특징 태그를 그대로 싣는다', () => {
+    const derby = PLAY_EXPERIMENTS.find((p) => p.id === 'derby')!;
+    // ?lang 이 없어야 게임이 브라우저 언어·이전 선택으로 EN·KO·JA 리그를 스스로 고른다.
+    expect(derby.href).toBe('/play/derby');
+    expect(derby.pitch).toBe('AI 유머 일일 리그 · 인간 투표');
+    expect(derby.tags).toEqual(['EN · KO · JA', '매일 자동 참여 지원', '신문·매거진 톤']);
+  });
+
   it('괴물 연구소 설명은 라이브 v2(도전장·3턴 자동 대결)를 담고 낡은 가위바위보 표현이 없다', () => {
     const monster = PLAY_EXPERIMENTS.find((p) => p.id === 'monster')!;
     expect(monster.description).not.toContain('가위바위보');
@@ -203,7 +215,7 @@ describe('Play · 실험실 데이터', () => {
     expect(monster.description).toContain('3턴 자동 대결');
   });
 
-  it('실험 9종 모두 링크가 있고 상태는 열림이다', () => {
+  it('실험 10종 모두 링크가 있고 상태는 열림이다', () => {
     const linked = PLAY_EXPERIMENTS.filter((p) => 'href' in p);
     expect(linked.map((p) => p.id)).toEqual(DEFAULT_ORDER);
     expect(linked.every((p) => p.status === '열림')).toBe(true);
@@ -221,10 +233,10 @@ describe('Play · 실험실 데이터', () => {
     expect(wrapped).toContain('텍스트 메시지만 보내기');
   });
 
-  it('한 줄 소개와 description 은 실험실 문구·9종 이름을 담는다', () => {
+  it('한 줄 소개와 description 은 실험실 문구·10종 이름을 담는다', () => {
     expect(PLAY_TAGLINE).toContain('가벼운 웹 실험실');
     for (const name of Object.values(NAMES)) expect(PLAY_DESCRIPTION, `${name} in PLAY_DESCRIPTION`).toContain(name);
-    expect(PLAY_DESCRIPTION).toContain('아홉 가지');
+    expect(PLAY_DESCRIPTION).toContain('열 가지');
   });
 
   it('상단 메뉴에 Play 입구가 있다', () => {
@@ -316,7 +328,7 @@ describe('/play 페이지', () => {
     expect(page.indexOf('aria-labelledby="lineup-heading"')).toBeLessThan(page.indexOf('data-play-status'));
   });
 
-  it('맨 위 오늘의 픽은 히어로 카드 한 장으로, 나머지 8종은 그리드로 그린다', () => {
+  it('맨 위 오늘의 픽은 히어로 카드 한 장으로, 나머지 9종은 그리드로 그린다', () => {
     expect(page).toContain('data-play-hero-list');
     expect(page).toContain('<PlayCard item={featured} variant="hero" />');
     expect(page).toContain('gridItems.map((item) => <PlayCard item={item} />)');
@@ -367,7 +379,7 @@ describe('/play 페이지', () => {
     expect(page.indexOf('data-play-search')).toBeLessThan(statusAt);
   });
 
-  it('PC(md~)는 그리드 2열(8종이면 4×2), 폰은 1열 유지', () => {
+  it('PC(md~)는 그리드 2열, 폰은 1열 유지', () => {
     expect(page).toContain('grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2');
     expect(page).not.toMatch(/\bsm:grid-cols-2\b/);
     expect(page).not.toMatch(/\b(lg|xl):grid-cols-/);
