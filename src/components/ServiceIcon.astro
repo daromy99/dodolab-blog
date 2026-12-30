@@ -69,4 +69,12 @@ const { icon, size = 20 } = Astro.props;
       </>
     )
   }
+  {
+    icon === 'play' && (
+      <>
+        <rect x="3.5" y="5" width="17" height="14" rx="3" />
+        <path d="M10 9.2 14.8 12 10 14.8Z" />
+      </>
+    )
+  }
 </svg>

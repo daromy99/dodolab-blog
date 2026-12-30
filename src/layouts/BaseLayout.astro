@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import FamilyMarquee from '../components/FamilyMarquee.astro';
 import { websiteLd } from '../lib/jsonld';
 import {
   IS_PRODUCTION,
@@ -119,6 +120,9 @@ const ldItems = [websiteLd(), ...jsonLd].filter(Boolean);
     <div id="main" class="flex-1" tabindex="-1">
       <slot />
     </div>
-    <Footer lang={lang} />
+    <div class="mt-20">
+      <FamilyMarquee lang={lang} />
+      <Footer lang={lang} />
+    </div>
   </body>
 </html>

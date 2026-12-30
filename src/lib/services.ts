@@ -50,8 +50,8 @@ export interface Service {
 /** 서비스 언어 배지 값 */
 export type ServiceLang = 'KR' | 'EN';
 
-/** 카드 아이콘 모양 키 — `find` 찾기, `recipe` 가이드, `card` 명함, `book` 읽기, `pin` 여행지 */
-export type ServiceIconKey = 'find' | 'recipe' | 'card' | 'book' | 'pin';
+/** 카드 아이콘 모양 키 — `find` 찾기, `recipe` 가이드, `card` 명함, `book` 읽기, `pin` 여행지, `play` 웹 실험실(패밀리 띠 전용) */
+export type ServiceIconKey = 'find' | 'recipe' | 'card' | 'book' | 'pin' | 'play';
 
 export type CategorySlug = 'ai-tools' | 'benefits' | 'education' | 'ai-diary' | 'play-lab' | 'story';
 
