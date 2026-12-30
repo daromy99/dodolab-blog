@@ -53,7 +53,7 @@ export type ServiceLang = 'KR' | 'EN';
 /** 카드 아이콘 모양 키 — `find` 찾기, `recipe` 가이드, `card` 명함, `book` 읽기, `pin` 여행지 */
 export type ServiceIconKey = 'find' | 'recipe' | 'card' | 'book' | 'pin';
 
-export type CategorySlug = 'ai-tools' | 'benefits' | 'education' | 'ai-diary' | 'play-lab';
+export type CategorySlug = 'ai-tools' | 'benefits' | 'education' | 'ai-diary' | 'play-lab' | 'story';
 
 export interface Category {
   slug: CategorySlug;
@@ -99,6 +99,13 @@ export const CATEGORIES: Category[] = [
     short: '직접 만든 웹 실험실',
     description:
       '도도넥스트가 만드는 가벼운 웹 게임과 실험실(Play)의 제작기와 새 실험 소식, 직접 해 보며 고친 기록을 남깁니다.',
+  },
+  {
+    slug: 'story',
+    label: '스토리 노트',
+    short: '직접 쓰고 연재하는 소설',
+    description:
+      '직접 쓰고 연재하는 소설의 기획 의도와 제작 기록, 장면과 제목을 고민한 이야기를 남깁니다.',
   },
 ];
 
