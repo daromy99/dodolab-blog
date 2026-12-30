@@ -103,7 +103,7 @@ const liveItems = featured ? [featured, ...gridItems] : gridItems;
     }
 
     <!-- 아케이드 진열대: 카드마다 실제 플레이 스크린샷을 크게 얹어, 글이 아니라 그림으로 먼저 알아보게 한다.
-         오늘의 픽(히어로)을 뺀 나머지가 PC(md~) 2열(8종이면 4×2), 폰은 1열. 순서는 기본 추천 순으로 먼저 그리고, 인기 피드가 오면 소터가 다시 줄 세운다. -->
+         오늘의 픽(히어로)을 뺀 나머지가 PC(md~) 2열(9종이면 5줄, 마지막 줄은 한 장), 폰은 1열. 순서는 기본 추천 순으로 먼저 그리고, 인기 피드가 오면 소터가 다시 줄 세운다. -->
     <ul data-play-grid class="mt-6 grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
       {gridItems.map((item) => <PlayCard item={item} />)}
     </ul>
