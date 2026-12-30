@@ -22,12 +22,12 @@ const items = FAMILY_RIBBON.map((tool) => ({
   icon: tool.icon,
 }));
 
-// 끊김 없는 고리: 같은 목록을 '한 조각'에 두 번, 조각을 다시 두 벌 이어 붙여 트랙을 -50%(=조각 하나) 만큼 민다.
+// 끊김 없는 고리: 같은 목록을 '한 조각'에 두 번, 조각을 다시 두 벌 이어 붙여 두 벌을 함께 조각 하나 폭만큼 민다.
 // 조각 하나(10칩)가 화면(.wrap 안)보다 늘 길어, 아무 폭에서도 빈 틈이 보이지 않는다.
 const piece = [...items, ...items];
 ---
 
-<!-- 푸터 바로 위의 카드형 가로 마퀴. 호버·포커스가 닿으면 멈추고, prefers-reduced-motion 에서는 애니메이션 없이
+<!-- 푸터 바로 위의 카드형 가로 마퀴. 마우스 호버·키보드 포커스에만 멈추고(터치 탭으로는 안 멈춤) 손가락으로 밀 수 있으며, prefers-reduced-motion 에서는 애니메이션 없이
      줄바꿈된 정적으로 남는다(global.css). 읽기·탭 순서에는 첫 5개만 들어간다 — 나머지는 aria-hidden + tabindex=-1. -->
 <nav aria-label={label} class="family-strip" data-family-strip>
   <!-- 도도넥스트 공통 브랜드 아이콘 6종의 그라데이션·심볼 정의. 페이지에 이 한 벌만 두고 칩들은 <use href="#dn-brand-ico-*"> 로
