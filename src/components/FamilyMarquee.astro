@@ -1,0 +1,65 @@
+---
+import ServiceIcon from './ServiceIcon.astro';
+import { FAMILY_RIBBON } from '../lib/family';
+
+interface Props {
+  lang?: 'ko' | 'en';
+}
+const { lang = 'ko' } = Astro.props;
+const isEn = lang === 'en';
+
+// 정직한 라벨 — 같은 주체(도도넥스트)가 만든 무료 도구라는 사실만 적는다.
+const label = isEn ? 'More free tools by DodoNext' : '도도넥스트가 만든 무료 도구';
+
+// dodonext.com 푸터 위 띠 — 자기 자신(Play 실험실)은 빼고 다른 무료 도구로만 보낸다.
+const items = FAMILY_RIBBON.map((tool) => ({
+  id: tool.id,
+  name: isEn ? tool.nameEn : tool.name,
+  tag: isEn ? tool.tagEn : tool.tag,
+  href: tool.href,
+  icon: tool.icon,
+}));
+
+// 끊김 없는 고리: 같은 목록을 '한 조각'에 두 번, 조각을 다시 두 벌 이어 붙여 트랙을 -50%(=조각 하나) 만큼 민다.
+// 조각 하나(10칩 ≈ 1,570px)가 화면(.wrap 안 ≈ 880px)보다 늘 길어, 아무 폭에서도 빈 틈이 보이지 않는다.
+const piece = [...items, ...items];
+---
+
+<!-- 푸터 바로 위의 얇은 한 줄. 호버·포커스가 닿으면 멈추고, prefers-reduced-motion 에서는 애니메이션 없이
+     줄바꿈된 정적으로 남는다(global.css). 읽기·탭 순서에는 첫 5개만 들어간다 — 나머지는 aria-hidden + tabindex=-1. -->
+<nav aria-label={label} class="family-strip" data-family-strip>
+  <div class="wrap family-strip__in">
+    <p class="family-strip__label">{label}</p>
+    <div class="family-strip__view">
+      <div class="family-strip__track">
+        {
+          [false, true].map((secondHalf) => (
+            <ul class="family-strip__group" aria-hidden={secondHalf ? 'true' : undefined}>
+              {piece.map((item, index) => {
+                const duplicate = secondHalf || index >= items.length;
+                return (
+                  <li class:list={['family-strip__cell', index >= items.length && 'family-strip__more']}>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener"
+                      class="family-chip"
+                      aria-hidden={duplicate ? 'true' : undefined}
+                      tabindex={duplicate ? -1 : undefined}
+                    >
+                      <span class="family-chip__icon" aria-hidden="true">
+                        <ServiceIcon icon={item.icon} size={14} />
+                      </span>
+                      <span class="family-chip__name">{item.name}</span>
+                      <span class="family-chip__tag">{item.tag}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</nav>
