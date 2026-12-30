@@ -58,13 +58,22 @@ describe('패밀리 띠 데이터 (푸터 바로 위 가로 마퀴)', () => {
     expect(component).not.toMatch(/https?:\/\/(?!dodonext\.com)[^'"]*\.(css|js)/);
   });
 
-  it('가로 마퀴 CSS 는 호버·포커스에 멈추고 prefers-reduced-motion 을 지킨다', () => {
+  it('가로 마퀴 CSS 는 마우스 호버·키보드 포커스에만 멈추고, 손으로 밀 수 있고, prefers-reduced-motion 을 지킨다', () => {
     const css = read('src/styles/global.css');
     expect(css).toContain('@keyframes family-marquee');
     expect(css).toContain('animation: family-marquee');
-    expect(css).toContain('.family-strip:hover .family-strip__track');
-    expect(css).toContain('.family-strip:focus-within .family-strip__track');
-    expect(css).toContain('animation-play-state: paused');
+    // 터치 탭 뒤에는 :hover·:focus-within 이 남으므로, 멈춤은 마우스 호버·키보드 포커스에만 건다
+    const pause = css.match(/@media \(hover: hover\) and \(pointer: fine\) \{[\s\S]*?\n\s*\}\n\s*\}/)?.[0] ?? '';
+    expect(pause).toContain('.family-strip:hover .family-strip__group');
+    expect(pause).toContain('.family-strip:has(:focus-visible) .family-strip__group');
+    expect(pause.match(/animation-play-state: paused/g)).toHaveLength(2);
+    expect(css.match(/animation-play-state: paused/g)).toHaveLength(2);
+    expect(css).not.toContain('.family-strip:focus-within');
+    // 손가락으로 옆으로 밀 수 있고(스크롤바는 숨김), 스크롤 범위는 흐름과 무관하게 고정된다
+    expect(css).toContain('overflow-x: auto;');
+    expect(css).toContain('scrollbar-width: none;');
+    expect(css).toContain('::-webkit-scrollbar');
+    expect(css).toContain('overflow: clip;');
     // 모션 줄이기 설정에서는 애니메이션을 끄고 되풀이되는 칩·벌을 숨긴다
     const reduced = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
     expect(reduced).toContain('.family-strip__track');

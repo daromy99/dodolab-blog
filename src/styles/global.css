@@ -330,20 +330,25 @@ a.chip:hover {
 }
 .family-strip__view {
   position: relative;
-  overflow: hidden;
+  /* 손가락으로 옆으로 밀 수 있다(스크롤바는 숨김). */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1.75rem, #000 calc(100% - 1.75rem), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 1.75rem, #000 calc(100% - 1.75rem), transparent 100%);
 }
+.family-strip__view::-webkit-scrollbar {
+  display: none;
+}
+/* 트랙은 한 벌 폭으로 고정해 잘라 내고 그 안의 두 벌이 흐른다 — 흐르는 동안에도 스크롤 범위가 변하지 않는다. */
 .family-strip__track {
+  position: relative;
   display: flex;
   width: max-content;
   padding-block: 3px;
-  animation: family-marquee 44s linear infinite;
-}
-/* 호버·키보드 포커스가 닿으면 흐름을 멈춘다 — 읽거나 누르려는 순간에 칩이 달아나지 않게. */
-.family-strip:hover .family-strip__track,
-.family-strip:focus-within .family-strip__track {
-  animation-play-state: paused;
+  overflow: clip;
 }
 .family-strip__group {
   flex: none;
@@ -353,13 +358,29 @@ a.chip:hover {
   margin: 0;
   padding: 0 0.625rem 0 0;
   list-style: none;
+  animation: family-marquee 44s linear infinite;
+}
+/* 둘째 벌은 트랙(한 벌 폭) 바로 오른쪽에 이어 붙인다. */
+.family-strip__group[aria-hidden="true"] {
+  position: absolute;
+  left: 100%;
+}
+/* 멈춤은 진짜 마우스 호버와 키보드 포커스에서만. 터치는 탭한 뒤에도 :hover·포커스가 남아 영영 멈추므로 제외한다.
+   :has() 를 모르는 브라우저에서 호버 규칙까지 버려지지 않게 두 규칙을 나눠 둔다. */
+@media (hover: hover) and (pointer: fine) {
+  .family-strip:hover .family-strip__group {
+    animation-play-state: paused;
+  }
+  .family-strip:has(:focus-visible) .family-strip__group {
+    animation-play-state: paused;
+  }
 }
 @keyframes family-marquee {
   from {
     transform: translateX(0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateX(-100%);
   }
 }
 .family-strip__cell {
@@ -456,9 +477,10 @@ a.chip:hover {
   .family-strip__track {
     display: block;
     width: auto;
-    animation: none;
+    overflow: visible;
   }
   .family-strip__group {
+    animation: none;
     flex-wrap: wrap;
     gap: 0.5rem;
     padding-right: 0;
