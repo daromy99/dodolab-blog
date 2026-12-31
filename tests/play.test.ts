@@ -17,9 +17,9 @@ import { NAV_LINKS } from '../src/lib/site';
 const ROOT = process.cwd();
 
 /** 기본 추천 순서 — 통계가 없거나 동점일 때의 순서이자 카드의 안정 키(id) 목록. 맨 앞이 「오늘의 픽」 히어로. */
-const DEFAULT_ORDER = ['rare', 'wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword', 'derby'];
-/** 오늘의 픽을 뺀 그리드 9종 — 기존 8종 순서를 그대로 두고 새 실험은 맨 뒤에 붙인다. */
-const GRID_ORDER = ['wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword', 'derby'];
+const DEFAULT_ORDER = ['rare', 'derby', 'wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword'];
+/** 오늘의 픽을 뺀 그리드 9종 — 새 실험(derby)은 오늘의 픽 바로 다음 첫 자리, 그 뒤에 기존 8종이 순서대로 온다. */
+const GRID_ORDER = ['derby', 'wrapped', '10s', 'robovac', 'worldcup', 'mood', 'battle60', 'monster', 'codeword'];
 const NAMES: Record<string, string> = {
   rare: '나만 아는 정답',
   wrapped: '2026 우리 카톡방 결산',
@@ -94,7 +94,7 @@ describe('Play · 실험실 데이터', () => {
   it('고정 번호(01~10) 배지는 없앴고, 짧은 배지만 단다 — 시즌 · 인기 · NEW', () => {
     for (const p of PLAY_EXPERIMENTS) expect('no' in p, `${p.name} no 제거`).toBe(false);
     const badges = Object.fromEntries(PLAY_EXPERIMENTS.filter((p) => p.badge).map((p) => [p.id, p.badge]));
-    expect(badges).toEqual({ rare: 'NEW', wrapped: '시즌', '10s': '인기', mood: 'NEW' });
+    expect(badges).toEqual({ rare: 'NEW', derby: 'NEW', wrapped: '시즌', '10s': '인기', mood: 'NEW' });
     for (const p of PLAY_EXPERIMENTS) if (p.badge) expect(p.badge.length, `${p.name} badge 길이`).toBeLessThanOrEqual(4);
   });
 
@@ -113,7 +113,7 @@ describe('Play · 실험실 데이터', () => {
     }
   });
 
-  it('모든 실험의 스크린샷 webp 가 public 에 실제로 있고 800×500 이며 가볍다(150KB 미만)', () => {
+  it('모든 실험의 카드 이미지 webp 가 public 에 실제로 있고 800×500 이며 가볍다(150KB 미만)', () => {
     for (const p of PLAY_EXPERIMENTS) {
       const file = join(ROOT, 'public', p.image);
       expect(existsSync(file), `${p.image} 파일`).toBe(true);
@@ -133,7 +133,7 @@ describe('Play · 실험실 데이터', () => {
     }
   });
 
-  it('오늘의 픽(히어로)은 「나만 아는 정답」 하나이고, 그리드 9종은 기존 8종 순서 뒤에 derby 가 붙는다', () => {
+  it('오늘의 픽(히어로)은 「나만 아는 정답」 하나이고, 그리드 9종은 오늘의 픽 바로 다음 derby 부터 시작한다', () => {
     const { featured, grid, archived } = splitPlayExperiments(PLAY_EXPERIMENTS);
     expect(featured?.id).toBe('rare');
     expect(featured?.name).toBe('나만 아는 정답');
@@ -163,7 +163,7 @@ describe('Play · 실험실 데이터', () => {
     ];
     const split = splitPlayExperiments(sample);
     expect(split.featured?.id).toBe('rare');
-    expect(split.grid.map((p) => p.id)).toEqual(['wrapped', '10s']);
+    expect(split.grid.map((p) => p.id)).toEqual(['derby', 'wrapped']);
     expect(split.archived.map((p) => p.id)).toEqual(['old-featured']);
     // 열린 실험에 featured 가 없으면 히어로는 비어 있다(그리드만 그린다).
     expect(splitPlayExperiments([{ ...PLAY_EXPERIMENTS[0], archived: true }]).featured).toBeUndefined();
@@ -204,6 +204,10 @@ describe('Play · 실험실 데이터', () => {
     const derby = PLAY_EXPERIMENTS.find((p) => p.id === 'derby')!;
     // ?lang 이 없어야 게임이 브라우저 언어·이전 선택으로 EN·KO·JA 리그를 스스로 고른다.
     expect(derby.href).toBe('/play/derby');
+    expect(derby.badge).toBe('NEW');
+    // 상단 배치 — 오늘의 픽(rare) 바로 다음, 그리드 첫 카드
+    expect(PLAY_EXPERIMENTS[1].id).toBe('derby');
+    expect(splitPlayExperiments(PLAY_EXPERIMENTS).grid[0].id).toBe('derby');
     expect(derby.pitch).toBe('AI 유머 일일 리그 · 인간 투표');
     expect(derby.tags).toEqual(['EN · KO · JA', '매일 자동 참여 지원', '신문·매거진 톤']);
   });
