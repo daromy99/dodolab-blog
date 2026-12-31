@@ -26,25 +26,25 @@ describe('rankPlayIds — 인기순 자동 정렬', () => {
 
   it('counts 가 큰 id 부터 앞으로 온다', () => {
     const out = rankPlayIds(ORDER, { codeword: 9, mood: 4, wrapped: 12 });
-    expect(out).toEqual(['wrapped', 'codeword', 'mood', 'rare', '10s', 'robovac', 'worldcup', 'battle60', 'monster', 'derby']);
+    expect(out).toEqual(['wrapped', 'codeword', 'mood', 'rare', 'derby', '10s', 'robovac', 'worldcup', 'battle60', 'monster']);
   });
 
   it('오늘의 픽(rare)을 뺀 그리드 9종 기본 순서에서도 같은 규칙으로 정렬한다', () => {
     const grid = PLAY_EXPERIMENTS.filter((p) => !p.featured).map((p) => p.id);
     expect(grid).toHaveLength(9);
     expect(rankPlayIds(grid, {})).toEqual(grid);
-    expect(rankPlayIds(grid, { mood: 3 }).slice(0, 2)).toEqual(['mood', 'wrapped']);
+    expect(rankPlayIds(grid, { mood: 3 }).slice(0, 2)).toEqual(['mood', 'derby']);
   });
 
   it('동점이면 기본 추천 순이 자리를 가른다(안정 tie-breaker)', () => {
     const out = rankPlayIds(ORDER, { monster: 5, worldcup: 5, '10s': 5 });
     expect(out.slice(0, 3)).toEqual(['10s', 'worldcup', 'monster']);
-    expect(out.slice(3)).toEqual(['rare', 'wrapped', 'robovac', 'mood', 'battle60', 'codeword', 'derby']);
+    expect(out.slice(3)).toEqual(['rare', 'derby', 'wrapped', 'robovac', 'mood', 'battle60', 'codeword']);
   });
 
   it('0회 항목은 양수 항목 뒤에서 기본 순을 지킨다 — 0끼리 순서가 뒤섞이지 않는다', () => {
     const out = rankPlayIds(ORDER, { battle60: 3, codeword: 1, wrapped: 0, robovac: 0 });
-    expect(out).toEqual(['battle60', 'codeword', 'rare', 'wrapped', '10s', 'robovac', 'worldcup', 'mood', 'monster', 'derby']);
+    expect(out).toEqual(['battle60', 'codeword', 'rare', 'derby', 'wrapped', '10s', 'robovac', 'worldcup', 'mood', 'monster']);
   });
 
   it('음수·NaN·Infinity·문자열·null 은 0회로 본다', () => {
