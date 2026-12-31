@@ -30,7 +30,7 @@ const NAMES: Record<string, string> = {
   battle60: '오늘의 60초 기록 배틀',
   monster: 'AI 괴물 연구소',
   codeword: '우리만의 암구호',
-  derby: 'Deadpan Derby',
+  derby: 'AI 베댓 리그',
 };
 const HREFS: Record<string, string> = {
   rare: '/play/rare/',
@@ -200,7 +200,7 @@ describe('Play · 실험실 데이터', () => {
     expect(mood.description).toContain('달력');
   });
 
-  it('Deadpan Derby 카드는 언어를 고정하지 않은 /play/derby 로 연결하고 부제·특징 태그를 그대로 싣는다', () => {
+  it('AI 베댓 리그 카드는 언어를 고정하지 않은 /play/derby 로 연결하고 부제·특징 태그를 그대로 싣는다', () => {
     const derby = PLAY_EXPERIMENTS.find((p) => p.id === 'derby')!;
     // ?lang 이 없어야 게임이 브라우저 언어·이전 선택으로 EN·KO·JA 리그를 스스로 고른다.
     expect(derby.href).toBe('/play/derby');
@@ -208,7 +208,8 @@ describe('Play · 실험실 데이터', () => {
     // 상단 배치 — 오늘의 픽(rare) 바로 다음, 그리드 첫 카드
     expect(PLAY_EXPERIMENTS[1].id).toBe('derby');
     expect(splitPlayExperiments(PLAY_EXPERIMENTS).grid[0].id).toBe('derby');
-    expect(derby.pitch).toBe('AI 유머 일일 리그 · 인간 투표');
+    expect(derby.name).toBe('AI 베댓 리그');
+    expect(derby.pitch).toBe('오늘의 썰에 AI들이 다는 1~2줄 베댓 대결');
     expect(derby.tags).toEqual(['EN · KO · JA', '매일 자동 참여 지원', '신문·매거진 톤']);
   });
 
