@@ -116,29 +116,28 @@ export function categoryBySlug(slug: string): Category | undefined {
 export const SERVICES: Service[] = [
   {
     no: '01',
-    name: '혜택레이더',
-    nameEn: 'Benefit Radar',
-    role: '지원금 찾기',
-    roleEn: 'Benefit finder',
-    // 확인: mybenefitradar.com(2026-12-14) — "무료 메일 알림 받기 … 회원가입 없이 이메일만", "(무료·로그인 없음)", 로그인·결제 화면 없음.
-    //       같은 화면 "📬 메일로 받은 지원금, 내 AI에게 맡기면 10초" + '프롬프트 복사'(로그인 없이 복사 가능) — AI 프롬프트까지 무료 범위.
-    //       메일은 "새 공고·마감 D-3 소식이 있는 날 아침 1통"이라 '매일'이라고 쓰지 않는다.
-    free: '로그인 없이 지원금 검색·환급금 조회, 아침 메일 알림과 AI 정리 프롬프트까지',
-    freeEn:
-      'No login — search, refund lookup, morning email alerts and a copy-paste AI prompt',
-    summary: '내 조건에 맞는 지원금·숨은 환급금, 아침 메일로 받고 AI로 10초 정리.',
+    name: '새는돈 캘린더',
+    nameEn: 'Money Leak Calendar',
+    role: '고정비 손실 진단',
+    roleEn: 'Fixed-cost leak check',
+    // 확인: mybenefitradar.com(2027-01-02) — 「새는돈 캘린더」로 전면 개편. 첫 화면 "로그인 없음 · 카드/은행 연결 없음 ·
+    //       브라우저 내 처리(서버 전송 0건)". 해지 vs 유지 계산기·문자 붙여넣기 진단·만료일 캘린더(.ics)·종료 후 12개월
+    //       예상 추가 부담까지 전부 무료이고 로그인·결제 화면이 없다. 이전 서비스 「혜택레이더」와 마감 알림 메일은 종료됐다.
+    free: '로그인·회원가입 없이 해지 vs 유지 계산, 문자 붙여넣기 진단, 캘린더(.ics) 일정까지',
+    freeEn: 'No login or sign-up — cancel-vs-keep calculator, pasted-text diagnosis and calendar (.ics) reminders',
+    summary: '알뜰폰·인터넷·OTT·렌탈, 지금 해지와 만료까지 유지 중 무엇이 덜 드는지 계산합니다.',
     summaryEn:
-      'Hidden refunds and grants that fit you, by morning email — your AI sorts them in 10 seconds.',
+      'For phone, internet, OTT and rental plans: whether cancelling now or keeping to the term end costs less.',
     description:
-      '정부·지자체 지원금과 숨은 환급금을 공공 데이터로 모아, 내 조건에 맞는 새 공고와 마감 D-3 소식만 아침 메일로 한 통 보내 드립니다. 받은 메일을 내 AI에 붙여넣으면 신청 가능한 것만 마감일·준비 서류·신청 링크로 정리해 주는 프롬프트도 무료로 복사할 수 있습니다.',
+      '알뜰폰 할인 종료, 인터넷 약정 만료, OTT 무료체험 자동결제, 렌탈 계약 만료처럼 요금이 오르는 날을 한곳에서 챙깁니다. 지금 해지 비용과 만료까지 유지 비용을 비교하고, 안내 문자를 붙여넣으면 브라우저 안에서 전화번호·계약번호를 가린 뒤 날짜와 금액 후보를 찾아 종료 후 12개월 예상 추가 부담을 계산합니다. 만료일은 캘린더(.ics) 일정으로 남길 수 있습니다.',
     href: 'https://mybenefitradar.com',
     icon: 'find',
-    // 확인: 마지막 머지 커밋 2026-12-14(#42) · 라이브 첫 화면에 "2026-12-14 기준" 데이터 표기.
-    updated: '2026-12-14',
+    // 확인: benefit-radar PR #63(고정비 손실 진단 v2) 배포 2027-01-02 · 라이브 첫 화면 제목 「새는돈 캘린더」.
+    updated: '2027-01-02',
     // 확인: mybenefitradar.com 은 <html lang="ko"> 하나뿐이고 /en 은 404. 저장소 benefit-radar 에도 영문 라우트·i18n 이 없다.
     languages: ['KR'],
-    tagsEn: ['Benefits', 'Refunds', 'Checklist'],
-    tags: ['지원금', '환급금', '체크리스트'],
+    tagsEn: ['Fixed costs', 'Cancel vs keep', 'Calendar'],
+    tags: ['고정비', '해지 vs 유지', '문자 진단'],
     category: 'benefits',
   },
   {
