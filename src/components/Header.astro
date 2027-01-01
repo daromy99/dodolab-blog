@@ -19,10 +19,10 @@ function isActive(href: string): boolean {
 ---
 
 <header class="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
-  <div class="wrap flex h-16 items-center justify-between gap-2 sm:gap-4">
+  <div class="wrap header-wrap flex h-16 items-center justify-between gap-2 sm:gap-4">
     <a
       href={isEn ? '/en' : '/'}
-      class="flex shrink-0 items-center gap-2.5 no-underline"
+      class="header-brand flex shrink-0 items-center gap-2.5 no-underline"
       aria-label={isEn ? `${SITE_NAME_EN} home` : `${SITE_NAME} 홈`}
     >
       <Logo size={30} />
@@ -32,14 +32,14 @@ function isActive(href: string): boolean {
       </span>
     </a>
 
-    <nav aria-label={isEn ? 'Main menu' : '주요 메뉴'} class="flex items-center gap-0 sm:gap-1">
+    <nav aria-label={isEn ? 'Main menu' : '주요 메뉴'} class="header-nav flex items-center gap-0 sm:gap-1">
       {
         links.map((link) => (
           <a
             href={link.href}
             class:list={[
               // 국문 메뉴는 5개라 360px 화면에서도 글자가 줄바꿈되지 않도록 모바일에서만 글자·간격을 줄인다.
-              'whitespace-nowrap rounded-lg px-1 py-2 text-[0.8rem] font-semibold no-underline transition-colors sm:px-3 sm:text-sm',
+              'header-link whitespace-nowrap rounded-lg px-1 py-2 text-[0.8rem] font-semibold no-underline transition-colors sm:px-3 sm:text-sm',
               // 영문 메뉴는 좁은 화면에서 로고·언어 버튼과 함께 넘치므로 About 은 sm 이상에서만 보인다(푸터에 있음).
               isEn && link.href === '/about' ? 'hidden sm:inline-flex' : 'inline-flex',
               isActive(link.href) ? 'bg-ink text-white' : 'text-ink-soft hover:bg-surface',
@@ -54,7 +54,7 @@ function isActive(href: string): boolean {
         href={isEn ? '/' : '/en'}
         lang={isEn ? 'ko' : 'en'}
         hreflang={isEn ? 'ko' : 'en'}
-        class="ml-0.5 shrink-0 rounded-lg border border-line px-1.5 py-1 text-[0.65rem] font-bold tracking-wide text-ink-soft no-underline transition-colors hover:border-navy hover:text-ink sm:ml-1 sm:px-2.5 sm:text-xs"
+        class="header-lang ml-0.5 shrink-0 rounded-lg border border-line px-1.5 py-1 text-[0.65rem] font-bold tracking-wide text-ink-soft no-underline transition-colors hover:border-navy hover:text-ink sm:ml-1 sm:px-2.5 sm:text-xs"
         aria-label={isEn ? '한국어로 보기' : 'View this page in English'}
       >
         {
@@ -73,3 +73,25 @@ function isActive(href: string): boolean {
     </nav>
   </div>
 </header>
+
+<style>
+  /* 360px 미만의 좁은 화면(320px 등): 머리글 양옆 여백과 메뉴 글자·간격을 줄여
+     머리글이 화면 밖으로 넘치지 않고 EN 버튼까지 잘리지 않게 한다. */
+  @media (max-width: 359px) {
+    .header-wrap {
+      padding-inline: 0.875rem;
+      gap: 0.25rem;
+    }
+    .header-brand {
+      gap: 0.5rem;
+    }
+    .header-link {
+      padding-inline: 0.1875rem;
+      font-size: 0.72rem;
+    }
+    .header-lang {
+      margin-left: 0.125rem;
+      padding-inline: 0.25rem;
+    }
+  }
+</style>

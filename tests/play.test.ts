@@ -9,6 +9,7 @@ import {
   PLAY_TAGLINE,
   countPlayCategory,
   playCategoryLabel,
+  playSitemapUrls,
   splitPlayExperiments,
 } from '../src/lib/play';
 import { PLAY_RANK_URL, parsePlayRankFeed } from '../src/lib/play-rank';
@@ -182,10 +183,17 @@ describe('Play · 실험실 데이터', () => {
     expect(rare.description).toContain('500점');
     expect(rare.description).toContain('오늘의 랭킹');
     expect(rare.description).toContain('연습 모드');
-    // 6단계 희귀도 점수표 — 국민픽 +5 · 흔함 +15 · 보통 +35 · 신선 +60 · 희귀 +85 · 전설 +100
-    for (const tier of ['국민픽 +5', '흔함 +15', '보통 +35', '신선 +60', '희귀 +85', '전설 +100']) {
+    // 6단계 희귀도 점수 범위 — 국민픽 +4~10 · 흔함 +12~24 · 보통 +30~46 · 신선 +52~70 · 희귀 +76~90 · 전설 +93~100 (rare-answer SCORE_RANGE)
+    for (const tier of ['국민픽 +4~10', '흔함 +12~24', '보통 +30~46', '신선 +52~70', '희귀 +76~90', '전설 +93~100']) {
       expect(rare.description, `rare.description ${tier}`).toContain(tier);
     }
+    // 예전 고정 점수표(+5 … +100)가 남아 있지 않다
+    for (const old of ['국민픽 +5', '흔함 +15', '보통 +35', '신선 +60', '희귀 +85', '전설 +100']) {
+      expect(rare.description, `rare.description 옛 점수 ${old}`).not.toContain(old);
+      expect(rare.imageAlt, `rare.imageAlt 옛 점수 ${old}`).not.toContain(old);
+    }
+    expect(rare.imageAlt).toContain('국민픽 +4~10');
+    expect(rare.imageAlt).toContain('전설 +93~100');
     expect(rare.description).not.toContain('보통은 40점');
     expect(rare.imageAlt).toContain('6단계');
   });
@@ -470,5 +478,133 @@ describe('홈 Play 배너', () => {
   it('링크 안에 또 링크를 넣지 않는다', () => {
     expect(banner.match(/<a\b/g)).toHaveLength(1);
     expect(banner).not.toContain('<a href={item.href}');
+  });
+});
+
+describe('사이트맵 — /play 게임 10종', () => {
+  const config = readFileSync(join(ROOT, 'astro.config.mjs'), 'utf8');
+  const urls = playSitemapUrls('https://dodonext.com');
+
+  it('허브 카드가 링크하는 열린 게임 10종의 절대 주소를 돌려준다', () => {
+    expect(urls).toHaveLength(10);
+    expect(new Set(urls).size).toBe(10);
+    expect(urls).toEqual(PLAY_EXPERIMENTS.filter((p) => p.href).map((p) => `https://dodonext.com${p.href}`));
+    for (const href of ['/play/rare/', '/play/derby', '/play/wrapped/', '/play/10s/', '/play/robovac/', '/play/worldcup/', '/play/mood/', '/play/battle60/', '/play/monster/', '/play/codeword/']) {
+      expect(urls, href).toContain(`https://dodonext.com${href}`);
+    }
+  });
+
+  it('사이트 끝 슬래시가 있든 없든 같은 주소가 나온다', () => {
+    expect(playSitemapUrls('https://dodonext.com/')).toEqual(urls);
+  });
+
+  it('astro.config.mjs 의 sitemap 이 customPages 로 이 목록을 쓴다', () => {
+    expect(config).toContain('customPages: playSitemapUrls(site)');
+    expect(config).toContain("import { playSitemapUrls } from './src/lib/play.ts'");
+  });
+});
+
+describe('public/play 정적 게임 페이지 메타 (10s·wrapped)', () => {
+  const DEFAULT_OG = 'https://dodonext.com/og/default.png';
+  const pages: Array<{ dir: string; canonical: string; title: string }> = [
+    { dir: '10s', canonical: 'https://dodonext.com/play/10s/', title: '정확히 10.000초' },
+    { dir: 'wrapped', canonical: 'https://dodonext.com/play/wrapped/', title: '2026 우리 카톡방 결산' },
+  ];
+
+  it('공유에 쓰는 기본 og 이미지가 실제로 있다 (1200×630 PNG)', () => {
+    const png = readFileSync(join(ROOT, 'public/og/default.png'));
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(png.readUInt32BE(16)).toBe(1200);
+    expect(png.readUInt32BE(20)).toBe(630);
+  });
+
+  for (const { dir, canonical, title } of pages) {
+    it(`${dir} — canonical·og:image·og:url·twitter 카드가 head 에 있다`, () => {
+      const html = readFileSync(join(ROOT, 'public/play', dir, 'index.html'), 'utf8');
+      const head = html.slice(0, html.indexOf('</head>'));
+      expect(head).toContain(`<title>${title}</title>`);
+      expect(head).toContain(`<link rel="canonical" href="${canonical}">`);
+      expect(head).toContain(`<meta property="og:url" content="${canonical}">`);
+      expect(head).toContain(`<meta property="og:image" content="${DEFAULT_OG}">`);
+      expect(head).toContain('<meta property="og:image:width" content="1200">');
+      expect(head).toContain('<meta property="og:image:height" content="630">');
+      expect(head).toContain('<meta name="twitter:card" content="summary_large_image">');
+      expect(head).toContain(`<meta name="twitter:image" content="${DEFAULT_OG}">`);
+      expect(head).toContain('<meta name="description" content="');
+      // canonical 은 한 장에 하나, og:image 는 og·twitter 에 각각 하나
+      expect((head.match(/rel="canonical"/g) ?? []).length).toBe(1);
+      expect((head.match(/property="og:image"/g) ?? []).length).toBe(1);
+    });
+  }
+});
+
+describe('2026 우리 카톡방 결산 — 가장 최근 연도 기본값·동적 제목', () => {
+  const html = readFileSync(join(ROOT, 'public/play/wrapped/index.html'), 'utf8');
+
+  it('시즌 연도(2026)가 있으면 2026, 없으면 파일에서 가장 최근 연도를 기본값으로 연다', () => {
+    expect(html).toContain('var SEASON_YEAR = 2026;');
+    expect(html).toContain("state.year = state.years.indexOf(SEASON_YEAR) !== -1 ? SEASON_YEAR : (state.years.length ? state.years[0] : null);");
+    // 예전에는 2026년이 없으면 '전체 기간'(null)으로 열렸다
+    expect(html).not.toContain("state.year = state.years.indexOf(2026) !== -1 ? 2026 : null;");
+  });
+
+  it('결과 화면 제목과 탭 제목이 고른 연도를 따라 바뀌고, 홈으로 오면 되돌아온다', () => {
+    expect(html).toContain("els.rTitle.textContent = yearLabel + ' 우리 카톡방 결산';");
+    expect(html).toContain('document.title = els.rTitle.textContent;');
+    expect(html).toContain("document.title = (homeYearEl ? homeYearEl.textContent.trim() : SEASON_YEAR) + ' 우리 카톡방 결산';");
+    // 홈 큰 연도도 올린 파일의 연도를 따라간다
+    expect(html).toContain('if (homeYearEl && state.year != null) homeYearEl.textContent = String(state.year);');
+  });
+});
+
+describe('머리글 360px 미만 좁은 화면 가로 넘침 방지', () => {
+  const header = readFileSync(join(ROOT, 'src/components/Header.astro'), 'utf8');
+
+  it('360px 미만에서 머리글 양옆 여백·메뉴 글자·간격을 줄이는 규칙이 있다', () => {
+    expect(header).toContain('@media (max-width: 359px)');
+    expect(header).toContain('header-wrap');
+    expect(header).toContain('header-link');
+    expect(header).toContain('header-lang');
+    const block = header.slice(header.indexOf('@media (max-width: 359px)'));
+    expect(block).toContain('padding-inline: 0.875rem;');
+    expect(block).toContain('font-size: 0.72rem;');
+    expect(block).toContain('padding-inline: 0.1875rem;');
+  });
+
+  it('좁은 화면에서는 EN 버튼을 숨기지 않고 남겨 둔다', () => {
+    expect(header).not.toMatch(/header-lang[^}]*display:\s*none/s);
+    expect(header).toContain('hreflang={isEn ? \'ko\' : \'en\'}');
+  });
+});
+
+describe('개인정보처리방침 — Play 실험실 게임 고지', () => {
+  const privacy = readFileSync(join(ROOT, 'src/pages/privacy.astro'), 'utf8');
+
+  it('게임에서 받는 정보(닉네임·게임 기록·토큰 해시·일별 횟수)를 따로 설명한다', () => {
+    expect(privacy).toContain('<h2>2. Play 실험실 게임에서 받는 정보</h2>');
+    expect(privacy).toContain('닉네임(별명)');
+    expect(privacy).toContain('게임 기록');
+    expect(privacy).toContain('SHA-256');
+    expect(privacy).toContain('IP 주소 원문은 저장하지 않습니다');
+  });
+
+  it('사전에 없는 답을 Google Gemini API로 보낸다는 사실을 알린다', () => {
+    expect(privacy).toContain('「나만 아는 정답」에서 사전에 없는 답을 적으면');
+    expect(privacy).toContain('Google의 Gemini API');
+    expect(privacy).toContain('닉네임·IP 주소·기기 정보는 함께 보내지 않습니다');
+    // 제3자 처리 위탁 목록에도 같은 사실을 적는다
+    expect(privacy).toContain('등급 판정 의뢰(Gemini API');
+  });
+
+  it('방문 통계와 게임별 쿠키·사람 확인도 사실대로 적는다', () => {
+    expect(privacy).toContain('Cloudflare Web Analytics');
+    expect(privacy).toContain('analytics=off');
+    expect(privacy).toContain('참가자 쿠키(1년)');
+    expect(privacy).toContain('Cloudflare Turnstile');
+    expect(privacy).toContain('기기의 브라우저\n          저장소에만 남습니다');
+  });
+
+  it('시행일을 이번 개정일로 올렸다', () => {
+    expect(privacy).toContain("const effective = '2027-01-01';");
   });
 });

@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { playSitemapUrls } from './src/lib/play.ts';
 
 // src/lib/site.ts 의 DEFAULT_SITE_URL 과 같은 값이어야 한다(빌드 시 환경변수로 덮어쓴다).
 const DEFAULT_SITE_URL = 'https://dodonext.com';
@@ -33,6 +34,9 @@ export default defineConfig({
     sitemap({
       // 404 페이지는 사이트맵에 넣지 않는다. 초안 글은 라우트에서 아예 만들지 않는다.
       filter: (page) => !page.includes('/404'),
+      // /play 허브의 게임 10종은 Astro 라우트가 아니라 각자 다른 Worker·정적 페이지로 열린다.
+      // 사이트맵에는 허브 카드가 링크하는 주소를 그대로 넣는다(customPages 는 절대 URL 이어야 한다).
+      customPages: playSitemapUrls(site),
     }),
   ],
   vite: { plugins: [tailwindcss()] },
