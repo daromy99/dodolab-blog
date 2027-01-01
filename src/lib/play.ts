@@ -71,10 +71,10 @@ export const PLAY_EXPERIMENTS: PlayExperiment[] = [
     status: '열림',
     href: '/play/rare/',
     image: '/images/play/rare.webp',
-    imageAlt: '나만 아는 정답 첫 화면 — 두 줄 제목과 국민픽 +5·흔함 +15·보통 +35·신선 +60·희귀 +85·전설 +100 6단계 점수 칩, 「오늘의 5문제 시작」 버튼',
+    imageAlt: '나만 아는 정답 첫 화면 — 두 줄 제목과 국민픽 +4~10·흔함 +12~24·보통 +30~46·신선 +52~70·희귀 +76~90·전설 +93~100 6단계 점수 칩, 「오늘의 5문제 시작」 버튼',
     pitch: '남들이 잘 안 떠올리는 답일수록 높은 점수, 15초 퀴즈 다섯 문제.',
     description:
-      '매일 같은 다섯 문제를 15초 안에 풀어요. 답이 떠오른 만큼 등급이 나뉘어 국민픽 +5·흔함 +15·보통 +35·신선 +60·희귀 +85·전설 +100점이고, 한 판 만점은 500점이에요. 다 풀고 닉네임을 적으면 오늘의 랭킹에 오르고, 지난 날 문제는 연습 모드(랭킹 미반영)로 다시 풀어 볼 수 있어요. 정답은 한 단어로 적으면 띄어쓰기·존댓말은 알아서 맞춰 줍니다.',
+      '매일 같은 다섯 문제를 15초 안에 풀어요. 답이 떠오른 만큼 등급이 나뉘어 국민픽 +4~10·흔함 +12~24·보통 +30~46·신선 +52~70·희귀 +76~90·전설 +93~100점이고, 한 판 만점은 500점이에요. 다 풀고 닉네임을 적으면 오늘의 랭킹에 오르고, 지난 날 문제는 연습 모드(랭킹 미반영)로 다시 풀어 볼 수 있어요. 정답은 한 단어로 적으면 띄어쓰기·존댓말은 알아서 맞춰 줍니다.',
     tags: ['하루 5문제', '15초 퀴즈', '오늘의 랭킹'],
   },
   {
@@ -234,6 +234,16 @@ export function splitPlayExperiments(list: readonly PlayExperiment[]): {
   const grid = live.filter((p) => p !== featured);
   const archived = list.filter((p) => p.archived);
   return { featured, grid, archived };
+}
+
+/**
+ * 사이트맵에 넣을 /play 게임들의 절대 주소.
+ * 게임 10종은 각자 다른 Worker·정적 페이지가 맡아서 Astro 라우트로는 빌드되지 않는다.
+ * astro.config.mjs 의 sitemap customPages 가 이 목록을 쓴다 — 허브 카드가 링크하는 주소(href)를 그대로 쓴다.
+ */
+export function playSitemapUrls(site: string): string[] {
+  const base = `${site.replace(/\/+$/, '')}/`;
+  return PLAY_EXPERIMENTS.filter((p) => p.status === '열림' && p.href).map((p) => new URL(p.href as string, base).href);
 }
 
 /** 분류 칩에 붙는 개수 — 'all' 이면 전체, 아니면 그 분류의 실험 수. */

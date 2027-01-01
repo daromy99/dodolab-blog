@@ -12,6 +12,23 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#14110D">
 <title>2026 우리 카톡방 결산</title>
+<meta name="description" content="카톡 대화 내보내기 파일(.txt) 하나만 올리면 1년 치 수다를 영수증처럼 정리해요. 총 메시지·피크 시간·최다 활동일·참여자별 답장 속도와 페르소나·명예의 전당·1080×1080 공유 카드까지. 파일은 서버로 보내지 않고 폰 안에서만 분석해요.">
+<link rel="canonical" href="https://dodonext.com/play/wrapped/">
+<!-- 공유 카드: 기본 og 이미지(1200×630)를 쓴다. BaseLayout 과 같은 값으로 맞춘다. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="도도넥스트">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="2026 우리 카톡방 결산 | 도도넥스트">
+<meta property="og:description" content="카톡 대화 내보내기 파일(.txt) 하나만 올리면 1년 치 수다를 영수증처럼 정리해요. 파일은 서버로 보내지 않고 폰 안에서만 분석해요.">
+<meta property="og:url" content="https://dodonext.com/play/wrapped/">
+<meta property="og:image" content="https://dodonext.com/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="도도넥스트 — DODO NEXT">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2026 우리 카톡방 결산 | 도도넥스트">
+<meta name="twitter:description" content="카톡 대화 내보내기 파일(.txt) 하나만 올리면 1년 치 수다를 영수증처럼 정리해요. 파일은 서버로 보내지 않고 폰 안에서만 분석해요.">
+<meta name="twitter:image" content="https://dodonext.com/og/default.png">
 <style>
 /* ============================================================================
    이 페이지는 무엇이 될 수 있을까 — 셋:
@@ -1808,6 +1825,9 @@ canvas { display: block; }
     fileName: '', isDemo: false,
     cardUrl: null, cardFile: null, numRaf: 0
   };
+  /* 지금 시즌('2026 우리 카톡방 결산')의 연도 — 파일에 이 연도 대화가 있으면 기본으로 이 해를 연다. */
+  var SEASON_YEAR = 2026;
+  var homeYearEl = $('.h-year');
   var sampleText = null;
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -1879,7 +1899,11 @@ canvas { display: block; }
     state.parsedStats = parsed.stats;
     state.all = parsed.messages;
     state.years = KTW.getYears(parsed.messages);
-    state.year = state.years.indexOf(2026) !== -1 ? 2026 : null;
+    /* 기본 기간: 시즌 연도(2026년) 대화가 있으면 그해, 없으면(예: 2027년 대화만 있는 파일) 가장 최근 연도를 연다.
+       state.years 는 최신 연도가 앞이다. 전에는 2026년이 없으면 '전체 기간'으로 열렸다. */
+    state.year = state.years.indexOf(SEASON_YEAR) !== -1 ? SEASON_YEAR : (state.years.length ? state.years[0] : null);
+    /* 홈 화면 큰 연도도 이 파일에 맞춘다 — '처음으로' 돌아왔을 때 제목·연도가 어긋나지 않게. */
+    if (homeYearEl && state.year != null) homeYearEl.textContent = String(state.year);
     state.fileName = fileName || '카톡 대화';
     state.isDemo = !!isDemo;
     renderResult(true);
@@ -1891,6 +1915,8 @@ canvas { display: block; }
     showView('home');
     clearError();
     els.fileInput.value = '';
+    /* 결과 화면에서 바꾼 탭 제목을 홈 제목(홈 큰 연도 + 우리 카톡방 결산)으로 되돌린다. */
+    document.title = (homeYearEl ? homeYearEl.textContent.trim() : SEASON_YEAR) + ' 우리 카톡방 결산';
     window.scrollTo(0, 0);
   }
 
@@ -1978,6 +2004,8 @@ canvas { display: block; }
 
     els.rTag.textContent = yearLabel + ' 결산 영수증';
     els.rTitle.textContent = yearLabel + ' 우리 카톡방 결산';
+    /* 탭 제목도 지금 보고 있는 결과의 연도로 바꾼다(예: 2027년 대화만 올렸으면 '2027년 우리 카톡방 결산'). */
+    document.title = els.rTitle.textContent;
     els.rFile.textContent = state.isDemo ? '예시 대화 · 4인 단톡방' : state.fileName;
     els.rFile.title = els.rFile.textContent;
     els.totalLabel.textContent = yearLabel + ' 오간 메시지';
