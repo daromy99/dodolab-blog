@@ -23,10 +23,10 @@ export interface FamilyTool {
 export const FAMILY_TOOLS: FamilyTool[] = [
   {
     id: 'benefit',
-    name: '혜택레이더',
-    nameEn: 'Benefit Radar',
-    tag: '지원금 찾기',
-    tagEn: 'Benefit finder',
+    name: '새는돈 캘린더',
+    nameEn: 'Money Leak Calendar',
+    tag: '고정비 손실 진단',
+    tagEn: 'Fixed-cost check',
     href: 'https://mybenefitradar.com',
     icon: 'find',
   },
